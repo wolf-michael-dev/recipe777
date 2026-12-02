@@ -49,11 +49,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!container) return;
 
   const isInPagesDir = window.location.pathname.includes("/pages/");
-  const navPath = isInPagesDir ? "../navbar.html" : "navbar.html";
+  // Bewusst .tpl statt .html: VS Code Live Server würde sonst sein Reload-Skript
+  // in jedes </svg> injizieren und die Antwort abschneiden (Profil-Button fehlt).
+  const navPath = isInPagesDir ? "../navbar.tpl" : "navbar.tpl";
 
   fetch(navPath)
     .then((res) => {
-      if (!res.ok) throw new Error("navbar.html konnte nicht geladen werden");
+      if (!res.ok) throw new Error("navbar.tpl konnte nicht geladen werden");
       return res.text();
     })
     .then((html) => {
