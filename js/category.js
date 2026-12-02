@@ -6,10 +6,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const currentCategory = urlParams.get("cat");
 
+  // Überschrift = Name der Kategorie (läuft parallel, Fehler sind egal)
+  if (currentCategory && headerTitle) {
+    fetch(`${API_BASE}/api/categories`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((cats) => {
+        const cat = cats.find((c) => c.id === currentCategory);
+        if (cat) {
+          headerTitle.textContent = `${cat.icon || ""} ${cat.title}`.trim();
+          document.title = `${cat.title} - Recipe777`;
+        }
+      })
+      .catch(() => {});
+  }
+
   // 2. Passende Rezepte vom Backend laden
   const apiUrl = currentCategory
-    ? `http://92.5.12.17:3000/api/recipes?cat=${currentCategory}`
-    : "http://92.5.12.17:3000/api/recipes";
+    ? `${API_BASE}/api/recipes?cat=${currentCategory}`
+    : `${API_BASE}/api/recipes`;
 
   try {
     const response = await fetch(apiUrl);
@@ -27,18 +41,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         (recipe) => `
         <a href="recipe-detail.html?id=${recipe.id}" class="list-card">
           <div class="list-card-image-wrapper">
-            <img 
-              src="${recipe.imageUrl || '../assets/images/torte.webp'}" 
-              alt="${recipe.title}" 
-              class="list-card-img" 
-            />
+            ${RecipeUI.mediaHTML(recipe, "list-card-img")}
           </div>
           <div class="list-card-info">
             <div class="list-card-text">
-              <h3 class="list-card-title">${recipe.title}</h3>
+              <h3 class="list-card-title">${RecipeUI.esc(recipe.title)}</h3>
               <span class="list-card-meta">⏱ ${recipe.prepTime} ${I18N.t("unit.min")} • 👤 ${recipe.portions || 4} ${I18N.t("unit.persons")}</span>
             </div>
-            <div class="list-card-arrow">❯</div>
+            <div class="list-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
           </div>
         </a>
       `

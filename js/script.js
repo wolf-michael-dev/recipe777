@@ -119,13 +119,49 @@ document.addEventListener("DOMContentLoaded", () => {
   setText("thought-quote", verseOfTheDay.text);
   setText("thought-ref", verseOfTheDay.ref);
 
-  // --- DYNAMISCHES KARUSSELL & LAZY LOADING ---
+  // --- EMPFEHLUNGEN-KARUSSELL (Lazy Loading) ---
   const carousel = document.getElementById("featured-carousel");
   const observerTarget = document.getElementById("carousel-observer-target");
+  const prevBtn = document.getElementById("carousel-prev");
+  const nextBtn = document.getElementById("carousel-next");
+
+  const { esc, mediaHTML, chipHTML } = RecipeUI;
 
   let loadedRecipeIds = [];
   let isLoading = false;
   let observer;
+
+  function buildCard(recipe) {
+    const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+
+    const card = document.createElement("a");
+    card.className = "recipe-card snap-card";
+    card.href = `pages/recipe-detail.html?id=${encodeURIComponent(recipe.id)}`;
+    card.innerHTML = `
+      <div class="card-media">${mediaHTML(recipe, "card-img")}${chipHTML(recipe.category)}</div>
+      <div class="card-body">
+        <h2 class="card-title">${esc(recipe.title)}</h2>
+        <div class="card-meta">
+          <span>⏱ ${esc(recipe.prepTime)} ${t("unit.min")}</span>
+          <span>👤 ${esc(recipe.portions || 4)} ${t("unit.persons")}</span>
+          ${ingredients.length ? `<span>🧺 ${t("home.ingredientsCount", { n: ingredients.length })}</span>` : ""}
+        </div>
+        ${ingredients.length ? `<p class="card-ingredients">${ingredients.slice(0, 4).map(esc).join(" · ")}${ingredients.length > 4 ? " …" : ""}</p>` : ""}
+      </div>
+    `;
+    return card;
+  }
+
+  function clearSkeletons() {
+    carousel.querySelectorAll(".is-skeleton").forEach((el) => el.remove());
+  }
+
+  function updateArrows() {
+    if (!prevBtn || !nextBtn) return;
+    const max = carousel.scrollWidth - carousel.clientWidth - 2;
+    prevBtn.disabled = carousel.scrollLeft <= 2;
+    nextBtn.disabled = carousel.scrollLeft >= max;
+  }
 
   async function loadRandomRecipes() {
     if (isLoading || !carousel) return;
@@ -133,13 +169,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const excludeParam =
-        loadedRecipeIds.length > 0
-          ? `&exclude=${loadedRecipeIds.join(",")}`
-          : "";
-      const response = await fetch(
-        `https://recipe777-test.loca.lt/`,
-      );
+        loadedRecipeIds.length > 0 ? `&exclude=${loadedRecipeIds.join(",")}` : "";
+      const response = await fetch(`${API_BASE}/api/recipes/random?limit=3${excludeParam}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const recipes = await response.json();
+
+      clearSkeletons();
 
       if (recipes.length === 0) {
         if (observer) observer.disconnect();
@@ -148,100 +183,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
       recipes.forEach((recipe) => {
         loadedRecipeIds.push(recipe.id);
-
-        const card = document.createElement("article");
-        card.className = "recipe-card snap-card";
-
-        card.innerHTML = `
-          <div class="card-image-wrapper">
-            <a href="pages/recipe-detail.html?id=${recipe.id}" style="display: block; text-decoration: none;">
-              <img src="${recipe.imageUrl || "assets/images/torte.webp"}" alt="${recipe.title}" class="card-img" loading="lazy" />
-              <div class="card-overlay">
-                <span class="badge">${t("home.badge")}</span>
-                <h2 class="card-title">${recipe.title}</h2>
-              </div>
-            </a>
-          </div>
-          
-          <button class="expand-btn" type="button">
-            ${t("home.btnExpand")}
-          </button>
-          
-          <div class="card-details">
-            <div class="details-content">
-              <p><strong>${t("home.timeLbl")}</strong> ${recipe.prepTime} ${t("unit.min")}</p>
-              <ul>
-                ${recipe.ingredients.map((ing) => `<li>${ing}</li>`).join("")}
-              </ul>
-            </div>
-          </div>
-        `;
-
-        carousel.insertBefore(card, observerTarget);
+        carousel.insertBefore(buildCard(recipe), observerTarget);
       });
     } catch (err) {
       console.error("Fehler beim Laden der Empfehlungen:", err);
+      // Nur beim ersten Laden eine Meldung zeigen, sonst bleiben die vorhandenen Karten
+      if (loadedRecipeIds.length === 0) {
+        clearSkeletons();
+        const msg = document.createElement("p");
+        msg.className = "carousel-empty";
+        msg.textContent = t("home.unavailable");
+        carousel.insertBefore(msg, observerTarget);
+        if (observer) observer.disconnect();
+      }
     } finally {
       isLoading = false;
+      requestAnimationFrame(updateArrows);
     }
   }
 
-  // Initiales Laden
-  loadRandomRecipes();
-
-  // Observer für Infinite Scroll (Lazy Loading)
-  if (carousel && observerTarget) {
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          loadRandomRecipes();
-        }
-      },
-      {
-        root: carousel,
-        rootMargin: "0px 150px 0px 0px",
-        threshold: 0,
-      },
-    );
-
-    setTimeout(() => {
-      observer.observe(observerTarget);
-    }, 500);
-  }
-
-  // --- AKKORDEON & SCROLL LOGIK ---
   if (carousel) {
-    carousel.addEventListener(
-      "wheel",
-      (evt) => {
-        evt.preventDefault();
-        carousel.scrollBy({
-          left: evt.deltaY > 0 ? 300 : -300,
-          behavior: "smooth",
-        });
-      },
-      { passive: false },
-    );
+    loadRandomRecipes();
 
-    carousel.addEventListener("click", (e) => {
-      if (e.target.classList.contains("expand-btn")) {
-        const btn = e.target;
-        const details = btn.nextElementSibling;
-        const isOpen = details.classList.contains("open");
+    // Weitere Rezepte nachladen, wenn das Ende des Karussells in Sicht kommt
+    if (observerTarget) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && loadedRecipeIds.length > 0) loadRandomRecipes();
+        },
+        { root: carousel, rootMargin: "0px 300px 0px 0px", threshold: 0 },
+      );
+      observer.observe(observerTarget);
+    }
 
-        btn.style.opacity = "0";
-
-        setTimeout(() => {
-          if (isOpen) {
-            details.classList.remove("open");
-            btn.textContent = t("home.btnExpand");
-          } else {
-            details.classList.add("open");
-            btn.textContent = t("home.btnCollapse");
-          }
-          btn.style.opacity = "1";
-        }, 150);
-      }
-    });
+    // Pfeile (Desktop): um eine Kartenbreite weiterblättern
+    const scrollStep = (dir) => {
+      const card = carousel.querySelector(".recipe-card");
+      const step = card ? card.getBoundingClientRect().width + 16 : carousel.clientWidth * 0.8;
+      carousel.scrollBy({ left: dir * step, behavior: "smooth" });
+    };
+    prevBtn?.addEventListener("click", () => scrollStep(-1));
+    nextBtn?.addEventListener("click", () => scrollStep(1));
+    carousel.addEventListener("scroll", updateArrows, { passive: true });
+    window.addEventListener("resize", updateArrows);
+    updateArrows();
   }
 });

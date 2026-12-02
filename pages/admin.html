@@ -10,7 +10,7 @@
   </head>
   <body>
     <header class="header-bar">
-      <button class="back-btn" onclick="history.back()" data-i18n-aria-label="common.back">❮</button>
+      <a href="profile.html" class="back-btn" data-back aria-label="Zurück" data-i18n-aria-label="common.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
       <h1 style="font-size: 1.1rem; margin: 0" data-i18n="admin.addTitle">Rezept hinzufügen</h1>
     </header>
 
@@ -186,6 +186,7 @@
     </main>
 
     <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/admin.js"></script>

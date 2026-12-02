@@ -5,27 +5,18 @@ body {
   padding-bottom: 120px;
 }
 
-/* Header */
+/* Header: Zurück-Pfeil + Kategoriename als ein Link (Styles in style.css) */
 .category-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px 20px 4px;
 }
 
-.icon-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-main); /* KORRIGIERT */
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-
-.header-title {
-  font-size: 1.1rem;
-  font-weight: 600;
+.category-header .header-title {
+  font-size: 1.5rem;
+  font-weight: 700;
   margin: 0;
-  color: var(--text-main); /* SICHERHEITSHALBER HINZUGEFÜGT */
+  color: var(--text-main);
 }
 
 /* Suchleiste */
@@ -83,17 +74,29 @@ body {
 }
 
 .list-card-arrow {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: var(--bg-color); /* KORRIGIERT */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #0fb8cc;
-  font-size: 0.9rem;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
   margin-left: 12px;
+  color: var(--text-muted);
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+.list-card-arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.list-card:hover .list-card-arrow {
+  color: var(--text-main);
+  transform: translateX(3px);
 }
 
 .list-card-image-wrapper {
@@ -115,4 +118,9 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+/* Platzhalter ohne Foto (siehe js/recipe-ui.js) */
+.list-card-image-wrapper .card-placeholder {
+  height: 180px;
 }

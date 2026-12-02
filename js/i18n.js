@@ -52,6 +52,12 @@
       "home.btnExpand": "Zutaten & Details ansehen ⬇",
       "home.btnCollapse": "Zutaten & Details schließen ⬆",
       "home.timeLbl": "Zeit:",
+      "home.featured": "Empfehlungen",
+      "home.prev": "Vorherige Rezepte",
+      "home.next": "Nächste Rezepte",
+      "home.ingredientsCount": "{n} Zutaten",
+      "home.unavailable": "Rezepte sind gerade nicht erreichbar. Läuft das Backend?",
+      "home.catSoups": "Suppen & Eintöpfe",
 
       // Kategorien-Übersicht & Kategorie
       "recipes.loading": "Lade Kategorien...",
@@ -178,6 +184,12 @@
       "home.btnExpand": "Посмотреть ингредиенты и детали ⬇",
       "home.btnCollapse": "Скрыть ингредиенты и детали ⬆",
       "home.timeLbl": "Время:",
+      "home.featured": "Рекомендуем",
+      "home.prev": "Предыдущие рецепты",
+      "home.next": "Следующие рецепты",
+      "home.ingredientsCount": "{n} ингр.",
+      "home.unavailable": "Рецепты сейчас недоступны. Запущен ли бэкенд?",
+      "home.catSoups": "Супы и Похлебки",
 
       "recipes.loading": "Загрузка категорий...",
       "recipes.viewRecipes": "Смотреть рецепты",
@@ -298,6 +310,12 @@
       "home.btnExpand": "View Ingredients & Details ⬇",
       "home.btnCollapse": "Close Ingredients & Details ⬆",
       "home.timeLbl": "Time:",
+      "home.featured": "Recommended",
+      "home.prev": "Previous recipes",
+      "home.next": "Next recipes",
+      "home.ingredientsCount": "{n} ingredients",
+      "home.unavailable": "Recipes are unavailable right now. Is the backend running?",
+      "home.catSoups": "Soups & Stews",
 
       "recipes.loading": "Loading categories...",
       "recipes.viewRecipes": "View recipes",

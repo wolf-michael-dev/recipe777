@@ -10,10 +10,11 @@
   </head>
   <body>
     <!-- 1. Einheitlicher Kopfbereich -->
-    <header class="category-header">
-      <button class="icon-btn" onclick="history.back()" data-i18n-aria-label="common.back">❮</button>
-      <h1 class="header-title" id="cat-title" data-i18n="category.default">Rezepte</h1>
-      <div style="width: 32px"></div>
+    <header class="category-header page-header">
+      <a href="recipes.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+        <span class="back-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <h1 class="header-title" id="cat-title" data-i18n="category.default">Rezepte</h1>
+      </a>
     </header>
 
     <!-- 2. Suchleiste -->
@@ -36,7 +37,9 @@
 
     <!-- 4. Globale Leiste -->
     <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
     <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/category.js"></script>
   </body>

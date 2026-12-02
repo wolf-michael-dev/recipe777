@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   try {
-    const response = await fetch(`http://92.5.12.17:3000/api/recipes/${recipeId}`);
+    const response = await fetch(`${API_BASE}/api/recipes/${recipeId}`);
     if (!response.ok) throw new Error("Rezept konnte nicht geladen werden");
 
     const recipe = await response.json();
@@ -46,7 +46,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 3. Bild setzen
     const imgEl = document.getElementById("detail-img");
-    imgEl.src = recipe.imageUrl || "../assets/images/torte.webp";
+    if (recipe.imageUrl) {
+      imgEl.src = recipe.imageUrl;
+    } else {
+      // Kein Foto: Platzhalter in Kategoriefarbe statt Standardbild
+      imgEl.remove();
+      document
+        .querySelector(".detail-header")
+        .insertAdjacentHTML("afterbegin", RecipeUI.mediaHTML(recipe));
+    }
 
     // 4. Zutaten-Raster aufbauen
     const ingredientsContainer = document.getElementById("detail-ingredients");
@@ -90,7 +98,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         deleteBtn.onclick = async () => {
           if (!confirm(I18N.t("detail.confirmDelete"))) return;
           try {
-            const res = await fetch(`http://92.5.12.17:3000/api/recipes/${recipe.id}`, {
+            const res = await fetch(`${API_BASE}/api/recipes/${recipe.id}`, {
               method: "DELETE",
               headers: { Authorization: `Bearer ${token}` },
             });

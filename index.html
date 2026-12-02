@@ -15,32 +15,45 @@
         <p id="welcome-message" data-i18n="home.welcome"></p>
       </header>
 
-      <section class="carousel-container" id="featured-carousel">
-        <div
-          id="carousel-observer-target"
-          style="min-width: 1px; flex-shrink: 0"
-        ></div>
+      <section class="featured-section">
+        <div class="section-head">
+          <h3 data-i18n="home.featured">Empfehlungen</h3>
+          <div class="carousel-arrows">
+            <button type="button" class="carousel-arrow" id="carousel-prev" aria-label="Vorherige Rezepte" data-i18n-aria-label="home.prev">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="carousel-arrow" id="carousel-next" aria-label="Nächste Rezepte" data-i18n-aria-label="home.next">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="carousel-container" id="featured-carousel">
+          <!-- Platzhalter, solange die Rezepte laden -->
+          <div class="recipe-card snap-card is-skeleton" aria-hidden="true"><div class="card-media"></div><div class="card-body"><span class="sk-line"></span><span class="sk-line short"></span></div></div>
+          <div class="recipe-card snap-card is-skeleton" aria-hidden="true"><div class="card-media"></div><div class="card-body"><span class="sk-line"></span><span class="sk-line short"></span></div></div>
+          <div id="carousel-observer-target" style="min-width: 1px; flex-shrink: 0"></div>
+        </div>
       </section>
 
       <section class="categories-section">
         <h3 id="categories-title" data-i18n="home.categoriesTitle"></h3>
         <div class="categories-grid">
-          <div class="category-card" tabindex="0" role="button">
+          <a class="category-card" href="pages/category.html?cat=seafood">
             <span class="category-icon" style="color: #0fb8cc">🐟</span>
             <span class="category-name" id="cat-seafood" data-i18n="home.catFish"></span>
-          </div>
-          <div class="category-card" tabindex="0" role="button">
+          </a>
+          <a class="category-card" href="pages/category.html?cat=salads">
             <span class="category-icon" style="color: #39e03d">🥗</span>
             <span class="category-name" id="cat-salads" data-i18n="home.catSalads"></span>
-          </div>
-          <div class="category-card" tabindex="0" role="button">
+          </a>
+          <a class="category-card" href="pages/category.html?cat=baking">
             <span class="category-icon" style="color: #ff007f">🧁</span>
             <span class="category-name" id="cat-baking" data-i18n="home.catBaking"></span>
-          </div>
-          <div class="category-card" tabindex="0" role="button">
+          </a>
+          <a class="category-card" href="pages/category.html?cat=mains">
             <span class="category-icon" style="color: #ff9900">🍴</span>
             <span class="category-name" id="cat-mains" data-i18n="home.catMains"></span>
-          </div>
+          </a>
         </div>
       </section>
 
@@ -53,7 +66,9 @@
 
     <div id="navbar-container"></div>
 
+    <script src="js/config.js"></script>
     <script src="js/i18n.js"></script>
+    <script src="js/recipe-ui.js"></script>
     <script src="js/navbar.js"></script>
     <script src="js/script.js"></script>
   </body>

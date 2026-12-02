@@ -147,3 +147,24 @@ body {
   display: block;
   margin-bottom: 4px;
 }
+
+/* Platzhalter ohne Foto (siehe js/recipe-ui.js) */
+.detail-header .card-placeholder span {
+  font-size: 6rem;
+}
+
+/* Zurück-Button über dem Bild: gleicher Pfeil wie auf den anderen Seiten */
+.nav-back svg {
+  width: 22px;
+  height: 22px;
+  margin-left: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-back:active {
+  transform: scale(0.94);
+}

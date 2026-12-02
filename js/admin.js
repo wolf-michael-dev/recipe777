@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // =====================================
   async function loadAdminCategories() {
     try {
-      const res = await fetch("http://92.5.12.17:3000/api/categories");
+      const res = await fetch(`${API_BASE}/api/categories`);
       categoriesData = await res.json();
 
       categorySelect.innerHTML = categoriesData
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         color: document.getElementById("cat-color").value,
       };
 
-      await fetch("http://92.5.12.17:3000/api/categories", {
+      await fetch(`${API_BASE}/api/categories`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   window.deleteCategory = async (id) => {
     if (!confirm(I18N.t("admin.confirmDeleteCat"))) return;
-    await fetch(`http://92.5.12.17:3000/api/categories/${id}`, {
+    await fetch(`${API_BASE}/api/categories/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderCategories();
 
     const orderedIds = categoriesData.map((c) => c.id);
-    await fetch("http://92.5.12.17:3000/api/categories/reorder", {
+    await fetch(`${API_BASE}/api/categories/reorder`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -127,7 +127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     submitBtn.textContent = I18N.t("admin.saveChanges");
 
     try {
-      const res = await fetch(`http://92.5.12.17:3000/api/recipes/${editId}`);
+      const res = await fetch(`${API_BASE}/api/recipes/${editId}`);
       const recipe = await res.json();
 
       document.getElementById("title").value = recipe.title;
@@ -151,7 +151,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function loadAdminRecipes() {
     if (!adminRecipeList) return;
     try {
-      const res = await fetch("http://92.5.12.17:3000/api/recipes");
+      const res = await fetch(`${API_BASE}/api/recipes`);
       const recipes = await res.json();
 
       if (recipes.length === 0) {
@@ -191,7 +191,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
 
     try {
-      const res = await fetch(`http://92.5.12.17:3000/api/recipes/${id}`, {
+      const res = await fetch(`${API_BASE}/api/recipes/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -242,8 +242,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const endpoint = editId
-      ? `http://92.5.12.17:3000/api/recipes/${editId}`
-      : "http://92.5.12.17:3000/api/recipes";
+      ? `${API_BASE}/api/recipes/${editId}`
+      : `${API_BASE}/api/recipes`;
 
     const httpMethod = editId ? "PUT" : "POST";
 

@@ -14,7 +14,7 @@
       <img src="" alt="Rezeptbild" data-i18n-alt="detail.imgAlt" id="detail-img" class="header-bg-img" />
 
 <div class="top-nav-overlay">
-        <button class="nav-btn" onclick="history.back()" data-i18n-aria-label="common.back">❮</button>
+        <a href="recipes.html" class="nav-btn nav-back" data-back aria-label="Zurück" data-i18n-aria-label="common.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
         <div class="nav-actions">
           <!-- Neuer Bearbeiten-Button für Admin -->
           <a class="nav-btn" id="edit-btn" style="display: none; text-decoration: none;" aria-label="Bearbeiten" data-i18n-aria-label="common.edit">✏️</a>
@@ -52,7 +52,9 @@
 
     <!-- 5. Navigationsleiste -->
     <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
     <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/recipe-detail.js"></script>
     <script src="../js/script.js"></script>

@@ -134,3 +134,20 @@ document.addEventListener("DOMContentLoaded", () => {
     })
     .catch((err) => console.error(err));
 });
+
+// Zurück-Links (data-back): gibt es eine vorherige Seite dieser App im Verlauf,
+// gehen wir dorthin zurück; sonst (z. B. Link direkt geöffnet) folgt der Link seinem href.
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("[data-back]");
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  let fromSameSite = false;
+  try {
+    fromSameSite = document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch (err) {
+    /* ungültiger Referrer */
+  }
+  if (fromSameSite && history.length > 1) {
+    e.preventDefault();
+    history.back();
+  }
+});

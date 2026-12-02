@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const listContainer = document.getElementById("dynamic-category-list");
 
   try {
-    const response = await fetch("http://92.5.12.17:3000/api/categories");
+    const response = await fetch(`${API_BASE}/api/categories`);
     if (!response.ok) throw new Error("Netzwerkfehler");
     
     const categories = await response.json();

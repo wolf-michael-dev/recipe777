@@ -121,69 +121,7 @@
 /* =========================================
    EINSTELLUNGEN
    ========================================= */
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-.page-header h1 {
-  padding: 0;
-}
-
-.back-btn {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-left: -8px;
-  border-radius: 50%;
-  color: var(--text-main);
-  transition: background-color 0.2s ease;
-}
-
-/* Pfeil + Überschrift als ein gemeinsamer Klickbereich */
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: -8px;
-  padding-right: 14px;
-  border-radius: 999px;
-  color: var(--text-main);
-  text-decoration: none;
-  transition:
-    background-color 0.2s ease,
-    transform 0.15s ease;
-}
-
-.back-link .back-btn {
-  margin-left: 0;
-}
-
-.back-link:hover {
-  background-color: rgba(128, 128, 128, 0.12);
-}
-
-.back-link:active {
-  transform: scale(0.97);
-}
-
-.back-link:focus-visible {
-  outline: 2px solid #0a84ff;
-  outline-offset: 2px;
-}
-
-.back-btn svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+/* Kopfzeile & Zurück-Link: siehe style.css (.page-header, .back-link) */
 
 /* button.menu-card soll exakt wie a.menu-card aussehen */
 button.menu-card {
