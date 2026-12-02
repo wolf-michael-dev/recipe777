@@ -1,60 +1,4 @@
-// 1. Übersetzungs-Wörterbuch (sauberes UTF-8)
-const translations = {
-  de: {
-    langCode: "de",
-    welcome: "Was kochst du heute?",
-    badge: "Empfehlung",
-    recipeTitle: "Festliche Erdbeer-Mascarpone-Torte zum 18. Geburtstag",
-    btnFav: "Favoriten",
-    btnOptions: "Optionen",
-    btnShare: "Teilen",
-    categoriesTitle: "Kategorien",
-    catFish: "Fisch & Meeresfrüchte",
-    catSalads: "Salate",
-    catBaking: "Gebäck",
-    catMains: "Hauptgerichte",
-    quoteHeading: "Gedanke des Tages",
-    btnExpand: "Zutaten & Details ansehen ⬇",
-    btnCollapse: "Zutaten & Details schließen ⬆",
-    timeLbl: "Zeit:",
-  },
-  en: {
-    langCode: "en",
-    welcome: "What are you cooking today?",
-    badge: "Special Offer",
-    recipeTitle: "Festive Strawberry Mascarpone Cake for 18th Birthday",
-    btnFav: "Favorites",
-    btnOptions: "Options",
-    btnShare: "Share",
-    categoriesTitle: "Categories",
-    catFish: "Fish & Seafood",
-    catSalads: "Salads",
-    catBaking: "Bakery",
-    catMains: "Main Dishes",
-    quoteHeading: "Thought of the Day",
-    btnExpand: "View Ingredients & Details ⬇",
-    btnCollapse: "Close Ingredients & Details ⬆",
-    timeLbl: "Time:",
-  },
-  ru: {
-    langCode: "ru",
-    welcome: "Что приготовим сегодня?",
-    badge: "Предложение",
-    recipeTitle: "Праздничный клубнично-маскарпоневый торт на 18-летие",
-    btnFav: "Избранное",
-    btnOptions: "Опции",
-    btnShare: "Поделиться",
-    categoriesTitle: "Категории",
-    catFish: "Рыба и Морепродукты",
-    catSalads: "Салаты",
-    catBaking: "Выпечка",
-    catMains: "Главные блюда",
-    quoteHeading: "Мысль дня",
-    btnExpand: "Посмотреть ингредиенты и детали ⬇",
-    btnCollapse: "Скрыть ингредиенты и детали ⬆",
-    timeLbl: "Время:",
-  },
-};
+// 1. Übersetzungen kommen aus js/i18n.js (window.I18N)
 
 const dailyVerses = [
   {
@@ -123,10 +67,9 @@ const dailyVerses = [
   },
 ];
 
-// 2. Sprache ermitteln
-const userLang = navigator.language.slice(0, 2).toLowerCase();
-const lang = translations[userLang] ? userLang : "en";
-const text = translations[lang];
+// 2. Aktuelle Sprache (aus i18n.js)
+const lang = I18N.lang;
+const t = I18N.t;
 
 const setText = (id, value) => {
   const el = document.getElementById(id);
@@ -158,16 +101,7 @@ function applyOSTheme() {
 // 4. Skript ausführen, sobald die Seite geladen ist
 document.addEventListener("DOMContentLoaded", () => {
   applyOSTheme();
-  document.documentElement.lang = text.langCode;
-
-  // Statische Texte setzen
-  setText("welcome-message", text.welcome);
-  setText("categories-title", text.categoriesTitle);
-  setText("cat-seafood", text.catFish);
-  setText("cat-salads", text.catSalads);
-  setText("cat-baking", text.catBaking);
-  setText("cat-mains", text.catMains);
-  setText("thought-heading", text.quoteHeading);
+  // Statische Texte setzt i18n.js über data-i18n-Attribute
 
   // Dynamischen Vers des Tages berechnen
   const now = new Date();
@@ -223,19 +157,19 @@ document.addEventListener("DOMContentLoaded", () => {
             <a href="pages/recipe-detail.html?id=${recipe.id}" style="display: block; text-decoration: none;">
               <img src="${recipe.imageUrl || "assets/images/torte.webp"}" alt="${recipe.title}" class="card-img" loading="lazy" />
               <div class="card-overlay">
-                <span class="badge">${text.badge}</span>
+                <span class="badge">${t("home.badge")}</span>
                 <h2 class="card-title">${recipe.title}</h2>
               </div>
             </a>
           </div>
           
           <button class="expand-btn" type="button">
-            ${text.btnExpand}
+            ${t("home.btnExpand")}
           </button>
           
           <div class="card-details">
             <div class="details-content">
-              <p><strong>${text.timeLbl}</strong> ${recipe.prepTime} Min.</p>
+              <p><strong>${t("home.timeLbl")}</strong> ${recipe.prepTime} ${t("unit.min")}</p>
               <ul>
                 ${recipe.ingredients.map((ing) => `<li>${ing}</li>`).join("")}
               </ul>
@@ -300,10 +234,10 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => {
           if (isOpen) {
             details.classList.remove("open");
-            btn.textContent = text.btnExpand;
+            btn.textContent = t("home.btnExpand");
           } else {
             details.classList.add("open");
-            btn.textContent = text.btnCollapse;
+            btn.textContent = t("home.btnCollapse");
           }
           btn.style.opacity = "1";
         }, 150);

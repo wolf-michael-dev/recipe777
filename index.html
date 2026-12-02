@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recipe777</title>
+    <title data-i18n="title.home">Recipe777</title>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/navbar.css" />
   </head>
@@ -12,7 +12,7 @@
       <h1>Recipe777</h1>
 
       <header class="welcome-header">
-        <p id="welcome-message"></p>
+        <p id="welcome-message" data-i18n="home.welcome"></p>
       </header>
 
       <section class="carousel-container" id="featured-carousel">
@@ -23,29 +23,29 @@
       </section>
 
       <section class="categories-section">
-        <h3 id="categories-title"></h3>
+        <h3 id="categories-title" data-i18n="home.categoriesTitle"></h3>
         <div class="categories-grid">
           <div class="category-card" tabindex="0" role="button">
             <span class="category-icon" style="color: #0fb8cc">🐟</span>
-            <span class="category-name" id="cat-seafood"></span>
+            <span class="category-name" id="cat-seafood" data-i18n="home.catFish"></span>
           </div>
           <div class="category-card" tabindex="0" role="button">
             <span class="category-icon" style="color: #39e03d">🥗</span>
-            <span class="category-name" id="cat-salads"></span>
+            <span class="category-name" id="cat-salads" data-i18n="home.catSalads"></span>
           </div>
           <div class="category-card" tabindex="0" role="button">
             <span class="category-icon" style="color: #ff007f">🧁</span>
-            <span class="category-name" id="cat-baking"></span>
+            <span class="category-name" id="cat-baking" data-i18n="home.catBaking"></span>
           </div>
           <div class="category-card" tabindex="0" role="button">
             <span class="category-icon" style="color: #ff9900">🍴</span>
-            <span class="category-name" id="cat-mains"></span>
+            <span class="category-name" id="cat-mains" data-i18n="home.catMains"></span>
           </div>
         </div>
       </section>
 
       <section class="thought-card">
-        <h4 class="thought-header">📖 <span id="thought-heading"></span></h4>
+        <h4 class="thought-header">📖 <span id="thought-heading" data-i18n="home.quoteHeading"></span></h4>
         <p class="thought-quote" id="thought-quote"></p>
         <p class="thought-ref" id="thought-ref"></p>
       </section>
@@ -53,6 +53,7 @@
 
     <div id="navbar-container"></div>
 
+    <script src="js/i18n.js"></script>
     <script src="js/navbar.js"></script>
     <script src="js/script.js"></script>
   </body>

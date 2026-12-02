@@ -1,9 +1,18 @@
+// Automatische Schritt-Titel ("Schritt 1", "Step 1", "Шаг 1") in der
+// aktuellen Sprache anzeigen; eigene Titel bleiben unverändert.
+function stepTitle(title, index) {
+  if (!title || /^(Schritt|Step|Шаг)\s*\d+$/i.test(title.trim())) {
+    return I18N.t("detail.step", { n: index + 1 });
+  }
+  return title;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const recipeId = urlParams.get("id");
 
   if (!recipeId) {
-    document.getElementById("detail-title").textContent = "Kein Rezept ausgewählt";
+    document.getElementById("detail-title").textContent = I18N.t("detail.none");
     return;
   }
 
@@ -15,8 +24,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 1. Titel & Meta-Werte setzen
     document.getElementById("detail-title").textContent = recipe.title;
-    document.getElementById("detail-time").textContent = `${recipe.prepTime} Min.`;
-    document.getElementById("detail-portions").textContent = `${recipe.portions || 4} Pers.`;
+    document.getElementById("detail-time").textContent = `${recipe.prepTime} ${I18N.t("unit.min")}`;
+    document.getElementById("detail-portions").textContent = `${recipe.portions || 4} ${I18N.t("unit.persons")}`;
 
     // 2. Erstellungsdatum formatiert anzeigen
     const dateEl = document.getElementById("detail-date");
@@ -24,14 +33,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (recipe.createdAt) {
         const dateObj = new Date(recipe.createdAt.replace(" ", "T"));
         dateEl.textContent = !isNaN(dateObj)
-          ? dateObj.toLocaleDateString("de-DE", {
+          ? dateObj.toLocaleDateString(I18N.locale, {
               day: "2-digit",
               month: "2-digit",
               year: "numeric",
             })
           : recipe.createdAt;
       } else {
-        dateEl.textContent = "Kein Datum vorhanden";
+        dateEl.textContent = I18N.t("detail.noDate");
       }
     }
 
@@ -56,7 +65,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="instruction-step">
             <div class="step-number">${index + 1}</div>
             <div class="step-text">
-              <strong>${step.title || `Schritt ${index + 1}`}</strong>
+              <strong>${stepTitle(step.title, index)}</strong>
               ${step.text}
             </div>
           </div>
@@ -79,7 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (deleteBtn) {
         deleteBtn.style.display = "flex";
         deleteBtn.onclick = async () => {
-          if (!confirm("Rezept wirklich unwiderruflich löschen?")) return;
+          if (!confirm(I18N.t("detail.confirmDelete"))) return;
           try {
             const res = await fetch(`http://92.5.12.17:3000/api/recipes/${recipe.id}`, {
               method: "DELETE",
@@ -88,16 +97,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (res.ok) {
               window.location.href = "recipes.html";
             } else {
-              alert("Fehler beim Löschen");
+              alert(I18N.t("detail.deleteError"));
             }
           } catch (e) {
-            alert("Verbindungsfehler beim Löschen");
+            alert(I18N.t("detail.deleteNetError"));
           }
         };
       }
     }
   } catch (error) {
     console.error("Fehler beim Laden:", error);
-    document.getElementById("detail-title").textContent = "Fehler beim Laden des Rezepts";
+    document.getElementById("detail-title").textContent = I18N.t("detail.loadError");
   }
 });

@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <a href="category.html?cat=${cat.id}" class="list-item">
         <div class="item-info">
           <h3 class="item-title">${cat.title}</h3>
-          <span class="item-count" style="color: ${cat.color};">Rezepte ansehen</span>
+          <span class="item-count" style="color: ${cat.color};">${I18N.t("recipes.viewRecipes")}</span>
         </div>
         <!-- Die Farbe wird dynamisch als Hex-Code mit Transparenz (z.B. + '26' für 15% Deckkraft) gesetzt -->
         <div class="item-icon" style="background-color: ${cat.color}26; color: ${cat.color};">
@@ -22,6 +22,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   } catch (error) {
     console.error("Fehler:", error);
-    listContainer.innerHTML = "<p style='text-align: center; color: #ef4444;'>Keine Verbindung zur Datenbank.</p>";
+    listContainer.innerHTML = `<p style='text-align: center; color: #ef4444;'>${I18N.t("error.backend")}</p>`;
   }
 });

@@ -60,6 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
     })
     .then((html) => {
       container.innerHTML = html;
+      window.I18N?.apply(container);
 
       // Pfade anpassen
       if (isInPagesDir) {
@@ -85,6 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
         activeId = "nav-recipes";
       } else if (
         path.includes("profile") ||
+        path.includes("settings") ||
         path.includes("login") ||
         path.includes("admin")
       ) {

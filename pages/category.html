@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kategorie - Recipe777</title>
+    <title data-i18n="title.category">Kategorie - Recipe777</title>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/category.css" />
@@ -11,8 +11,8 @@
   <body>
     <!-- 1. Einheitlicher Kopfbereich -->
     <header class="category-header">
-      <button class="icon-btn" onclick="history.back()">❮</button>
-      <h1 class="header-title" id="cat-title">Rezepte</h1>
+      <button class="icon-btn" onclick="history.back()" data-i18n-aria-label="common.back">❮</button>
+      <h1 class="header-title" id="cat-title" data-i18n="category.default">Rezepte</h1>
       <div style="width: 32px"></div>
     </header>
 
@@ -24,20 +24,19 @@
           type="text"
           class="search-input"
           id="search-input"
-          placeholder="Поиск..."
+          placeholder="Suchen..." data-i18n-placeholder="common.search"
         />
       </div>
     </div>
 
     <!-- 3. Hier baut JS die Rezept-Karten aus der DB ein -->
     <main class="recipe-list" id="recipe-list">
-      <p style="text-align: center; color: #9ca3af; margin-top: 40px">
-        Lade Rezepte...
-      </p>
+      <p style="text-align: center; color: #9ca3af; margin-top: 40px" data-i18n="category.loading">Lade Rezepte...</p>
     </main>
 
     <!-- 4. Globale Leiste -->
     <div id="navbar-container"></div>
+    <script src="../js/i18n.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/category.js"></script>
   </body>

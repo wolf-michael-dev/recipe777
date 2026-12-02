@@ -1,0 +1,467 @@
+// =========================================
+// Recipe777 – zentrale Übersetzungen (de / ru / en)
+// =========================================
+// Verwendung im HTML:
+//   <span data-i18n="profile.heading">Dein Profil</span>        -> textContent
+//   <input data-i18n-placeholder="common.search" />              -> placeholder
+//   <a data-i18n-aria-label="common.back"></a>                   -> aria-label
+//   <img data-i18n-alt="detail.imgAlt" />                        -> alt
+// Verwendung im JS:
+//   I18N.t("detail.step", { n: 2 })   -> "Schritt 2"
+//   I18N.lang                         -> "de" | "ru" | "en"
+//   I18N.setLang("ru")                -> speichert & übersetzt die Seite neu
+// Diese Datei muss VOR allen anderen Skripten eingebunden werden.
+
+(function () {
+  const SUPPORTED = ["de", "ru", "en"];
+  const FALLBACK = "en";
+
+  const dict = {
+    de: {
+      // Allgemein
+      "nav.recipes": "Rezepte",
+      "nav.home": "Startseite",
+      "nav.profile": "Profil",
+      "common.back": "Zurück",
+      "common.search": "Suchen...",
+      "common.delete": "Löschen",
+      "common.edit": "Bearbeiten",
+      "unit.min": "Min.",
+      "unit.persons": "Pers.",
+      "error.backend": "Keine Verbindung zum Server.",
+
+      // Seitentitel (Browser-Tab)
+      "title.home": "Recipe777",
+      "title.recipes": "Recipe777 - Kategorien",
+      "title.category": "Rezepte - Recipe777",
+      "title.detail": "Recipe777 - Rezept",
+      "title.login": "Admin-Login - Recipe777",
+      "title.admin": "Recipe777 - Verwaltung",
+      "title.profile": "Recipe777 - Profil",
+      "title.settings": "Recipe777 - Einstellungen",
+
+      // Startseite
+      "home.welcome": "Was kochst du heute?",
+      "home.badge": "Empfehlung",
+      "home.categoriesTitle": "Kategorien",
+      "home.catFish": "Fisch & Meeresfrüchte",
+      "home.catSalads": "Salate",
+      "home.catBaking": "Gebäck",
+      "home.catMains": "Hauptgerichte",
+      "home.quoteHeading": "Gedanke des Tages",
+      "home.btnExpand": "Zutaten & Details ansehen ⬇",
+      "home.btnCollapse": "Zutaten & Details schließen ⬆",
+      "home.timeLbl": "Zeit:",
+
+      // Kategorien-Übersicht & Kategorie
+      "recipes.loading": "Lade Kategorien...",
+      "recipes.viewRecipes": "Rezepte ansehen",
+      "category.default": "Rezepte",
+      "category.loading": "Lade Rezepte...",
+      "category.empty": "Noch keine Rezepte in dieser Kategorie vorhanden.",
+
+      // Rezept-Detail
+      "detail.loading": "Lade Rezept...",
+      "detail.created": "Erstellt am:",
+      "detail.ingredients": "Zutaten",
+      "detail.instructions": "Zubereitung",
+      "detail.step": "Schritt {n}",
+      "detail.none": "Kein Rezept ausgewählt",
+      "detail.loadError": "Fehler beim Laden des Rezepts",
+      "detail.noDate": "Kein Datum vorhanden",
+      "detail.confirmDelete": "Rezept wirklich unwiderruflich löschen?",
+      "detail.deleteError": "Fehler beim Löschen",
+      "detail.deleteNetError": "Verbindungsfehler beim Löschen",
+      "detail.favorite": "Favorit",
+      "detail.share": "Teilen",
+      "detail.imgAlt": "Rezeptbild",
+
+      // Login
+      "login.heading": "Admin-Zugang",
+      "login.subtitle": "Recipe777 Verwaltung",
+      "login.password": "Passwort",
+      "login.passwordPh": "Admin-Passwort...",
+      "login.submit": "Anmelden",
+      "login.checking": "Prüfe...",
+      "login.invalid": "Ungültiges Passwort",
+      "login.backend": "Backend nicht erreichbar.",
+
+      // Admin
+      "admin.addTitle": "Rezept hinzufügen",
+      "admin.editTitle": "Rezept bearbeiten",
+      "admin.fTitle": "Titel des Rezepts",
+      "admin.fTitlePh": "z. B. Saftiger Burger",
+      "admin.fTime": "Zeit (Min.)",
+      "admin.fPortions": "Portionen",
+      "admin.fCategory": "Kategorie",
+      "admin.fImage": "Rezeptbild hochladen",
+      "admin.fIngredients": "Zutaten (kommagetrennt)",
+      "admin.fIngredientsPh": "500 g Hackfleisch, 1 Zwiebel, 2 Brötchen",
+      "admin.fInstructions": "Zubereitung (jede Zeile ein Schritt)",
+      "admin.fInstructionsPh": "Fleisch würzen und formen.\nIn der Pfanne von beiden Seiten braten.",
+      "admin.save": "Speichern",
+      "admin.saveChanges": "Änderungen speichern",
+      "admin.saving": "Wird gespeichert...",
+      "admin.manageRecipes": "Bestehende Rezepte verwalten",
+      "admin.manageCats": "Kategorien verwalten (Sortieren & Löschen)",
+      "admin.catIdPh": "ID (z. B. desserts)",
+      "admin.catTitlePh": "Titel (z. B. Desserts)",
+      "admin.catIconPh": "Icon (z. B. 🍮)",
+      "admin.add": "Hinzufügen",
+      "admin.accessDenied": "Zugriff verweigert: Nur für Administratoren!",
+      "admin.loadCatsError": "Fehler beim Laden der Kategorien.",
+      "admin.confirmDeleteCat": "Kategorie wirklich löschen?",
+      "admin.loadRecipeError": "Fehler beim Laden des Rezepts zum Bearbeiten",
+      "admin.noRecipes": "Keine Rezepte vorhanden.",
+      "admin.loadRecipesError": "Fehler beim Laden der Rezepte.",
+      "admin.confirmDeleteRecipe": "Möchtest du dieses Rezept wirklich dauerhaft löschen?",
+      "admin.deleteFailed": "Löschen fehlgeschlagen.",
+      "admin.deleteServerError": "Serverfehler beim Löschen.",
+      "admin.updated": "Rezept erfolgreich aktualisiert!",
+      "admin.created": "Rezept erfolgreich erstellt!",
+      "admin.saveError": "Fehler beim Speichern des Rezepts",
+
+      // Profil
+      "profile.heading": "Dein Profil",
+      "profile.account": "Konto",
+      "profile.favorites": "Meine Favoriten",
+      "profile.favoritesSub": "Deine gespeicherten Rezepte",
+      "profile.settings": "Einstellungen",
+      "profile.settingsSub": "App-Optionen",
+      "profile.legal": "Rechtliches",
+      "profile.imprint": "Impressum",
+      "profile.imprintSub": "Rechtliche Informationen",
+      "profile.privacy": "Datenschutz",
+      "profile.privacySub": "Deine Privatsphäre",
+
+      // Einstellungen
+      "settings.title": "Einstellungen",
+      "settings.backToProfile": "Zurück zum Profil",
+      "settings.general": "Allgemein",
+      "settings.language": "App-Sprache",
+      "settings.cookies": "Cookie-Einstellungen",
+      "settings.cookiesSub": "Zustimmung verwalten",
+      "settings.about": "Über Recipe777",
+      "settings.version": "Version",
+      "settings.chooseLang": "Sprache wählen",
+    },
+
+    ru: {
+      "nav.recipes": "Рецепты",
+      "nav.home": "Главная",
+      "nav.profile": "Профиль",
+      "common.back": "Назад",
+      "common.search": "Поиск...",
+      "common.delete": "Удалить",
+      "common.edit": "Изменить",
+      "unit.min": "мин",
+      "unit.persons": "порц.",
+      "error.backend": "Нет соединения с сервером.",
+
+      "title.home": "Recipe777",
+      "title.recipes": "Recipe777 - Категории",
+      "title.category": "Рецепты - Recipe777",
+      "title.detail": "Recipe777 - Рецепт",
+      "title.login": "Вход для администратора - Recipe777",
+      "title.admin": "Recipe777 - Управление",
+      "title.profile": "Recipe777 - Профиль",
+      "title.settings": "Recipe777 - Настройки",
+
+      "home.welcome": "Что приготовим сегодня?",
+      "home.badge": "Рекомендуем",
+      "home.categoriesTitle": "Категории",
+      "home.catFish": "Рыба и Морепродукты",
+      "home.catSalads": "Салаты",
+      "home.catBaking": "Выпечка",
+      "home.catMains": "Главные блюда",
+      "home.quoteHeading": "Мысль дня",
+      "home.btnExpand": "Посмотреть ингредиенты и детали ⬇",
+      "home.btnCollapse": "Скрыть ингредиенты и детали ⬆",
+      "home.timeLbl": "Время:",
+
+      "recipes.loading": "Загрузка категорий...",
+      "recipes.viewRecipes": "Смотреть рецепты",
+      "category.default": "Рецепты",
+      "category.loading": "Загрузка рецептов...",
+      "category.empty": "В этой категории пока нет рецептов.",
+
+      "detail.loading": "Загрузка рецепта...",
+      "detail.created": "Добавлено:",
+      "detail.ingredients": "Ингредиенты",
+      "detail.instructions": "Приготовление",
+      "detail.step": "Шаг {n}",
+      "detail.none": "Рецепт не выбран",
+      "detail.loadError": "Ошибка при загрузке рецепта",
+      "detail.noDate": "Дата не указана",
+      "detail.confirmDelete": "Удалить рецепт безвозвратно?",
+      "detail.deleteError": "Ошибка при удалении",
+      "detail.deleteNetError": "Ошибка соединения при удалении",
+      "detail.favorite": "В избранное",
+      "detail.share": "Поделиться",
+      "detail.imgAlt": "Фото рецепта",
+
+      "login.heading": "Вход для администратора",
+      "login.subtitle": "Управление Recipe777",
+      "login.password": "Пароль",
+      "login.passwordPh": "Пароль администратора...",
+      "login.submit": "Войти",
+      "login.checking": "Проверка...",
+      "login.invalid": "Неверный пароль",
+      "login.backend": "Сервер недоступен.",
+
+      "admin.addTitle": "Добавить рецепт",
+      "admin.editTitle": "Редактировать рецепт",
+      "admin.fTitle": "Название рецепта",
+      "admin.fTitlePh": "напр. Сочный бургер",
+      "admin.fTime": "Время (мин)",
+      "admin.fPortions": "Порции",
+      "admin.fCategory": "Категория",
+      "admin.fImage": "Загрузить фото рецепта",
+      "admin.fIngredients": "Ингредиенты (через запятую)",
+      "admin.fIngredientsPh": "500 г фарша, 1 луковица, 2 булочки",
+      "admin.fInstructions": "Приготовление (каждая строка — один шаг)",
+      "admin.fInstructionsPh": "Посолить мясо и сформировать котлеты.\nОбжарить на сковороде с обеих сторон.",
+      "admin.save": "Сохранить",
+      "admin.saveChanges": "Сохранить изменения",
+      "admin.saving": "Сохранение...",
+      "admin.manageRecipes": "Управление рецептами",
+      "admin.manageCats": "Управление категориями (сортировка и удаление)",
+      "admin.catIdPh": "ID (напр. desserts)",
+      "admin.catTitlePh": "Название (напр. Десерты)",
+      "admin.catIconPh": "Иконка (напр. 🍮)",
+      "admin.add": "Добавить",
+      "admin.accessDenied": "Доступ запрещён: только для администраторов!",
+      "admin.loadCatsError": "Ошибка при загрузке категорий.",
+      "admin.confirmDeleteCat": "Удалить категорию?",
+      "admin.loadRecipeError": "Ошибка при загрузке рецепта для редактирования",
+      "admin.noRecipes": "Рецептов пока нет.",
+      "admin.loadRecipesError": "Ошибка при загрузке рецептов.",
+      "admin.confirmDeleteRecipe": "Вы действительно хотите удалить этот рецепт навсегда?",
+      "admin.deleteFailed": "Не удалось удалить.",
+      "admin.deleteServerError": "Ошибка сервера при удалении.",
+      "admin.updated": "Рецепт успешно обновлён!",
+      "admin.created": "Рецепт успешно создан!",
+      "admin.saveError": "Ошибка при сохранении рецепта",
+
+      "profile.heading": "Твой профиль",
+      "profile.account": "Аккаунт",
+      "profile.favorites": "Избранное",
+      "profile.favoritesSub": "Сохранённые рецепты",
+      "profile.settings": "Настройки",
+      "profile.settingsSub": "Параметры приложения",
+      "profile.legal": "Правовая информация",
+      "profile.imprint": "Выходные данные",
+      "profile.imprintSub": "Юридическая информация",
+      "profile.privacy": "Конфиденциальность",
+      "profile.privacySub": "Твои личные данные",
+
+      "settings.title": "Настройки",
+      "settings.backToProfile": "Назад в профиль",
+      "settings.general": "Общие",
+      "settings.language": "Язык приложения",
+      "settings.cookies": "Настройки cookie",
+      "settings.cookiesSub": "Управление согласием",
+      "settings.about": "О Recipe777",
+      "settings.version": "Версия",
+      "settings.chooseLang": "Выбрать язык",
+    },
+
+    en: {
+      "nav.recipes": "Recipes",
+      "nav.home": "Home",
+      "nav.profile": "Profile",
+      "common.back": "Back",
+      "common.search": "Search...",
+      "common.delete": "Delete",
+      "common.edit": "Edit",
+      "unit.min": "min",
+      "unit.persons": "servings",
+      "error.backend": "No connection to the server.",
+
+      "title.home": "Recipe777",
+      "title.recipes": "Recipe777 - Categories",
+      "title.category": "Recipes - Recipe777",
+      "title.detail": "Recipe777 - Recipe",
+      "title.login": "Admin Login - Recipe777",
+      "title.admin": "Recipe777 - Admin",
+      "title.profile": "Recipe777 - Profile",
+      "title.settings": "Recipe777 - Settings",
+
+      "home.welcome": "What are you cooking today?",
+      "home.badge": "Recommended",
+      "home.categoriesTitle": "Categories",
+      "home.catFish": "Fish & Seafood",
+      "home.catSalads": "Salads",
+      "home.catBaking": "Baking",
+      "home.catMains": "Main Dishes",
+      "home.quoteHeading": "Thought of the Day",
+      "home.btnExpand": "View Ingredients & Details ⬇",
+      "home.btnCollapse": "Close Ingredients & Details ⬆",
+      "home.timeLbl": "Time:",
+
+      "recipes.loading": "Loading categories...",
+      "recipes.viewRecipes": "View recipes",
+      "category.default": "Recipes",
+      "category.loading": "Loading recipes...",
+      "category.empty": "No recipes in this category yet.",
+
+      "detail.loading": "Loading recipe...",
+      "detail.created": "Added on:",
+      "detail.ingredients": "Ingredients",
+      "detail.instructions": "Instructions",
+      "detail.step": "Step {n}",
+      "detail.none": "No recipe selected",
+      "detail.loadError": "Error loading the recipe",
+      "detail.noDate": "No date available",
+      "detail.confirmDelete": "Permanently delete this recipe?",
+      "detail.deleteError": "Error while deleting",
+      "detail.deleteNetError": "Connection error while deleting",
+      "detail.favorite": "Favorite",
+      "detail.share": "Share",
+      "detail.imgAlt": "Recipe image",
+
+      "login.heading": "Admin Access",
+      "login.subtitle": "Recipe777 Management",
+      "login.password": "Password",
+      "login.passwordPh": "Admin password...",
+      "login.submit": "Sign in",
+      "login.checking": "Checking...",
+      "login.invalid": "Invalid password",
+      "login.backend": "Backend not reachable.",
+
+      "admin.addTitle": "Add recipe",
+      "admin.editTitle": "Edit recipe",
+      "admin.fTitle": "Recipe title",
+      "admin.fTitlePh": "e.g. Juicy Burger",
+      "admin.fTime": "Time (min)",
+      "admin.fPortions": "Servings",
+      "admin.fCategory": "Category",
+      "admin.fImage": "Upload recipe image",
+      "admin.fIngredients": "Ingredients (comma-separated)",
+      "admin.fIngredientsPh": "500 g ground beef, 1 onion, 2 buns",
+      "admin.fInstructions": "Instructions (one step per line)",
+      "admin.fInstructionsPh": "Season and shape the meat.\nFry on both sides in a pan.",
+      "admin.save": "Save",
+      "admin.saveChanges": "Save changes",
+      "admin.saving": "Saving...",
+      "admin.manageRecipes": "Manage existing recipes",
+      "admin.manageCats": "Manage categories (sort & delete)",
+      "admin.catIdPh": "ID (e.g. desserts)",
+      "admin.catTitlePh": "Title (e.g. Desserts)",
+      "admin.catIconPh": "Icon (e.g. 🍮)",
+      "admin.add": "Add",
+      "admin.accessDenied": "Access denied: administrators only!",
+      "admin.loadCatsError": "Error loading categories.",
+      "admin.confirmDeleteCat": "Really delete this category?",
+      "admin.loadRecipeError": "Error loading the recipe for editing",
+      "admin.noRecipes": "No recipes yet.",
+      "admin.loadRecipesError": "Error loading recipes.",
+      "admin.confirmDeleteRecipe": "Do you really want to permanently delete this recipe?",
+      "admin.deleteFailed": "Delete failed.",
+      "admin.deleteServerError": "Server error while deleting.",
+      "admin.updated": "Recipe updated successfully!",
+      "admin.created": "Recipe created successfully!",
+      "admin.saveError": "Error saving the recipe",
+
+      "profile.heading": "Your Profile",
+      "profile.account": "Account",
+      "profile.favorites": "My Favorites",
+      "profile.favoritesSub": "Your saved recipes",
+      "profile.settings": "Settings",
+      "profile.settingsSub": "App options",
+      "profile.legal": "Legal",
+      "profile.imprint": "Imprint",
+      "profile.imprintSub": "Legal information",
+      "profile.privacy": "Privacy",
+      "profile.privacySub": "Your privacy",
+
+      "settings.title": "Settings",
+      "settings.backToProfile": "Back to profile",
+      "settings.general": "General",
+      "settings.language": "App language",
+      "settings.cookies": "Cookie settings",
+      "settings.cookiesSub": "Manage consent",
+      "settings.about": "About Recipe777",
+      "settings.version": "Version",
+      "settings.chooseLang": "Choose language",
+    },
+  };
+
+  const LOCALES = { de: "de-DE", ru: "ru-RU", en: "en-GB" };
+
+  function detectLang() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem("appLang");
+    } catch (e) {
+      /* localStorage blockiert (z. B. privater Modus) */
+    }
+    const candidate = (saved || navigator.language || "").slice(0, 2).toLowerCase();
+    return SUPPORTED.includes(candidate) ? candidate : FALLBACK;
+  }
+
+  let lang = detectLang();
+
+  function t(key, vars) {
+    let str = (dict[lang] && dict[lang][key]) ?? dict[FALLBACK][key] ?? key;
+    if (vars) {
+      Object.keys(vars).forEach((k) => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, "g"), vars[k]);
+      });
+    }
+    return str;
+  }
+
+  const ATTRS = [
+    ["data-i18n-placeholder", "placeholder"],
+    ["data-i18n-aria-label", "aria-label"],
+    ["data-i18n-alt", "alt"],
+    ["data-i18n-title", "title"],
+  ];
+
+  function apply(root) {
+    const scope = root || document;
+    scope.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    ATTRS.forEach(([dataAttr, attr]) => {
+      scope.querySelectorAll(`[${dataAttr}]`).forEach((el) => {
+        el.setAttribute(attr, t(el.getAttribute(dataAttr)));
+      });
+    });
+    if (!root) document.documentElement.lang = lang;
+  }
+
+  function setLang(newLang) {
+    if (!SUPPORTED.includes(newLang)) return;
+    lang = newLang;
+    try {
+      localStorage.setItem("appLang", newLang);
+    } catch (e) {
+      /* Auswahl gilt dann nur bis zum Neuladen */
+    }
+    apply();
+    document.dispatchEvent(new CustomEvent("languagechange", { detail: { lang } }));
+  }
+
+  window.I18N = {
+    get lang() {
+      return lang;
+    },
+    get locale() {
+      return LOCALES[lang];
+    },
+    supported: SUPPORTED,
+    names: { de: "Deutsch", ru: "Русский", en: "English" },
+    t,
+    apply,
+    setLang,
+  };
+
+  // Seite sofort übersetzen (Skript steht am Ende von <body>)
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => apply());
+  } else {
+    apply();
+  }
+})();

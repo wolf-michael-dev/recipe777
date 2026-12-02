@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const recipes = await response.json();
 
     if (recipes.length === 0) {
-      listContainer.innerHTML = "<p style='text-align: center; color: #9ca3af; margin-top: 40px;'>Noch keine Rezepte in dieser Kategorie vorhanden.</p>";
+      listContainer.innerHTML = `<p style='text-align: center; color: #9ca3af; margin-top: 40px;'>${I18N.t("category.empty")}</p>`;
       return;
     }
 
@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="list-card-info">
             <div class="list-card-text">
               <h3 class="list-card-title">${recipe.title}</h3>
-              <span class="list-card-meta">⏱ ${recipe.prepTime} Min. • 👤 ${recipe.portions || 4} Pers.</span>
+              <span class="list-card-meta">⏱ ${recipe.prepTime} ${I18N.t("unit.min")} • 👤 ${recipe.portions || 4} ${I18N.t("unit.persons")}</span>
             </div>
             <div class="list-card-arrow">❯</div>
           </div>
@@ -46,6 +46,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       .join("");
   } catch (err) {
     console.error(err);
-    listContainer.innerHTML = "<p style='text-align: center; color: #ef4444;'>Verbindungsfehler zum Backend.</p>";
+    listContainer.innerHTML = `<p style='text-align: center; color: #ef4444;'>${I18N.t("error.backend")}</p>`;
   }
 });

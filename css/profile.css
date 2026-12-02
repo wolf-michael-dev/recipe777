@@ -1,0 +1,314 @@
+/* =========================================
+   PROFIL-SEITE (gleicher Aufbau wie Startseite)
+   ========================================= */
+.profile-heading {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.profile-section {
+  margin-bottom: 28px;
+}
+
+.profile-section h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.profile-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Karten im Stil der Kategorie-Karten */
+.menu-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  text-decoration: none;
+  color: var(--text-main);
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.menu-card:hover {
+  background-color: rgba(128, 128, 128, 0.1);
+}
+
+.menu-card:active {
+  transform: scale(0.98);
+}
+
+.menu-card:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
+}
+
+.theme-android .menu-card {
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+}
+
+.menu-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.menu-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.icon-fav {
+  color: #ff453a;
+  background: rgba(255, 69, 58, 0.15);
+}
+.icon-settings {
+  color: var(--text-main);
+}
+.icon-legal {
+  color: var(--text-muted);
+}
+.icon-privacy {
+  color: #30c8d6;
+  background: rgba(48, 200, 214, 0.15);
+}
+
+.menu-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.menu-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.menu-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.menu-chevron {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =========================================
+   EINSTELLUNGEN
+   ========================================= */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  padding: 0;
+}
+
+.back-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  border-radius: 50%;
+  color: var(--text-main);
+  transition: background-color 0.2s ease;
+}
+
+/* Pfeil + Überschrift als ein gemeinsamer Klickbereich */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -8px;
+  padding-right: 14px;
+  border-radius: 999px;
+  color: var(--text-main);
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.back-link .back-btn {
+  margin-left: 0;
+}
+
+.back-link:hover {
+  background-color: rgba(128, 128, 128, 0.12);
+}
+
+.back-link:active {
+  transform: scale(0.97);
+}
+
+.back-link:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
+}
+
+.back-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* button.menu-card soll exakt wie a.menu-card aussehen */
+button.menu-card {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-card.is-static {
+  cursor: default;
+}
+.menu-card.is-static:hover {
+  background-color: var(--card-bg);
+}
+.menu-card.is-static:active {
+  transform: none;
+}
+
+.icon-accent {
+  color: #0a84ff;
+  background: rgba(10, 132, 255, 0.15);
+}
+
+/* Bottom Sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+}
+
+.bottom-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 1101;
+  width: 100%;
+  max-width: 800px;
+  padding: 12px 20px calc(28px + env(safe-area-inset-bottom));
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, 100%);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bottom-sheet.open {
+  transform: translate(-50%, 0);
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 20px;
+  border-radius: 3px;
+  background: var(--text-muted);
+  opacity: 0.5;
+}
+
+.sheet-title {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.lang-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 12px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.lang-option:hover {
+  background-color: rgba(128, 128, 128, 0.1);
+}
+
+.lang-option:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: -2px;
+}
+
+.lang-option.selected {
+  color: #0a84ff;
+  font-weight: 600;
+}
+
+.lang-check {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.lang-option.selected .lang-check {
+  background: #0a84ff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+}
+
+.theme-android .bottom-sheet {
+  border: none;
+}

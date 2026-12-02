@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recipe777 - Kategorien</title>
+    <title data-i18n="title.recipes">Recipe777 - Kategorien</title>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/recipes.css" />
@@ -17,17 +17,18 @@
           type="text"
           class="search-input"
           id="search-input"
-          placeholder="Поиск..."
+          placeholder="Suchen..." data-i18n-placeholder="common.search"
         />
       </div>
 
       <!-- Hier werden die Kategorien aus der Datenbank reingeladen -->
       <div class="category-list" id="dynamic-category-list">
-        <p style="text-align: center; color: #9ca3af">Lade Kategorien...</p>
+        <p style="text-align: center; color: #9ca3af" data-i18n="recipes.loading">Lade Kategorien...</p>
       </div>
     </main>
 
     <div id="navbar-container"></div>
+    <script src="../js/i18n.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/recipes.js"></script>
   </body>

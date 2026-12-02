@@ -1,73 +1,74 @@
 <!doctype html>
-<html lang="ru">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Panel - Recipe777</title>
+    <title data-i18n="title.admin">Admin Panel - Recipe777</title>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/admin.css" />
   </head>
   <body>
     <header class="header-bar">
-      <button class="back-btn" onclick="history.back()">❮</button>
-      <h1 style="font-size: 1.1rem; margin: 0">Rezept hinzufügen</h1>
+      <button class="back-btn" onclick="history.back()" data-i18n-aria-label="common.back">❮</button>
+      <h1 style="font-size: 1.1rem; margin: 0" data-i18n="admin.addTitle">Rezept hinzufügen</h1>
     </header>
 
     <main class="form-container">
       <form id="recipe-form">
         <div class="form-group">
-          <label for="title">Titel des Rezepts</label>
+          <label for="title" data-i18n="admin.fTitle">Titel des Rezepts</label>
           <input
             type="text"
             id="title"
             required
             placeholder="z. B. Saftiger Burger"
+            data-i18n-placeholder="admin.fTitlePh"
           />
         </div>
 
         <div style="display: flex; gap: 12px">
           <div class="form-group" style="flex: 1">
-            <label for="prepTime">Zeit (Min.)</label>
+            <label for="prepTime" data-i18n="admin.fTime">Zeit (Min.)</label>
             <input type="number" id="prepTime" required value="30" />
           </div>
           <div class="form-group" style="flex: 1">
-            <label for="portions">Portionen</label>
+            <label for="portions" data-i18n="admin.fPortions">Portionen</label>
             <input type="number" id="portions" required value="4" />
           </div>
         </div>
 
         <div class="form-group">
-          <label for="category">Kategorie</label>
+          <label for="category" data-i18n="admin.fCategory">Kategorie</label>
           <select id="category" required></select>
         </div>
 
         <div class="form-group">
-          <label for="image">Rezeptbild hochladen</label>
+          <label for="image" data-i18n="admin.fImage">Rezeptbild hochladen</label>
           <input type="file" id="image" accept="image/*" />
         </div>
 
         <div class="form-group">
-          <label for="ingredients">Zutaten (kommagetrennt)</label>
+          <label for="ingredients" data-i18n="admin.fIngredients">Zutaten (kommagetrennt)</label>
           <textarea
             id="ingredients"
             rows="3"
-            placeholder="500g Hackfleisch, 1 Zwiebel, 2 Brötchen"
+            placeholder="500 g Hackfleisch, 1 Zwiebel, 2 Brötchen"
+            data-i18n-placeholder="admin.fIngredientsPh"
           ></textarea>
         </div>
 
         <div class="form-group">
-          <label for="instructions">Zubereitung (jede Zeile ein Schritt)</label>
+          <label for="instructions" data-i18n="admin.fInstructions">Zubereitung (jede Zeile ein Schritt)</label>
           <textarea
             id="instructions"
             rows="4"
             placeholder="Fleisch würzen und formen.&#10;In der Pfanne von beiden Seiten braten."
+            data-i18n-placeholder="admin.fInstructionsPh"
           ></textarea>
         </div>
 
-        <button type="submit" class="submit-btn" id="submit-btn">
-          Speichern
-        </button>
+        <button type="submit" class="submit-btn" id="submit-btn" data-i18n="admin.save">Speichern</button>
       </form>
 
       <!-- Trennlinie & Verwaltungsliste Rezepte -->
@@ -79,14 +80,12 @@
         "
       />
       <section class="admin-manage-section">
-        <h2 style="font-size: 1.2rem; margin-bottom: 16px">
-          Bestehende Rezepte verwalten
-        </h2>
+        <h2 style="font-size: 1.2rem; margin-bottom: 16px" data-i18n="admin.manageRecipes">Bestehende Rezepte verwalten</h2>
         <div
           id="admin-recipe-list"
           style="display: flex; flex-direction: column; gap: 12px"
         >
-          <p style="color: #9ca3af">Lade Rezepte...</p>
+          <p style="color: #9ca3af" data-i18n="category.loading">Lade Rezepte...</p>
         </div>
       </section>
 
@@ -99,9 +98,7 @@
         "
       />
       <section class="admin-manage-section">
-        <h2 style="font-size: 1.2rem; margin-bottom: 16px">
-          Kategorien verwalten (Sortieren & Löschen)
-        </h2>
+        <h2 style="font-size: 1.2rem; margin-bottom: 16px" data-i18n="admin.manageCats">Kategorien verwalten (Sortieren & Löschen)</h2>
 
         <form
           id="category-form"
@@ -110,7 +107,8 @@
           <input
             type="text"
             id="cat-id"
-            placeholder="ID (z.B. desserts)"
+            placeholder="ID (z. B. desserts)"
+            data-i18n-placeholder="admin.catIdPh"
             required
             style="
               flex: 1;
@@ -124,7 +122,8 @@
           <input
             type="text"
             id="cat-title"
-            placeholder="Titel (z.B. Десерты)"
+            placeholder="Titel (z. B. Desserts)"
+            data-i18n-placeholder="admin.catTitlePh"
             required
             style="
               flex: 2;
@@ -138,7 +137,8 @@
           <input
             type="text"
             id="cat-icon"
-            placeholder="Icon (z.B. 🍮)"
+            placeholder="Icon (z. B. 🍮)"
+            data-i18n-placeholder="admin.catIconPh"
             required
             style="
               width: 80px;
@@ -174,9 +174,8 @@
               font-weight: bold;
               cursor: pointer;
             "
-          >
-            Hinzufügen
-          </button>
+            data-i18n="admin.add"
+          >Hinzufügen</button>
         </form>
 
         <div
@@ -187,6 +186,7 @@
     </main>
 
     <div id="navbar-container"></div>
+    <script src="../js/i18n.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/admin.js"></script>
   </body>

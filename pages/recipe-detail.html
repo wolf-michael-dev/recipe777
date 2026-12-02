@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recipe777 - Rezept Details</title>
+  <title data-i18n="title.detail">Recipe777 - Rezept Details</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/navbar.css" />
   <link rel="stylesheet" href="../css/recipe-detail.css" />
@@ -11,25 +11,25 @@
   <body>
     <!-- 1. Header mit Hero-Bild & Navigation -->
     <header class="detail-header">
-      <img src="" alt="Rezept Bild" id="detail-img" class="header-bg-img" />
+      <img src="" alt="Rezeptbild" data-i18n-alt="detail.imgAlt" id="detail-img" class="header-bg-img" />
 
 <div class="top-nav-overlay">
-        <button class="nav-btn" onclick="history.back()">❮</button>
+        <button class="nav-btn" onclick="history.back()" data-i18n-aria-label="common.back">❮</button>
         <div class="nav-actions">
           <!-- Neuer Bearbeiten-Button für Admin -->
-          <a class="nav-btn" id="edit-btn" style="display: none; text-decoration: none;" aria-label="Bearbeiten">✏️</a>
-          <button class="nav-btn" id="delete-btn" style="display: none;" type="button" aria-label="Löschen">🗑️</button>
-          <button class="nav-btn" type="button" aria-label="Favorit">❤️</button>
-          <button class="nav-btn" type="button" aria-label="Teilen">🔗</button>
+          <a class="nav-btn" id="edit-btn" style="display: none; text-decoration: none;" aria-label="Bearbeiten" data-i18n-aria-label="common.edit">✏️</a>
+          <button class="nav-btn" id="delete-btn" style="display: none;" type="button" aria-label="Löschen" data-i18n-aria-label="common.delete">🗑️</button>
+          <button class="nav-btn" type="button" aria-label="Favorit" data-i18n-aria-label="detail.favorite">❤️</button>
+          <button class="nav-btn" type="button" aria-label="Teilen" data-i18n-aria-label="detail.share">🔗</button>
         </div>
       </div>
     </header>
 
     <!-- 2. Hauptinhalt -->
     <main class="detail-content">
-      <h1 class="detail-title" id="detail-title">Lade Rezept...</h1>
+      <h1 class="detail-title" id="detail-title" data-i18n="detail.loading">Lade Rezept...</h1>
       <p style="font-size: 0.85rem; color: #9ca3af; margin: 0 0 16px 0;">
-        Erstellt am: <span id="detail-date" style="color: #0fb8cc;">-</span>
+        <span data-i18n="detail.created">Erstellt am:</span> <span id="detail-date" style="color: #0fb8cc;">-</span>
       </p>
 
       <div class="detail-badges">
@@ -39,19 +39,20 @@
 
       <!-- 3. Zutatenliste -->
       <section class="ingredients-section">
-        <h2 class="section-title">Zutaten</h2>
+        <h2 class="section-title" data-i18n="detail.ingredients">Zutaten</h2>
         <div class="ingredients-grid" id="detail-ingredients"></div>
       </section>
 
       <!-- 4. Zubereitungsschritte -->
       <section class="instructions-section">
-        <h2 class="section-title">Zubereitung</h2>
+        <h2 class="section-title" data-i18n="detail.instructions">Zubereitung</h2>
         <div class="instructions-list" id="detail-instructions"></div>
       </section>
     </main>
 
     <!-- 5. Navigationsleiste -->
     <div id="navbar-container"></div>
+    <script src="../js/i18n.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/recipe-detail.js"></script>
     <script src="../js/script.js"></script>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Login - Recipe777</title>
+    <title data-i18n="title.login">Admin Login - Recipe777</title>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
     <style>
@@ -101,29 +101,29 @@
   <body>
     <main class="login-container">
       <div class="login-box">
-        <h1>Admin Zugang</h1>
-        <p class="subtitle">Recipe777 Verwaltung</p>
+        <h1 data-i18n="login.heading">Admin-Zugang</h1>
+        <p class="subtitle" data-i18n="login.subtitle">Recipe777 Verwaltung</p>
 
         <form id="login-form">
           <div class="form-group">
-            <label for="password">Passwort</label>
+            <label for="password" data-i18n="login.password">Passwort</label>
             <input
               type="password"
               id="password"
               required
               placeholder="Admin-Passwort..."
+              data-i18n-placeholder="login.passwordPh"
             />
           </div>
 
-          <button type="submit" class="submit-btn" id="submit-btn">
-            Anmelden
-          </button>
+          <button type="submit" class="submit-btn" id="submit-btn" data-i18n="login.submit">Anmelden</button>
           <div class="error-msg" id="error-msg"></div>
         </form>
       </div>
     </main>
 
     <div id="navbar-container"></div>
+    <script src="../js/i18n.js"></script>
     <script src="../js/navbar.js"></script>
 
     <script>
@@ -136,7 +136,7 @@
         e.preventDefault();
         errorMsg.style.display = "none";
         submitBtn.disabled = true;
-        submitBtn.textContent = "Prüfe...";
+        submitBtn.textContent = I18N.t("login.checking");
 
         try {
           const res = await fetch("http://localhost:3000/api/login", {
@@ -152,16 +152,16 @@
             // Weiterleitung direkt auf admin.html
             window.location.href = "admin.html";
           } else {
-            errorMsg.textContent = data.error || "Ungültiges Passwort";
+            errorMsg.textContent = I18N.t("login.invalid");
             errorMsg.style.display = "block";
             submitBtn.disabled = false;
-            submitBtn.textContent = "Anmelden";
+            submitBtn.textContent = I18N.t("login.submit");
           }
         } catch (err) {
-          errorMsg.textContent = "Backend nicht erreichbar.";
+          errorMsg.textContent = I18N.t("login.backend");
           errorMsg.style.display = "block";
           submitBtn.disabled = false;
-          submitBtn.textContent = "Anmelden";
+          submitBtn.textContent = I18N.t("login.submit");
         }
       });
     </script>

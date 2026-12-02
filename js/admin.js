@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const token = localStorage.getItem("adminToken");
 
   if (!token) {
-    alert("Zugriff verweigert: Nur für Administratoren!");
+    alert(I18N.t("admin.accessDenied"));
     window.location.href = "login.html";
     return;
   }
@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (err) {
       if (adminCatList)
         adminCatList.innerHTML =
-          "<p style='color: #ef4444;'>Fehler beim Laden der Kategorien.</p>";
+          `<p style='color: #ef4444;'>${I18N.t("admin.loadCatsError")}</p>`;
     }
   }
 
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div style="display: flex; gap: 8px;">
           <button onclick="moveCategory(${index}, -1)" style="background: #2a2d33; border: none; color: #fff; padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === 0 ? "disabled" : ""}>⬆</button>
           <button onclick="moveCategory(${index}, 1)" style="background: #2a2d33; border: none; color: #fff; padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === categoriesData.length - 1 ? "disabled" : ""}>⬇</button>
-          <button onclick="deleteCategory('${cat.id}')" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 8px 12px; border-radius: 10px; cursor: pointer;">Löschen</button>
+          <button onclick="deleteCategory('${cat.id}')" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 8px 12px; border-radius: 10px; cursor: pointer;">${I18N.t("common.delete")}</button>
         </div>
       </div>
     `
@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   window.deleteCategory = async (id) => {
-    if (!confirm("Kategorie wirklich löschen?")) return;
+    if (!confirm(I18N.t("admin.confirmDeleteCat"))) return;
     await fetch(`http://92.5.12.17:3000/api/categories/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
@@ -123,8 +123,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   // REZEPTE LOGIK
   // =====================================
   if (editId) {
-    if (headerTitle) headerTitle.textContent = "Rezept bearbeiten";
-    submitBtn.textContent = "Änderungen speichern";
+    if (headerTitle) headerTitle.textContent = I18N.t("admin.editTitle");
+    submitBtn.textContent = I18N.t("admin.saveChanges");
 
     try {
       const res = await fetch(`http://92.5.12.17:3000/api/recipes/${editId}`);
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .map((step) => step.text)
         .join("\n");
     } catch (e) {
-      alert("Fehler beim Laden des Rezepts zum Bearbeiten");
+      alert(I18N.t("admin.loadRecipeError"));
     }
   }
 
@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (recipes.length === 0) {
         adminRecipeList.innerHTML =
-          "<p style='color: #9ca3af;'>Keine Rezepte vorhanden.</p>";
+          `<p style='color: #9ca3af;'>${I18N.t("admin.noRecipes")}</p>`;
         return;
       }
 
@@ -166,14 +166,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div style="background: #17191d; border: 1px solid rgba(255,255,255,0.06); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
           <div>
             <strong style="font-size: 1rem; color: #fff; display: block;">${r.title}</strong>
-            <span style="font-size: 0.8rem; color: #9ca3af;">${r.prepTime} Min. • ${r.category}</span>
+            <span style="font-size: 0.8rem; color: #9ca3af;">${r.prepTime} ${I18N.t("unit.min")} • ${r.category}</span>
           </div>
           <div style="display: flex; gap: 8px;">
             <a href="admin.html?edit=${r.id}" style="background: rgba(15, 184, 204, 0.15); border: 1px solid rgba(15, 184, 204, 0.3); color: #0fb8cc; padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
-              Bearbeiten
+              ${I18N.t("common.edit")}
             </a>
             <button onclick="deleteRecipe(${r.id})" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">
-              Löschen
+              ${I18N.t("common.delete")}
             </button>
           </div>
         </div>
@@ -182,12 +182,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         .join("");
     } catch (err) {
       adminRecipeList.innerHTML =
-        "<p style='color: #ef4444;'>Fehler beim Laden der Rezepte.</p>";
+        `<p style='color: #ef4444;'>${I18N.t("admin.loadRecipesError")}</p>`;
     }
   }
 
   window.deleteRecipe = async (id) => {
-    if (!confirm("Möchtest du dieses Rezept wirklich dauerhaft löschen?"))
+    if (!confirm(I18N.t("admin.confirmDeleteRecipe")))
       return;
 
     try {
@@ -199,17 +199,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (res.ok) {
         loadAdminRecipes();
       } else {
-        alert("Löschen fehlgeschlagen.");
+        alert(I18N.t("admin.deleteFailed"));
       }
     } catch (err) {
-      alert("Serverfehler beim Löschen.");
+      alert(I18N.t("admin.deleteServerError"));
     }
   };
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     submitBtn.disabled = true;
-    submitBtn.textContent = "Wird gespeichert...";
+    submitBtn.textContent = I18N.t("admin.saving");
 
     const title = document.getElementById("title").value;
     const prepTime = document.getElementById("prepTime").value;
@@ -258,15 +258,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       alert(
         editId
-          ? "Rezept erfolgreich aktualisiert!"
-          : "Rezept erfolgreich erstellt!"
+          ? I18N.t("admin.updated")
+          : I18N.t("admin.created")
       );
       window.location.href = `recipe-detail.html?id=${editId || (await response.json()).id}`;
     } catch (err) {
-      alert("Fehler beim Speichern des Rezepts");
+      alert(I18N.t("admin.saveError"));
       console.error(err);
       submitBtn.disabled = false;
-      submitBtn.textContent = editId ? "Änderungen speichern" : "Speichern";
+      submitBtn.textContent = I18N.t(editId ? "admin.saveChanges" : "admin.save");
     }
   });
 
