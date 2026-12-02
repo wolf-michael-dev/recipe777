@@ -6,20 +6,32 @@
     <title data-i18n="title.recipes">Recipe777 - Kategorien</title>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/category.css" />
     <link rel="stylesheet" href="../css/recipes.css" />
   </head>
   <body>
     <main class="recipes-page">
       <!-- Suchleiste -->
       <div class="search-container">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon" aria-hidden="true">🔍</span>
         <input
-          type="text"
+          type="search"
           class="search-input"
           id="search-input"
-          placeholder="Suchen..." data-i18n-placeholder="common.search"
+          placeholder="Rezept oder Zutat suchen..."
+          data-i18n-placeholder="search.allPh"
+          aria-label="Rezept oder Zutat suchen..."
+          data-i18n-aria-label="search.allPh"
+          autocomplete="off"
+          enterkeyhint="search"
         />
+        <button type="button" class="search-clear" id="search-clear" aria-label="Suche löschen" data-i18n-aria-label="search.clear" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
+
+      <!-- Suchergebnisse (nur sichtbar, solange gesucht wird) -->
+      <div class="search-results" id="search-results" aria-live="polite" hidden></div>
 
       <!-- Hier werden die Kategorien aus der Datenbank reingeladen -->
       <div class="category-list" id="dynamic-category-list">
@@ -30,6 +42,7 @@
     <div id="navbar-container"></div>
     <script src="../js/config.js"></script>
     <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/recipes.js"></script>
   </body>

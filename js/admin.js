@@ -92,10 +92,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   window.deleteCategory = async (id) => {
     if (!confirm(I18N.t("admin.confirmDeleteCat"))) return;
-    await fetch(`${API_BASE}/api/categories/${id}`, {
+    const res = await fetch(`${API_BASE}/api/categories/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
+    // 409 = Kategorie enthält noch Rezepte (Fremdschlüssel in der DB)
+    if (res.status === 409) alert(I18N.t("admin.catHasRecipes"));
     loadAdminCategories();
   };
 
@@ -138,8 +140,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         categorySelect.value = recipe.category;
       }, 100);
 
+      // Eine Zutat pro Zeile (Kommas innerhalb einer Zutat bleiben erhalten)
       document.getElementById("ingredients").value =
-        recipe.ingredients.join(", ");
+        recipe.ingredients.join("\n");
       document.getElementById("instructions").value = recipe.instructions
         .map((step) => step.text)
         .join("\n");
@@ -219,14 +222,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const rawIngredients = document.getElementById("ingredients").value;
     const ingredientsArray = rawIngredients
-      .split(",")
+      .split("\n")
       .map((i) => i.trim())
       .filter((i) => i.length > 0);
 
     const rawInstructions = document.getElementById("instructions").value;
     const instructionsArray = rawInstructions
       .split("\n")
-      .map((text, idx) => ({ title: `Schritt ${idx + 1}`, text: text.trim() }))
+      .map((text) => ({ text: text.trim() }))
       .filter((step) => step.text.length > 0);
 
     const formData = new FormData();

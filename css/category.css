@@ -124,3 +124,19 @@ body {
 .list-card-image-wrapper .card-placeholder {
   height: 180px;
 }
+
+/* Trefferzahl unter dem Suchfeld */
+.search-count {
+  max-width: 800px;
+  margin: -12px auto 12px;
+  padding: 0 20px;
+}
+
+.category-header ~ .search-wrapper .search-container {
+  margin-bottom: 16px;
+}
+
+/* Kategorie-Chip auf Suchergebnis-Karten */
+.list-card-image-wrapper .card-chip {
+  z-index: 1;
+}

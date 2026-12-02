@@ -61,3 +61,22 @@
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
+.recipes-page {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.recipes-page .search-results,
+.recipes-page .search-recipe-list {
+  margin-bottom: 8px;
+}
+
+/* Suchergebnisse kompakter: kleinere Bilder, mehr Treffer auf einen Blick */
+.search-recipe-list .list-card-img,
+.search-recipe-list .list-card-image-wrapper .card-placeholder {
+  height: 120px;
+}
+
+.search-recipe-list .card-placeholder span {
+  font-size: 3rem;
+}

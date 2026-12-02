@@ -539,3 +539,127 @@ a.recipe-card:focus-visible {
   border: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
+
+/* =========================================
+   SUCHE: Löschen-Button, Treffer, leere Ergebnisse
+   ========================================= */
+.search-input {
+  padding-right: 44px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Browser-eigenes ×-Symbol ausblenden, wir haben ein eigenes */
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
+
+.search-input:focus {
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.6);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(128, 128, 128, 0.25);
+  color: var(--text-main);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+.search-clear svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.search-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 8px 0 12px;
+}
+
+.search-section-title:not(:first-child) {
+  margin-top: 28px;
+}
+
+.search-section-count,
+.search-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.search-section-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(128, 128, 128, 0.15);
+}
+
+.search-recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-status {
+  margin-top: 40px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.search-status.is-error {
+  color: #ef4444;
+}
+
+.search-empty {
+  margin-top: 40px;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.search-empty-icon {
+  display: block;
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+  opacity: 0.6;
+}
+
+.search-empty-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.search-empty-hint {
+  font-size: 0.9rem;
+}
+
+mark {
+  background-color: rgba(15, 184, 204, 0.3);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 2px;
+}

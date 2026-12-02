@@ -125,7 +125,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const prevBtn = document.getElementById("carousel-prev");
   const nextBtn = document.getElementById("carousel-next");
 
-  const { esc, mediaHTML, chipHTML } = RecipeUI;
+  // RecipeUI gibt es nur auf Seiten mit Rezeptkarten (Startseite)
+  const { esc, mediaHTML, chipHTML } = window.RecipeUI || {};
 
   let loadedRecipeIds = [];
   let isLoading = false;

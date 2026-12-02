@@ -25,37 +25,47 @@ document.addEventListener("DOMContentLoaded", async () => {
     ? `${API_BASE}/api/recipes?cat=${currentCategory}`
     : `${API_BASE}/api/recipes`;
 
-  try {
-    const response = await fetch(apiUrl);
-    if (!response.ok) throw new Error("Fehler beim Abruf");
-    const recipes = await response.json();
+  const searchInput = document.getElementById("search-input");
+  const clearBtn = document.getElementById("search-clear");
+  const countEl = document.getElementById("search-count");
+  const { esc, matchesRecipe, listCardHTML, bindSearchInput } = RecipeUI;
+  const t = I18N.t;
+  let recipes = [];
 
-    if (recipes.length === 0) {
-      listContainer.innerHTML = `<p style='text-align: center; color: #9ca3af; margin-top: 40px;'>${I18N.t("category.empty")}</p>`;
+  // Liste anzeigen – gefiltert nach dem Suchbegriff
+  function render(query) {
+    const hits = recipes.filter((r) => matchesRecipe(r, query));
+
+    if (query && hits.length) {
+      countEl.hidden = false;
+      countEl.textContent = t("search.count", { n: hits.length });
+    } else {
+      countEl.hidden = true;
+    }
+
+    if (!hits.length) {
+      listContainer.innerHTML = query
+        ? `<div class="search-empty">
+             <span class="search-empty-icon" aria-hidden="true">🔍</span>
+             <p class="search-empty-title">${esc(t("search.noResults", { q: query }))}</p>
+             <p class="search-empty-hint">${t("search.noResultsHint")}</p>
+           </div>`
+        : `<p class="search-status">${t("category.empty")}</p>`;
       return;
     }
 
-    // 3. Karten dynamisch rendern
-    listContainer.innerHTML = recipes
-      .map(
-        (recipe) => `
-        <a href="recipe-detail.html?id=${recipe.id}" class="list-card">
-          <div class="list-card-image-wrapper">
-            ${RecipeUI.mediaHTML(recipe, "list-card-img")}
-          </div>
-          <div class="list-card-info">
-            <div class="list-card-text">
-              <h3 class="list-card-title">${RecipeUI.esc(recipe.title)}</h3>
-              <span class="list-card-meta">⏱ ${recipe.prepTime} ${I18N.t("unit.min")} • 👤 ${recipe.portions || 4} ${I18N.t("unit.persons")}</span>
-            </div>
-            <div class="list-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
-          </div>
-        </a>
-      `
-      )
-      .join("");
+    listContainer.innerHTML = hits.map((r) => listCardHTML(r, query, { showChip: false })).join("");
+  }
+
+  try {
+    const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error("Fehler beim Abruf");
+    recipes = await response.json();
+
+    const initialQuery = bindSearchInput(searchInput, clearBtn, render);
+    render(initialQuery);
   } catch (err) {
     console.error(err);
-    listContainer.innerHTML = `<p style='text-align: center; color: #ef4444;'>${I18N.t("error.backend")}</p>`;
+    listContainer.innerHTML = `<p class="search-status is-error">${t("error.backend")}</p>`;
   }
 });

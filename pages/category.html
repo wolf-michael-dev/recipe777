@@ -20,15 +20,25 @@
     <!-- 2. Suchleiste -->
     <div class="search-wrapper">
       <div class="search-container">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon" aria-hidden="true">🔍</span>
         <input
-          type="text"
+          type="search"
           class="search-input"
           id="search-input"
-          placeholder="Suchen..." data-i18n-placeholder="common.search"
+          placeholder="In dieser Kategorie suchen..."
+          data-i18n-placeholder="search.catPh"
+          aria-label="In dieser Kategorie suchen..."
+          data-i18n-aria-label="search.catPh"
+          autocomplete="off"
+          enterkeyhint="search"
         />
+        <button type="button" class="search-clear" id="search-clear" aria-label="Suche löschen" data-i18n-aria-label="search.clear" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
     </div>
+
+    <p class="search-count" id="search-count" aria-live="polite" hidden></p>
 
     <!-- 3. Hier baut JS die Rezept-Karten aus der DB ein -->
     <main class="recipe-list" id="recipe-list">
