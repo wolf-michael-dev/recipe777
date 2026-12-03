@@ -124,32 +124,28 @@
 }
 
 /* =========================================
-   3. AUTOMATISCHER LIGHT MODE
+   3. LIGHT MODE (data-theme aus js/theme.js)
    ========================================= */
-/* =========================================
-   3. AUTOMATISCHER LIGHT MODE
-   ========================================= */
-@media (prefers-color-scheme: light) {
-  .nav-item {
-    color: #8e8e93;
-  }
-
-  .theme-apple .bottom-nav {
-    background-color: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  }
-
-  .theme-android .bottom-nav {
-    background-color: #ffffff; /* Reines Weiß statt Material-Rosa */
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06); /* Sanfterer Schatten */
-  }
-
-  .theme-android .nav-item.active {
-    color: #004a77;
-  }
-
-  .theme-android .nav-indicator {
-    background-color: #c2e7ff;
-  }
+:root[data-theme="light"] .nav-item {
+  color: #8e8e93;
 }
+
+:root[data-theme="light"] .theme-apple .bottom-nav {
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+:root[data-theme="light"] .theme-android .bottom-nav {
+  background-color: #ffffff; /* Reines Weiß statt Material-Rosa */
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06); /* Sanfterer Schatten */
+}
+
+:root[data-theme="light"] .theme-android .nav-item.active {
+  color: #004a77;
+}
+
+:root[data-theme="light"] .theme-android .nav-indicator {
+  background-color: #c2e7ff;
+}
+

@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="title.settings">Recipe777 - Einstellungen</title>
+    <script src="../js/theme.js"></script>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/profile.css" />
@@ -30,6 +31,17 @@
             <span class="menu-text">
               <span class="menu-title" data-i18n="settings.language">App-Sprache</span>
               <span class="menu-sub" id="current-lang">Deutsch</span>
+            </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+
+          <button type="button" class="menu-card" id="open-theme-sheet" aria-haspopup="dialog">
+            <span class="menu-icon icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zm1-17.93c3.94.49 7 3.86 7 7.93s-3.05 7.44-7 7.93V4.07z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="settings.theme">Design</span>
+              <span class="menu-sub" id="current-theme">Automatisch</span>
             </span>
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
@@ -84,6 +96,35 @@
         </button>
         <button type="button" class="lang-option" role="radio" data-lang="en">
           <span class="lang-check" aria-hidden="true"></span>English
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Design wählen -->
+    <div class="sheet-backdrop" id="theme-backdrop" hidden></div>
+    <div
+      class="bottom-sheet"
+      id="theme-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="theme-sheet-title"
+      hidden
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title" id="theme-sheet-title" data-i18n="settings.chooseTheme">Design wählen</h2>
+      <div class="lang-options" role="radiogroup" aria-labelledby="theme-sheet-title">
+        <button type="button" class="lang-option" role="radio" data-theme-mode="auto">
+          <span class="lang-check" aria-hidden="true"></span>
+          <span class="option-text">
+            <span data-i18n="theme.auto">Automatisch</span>
+            <span class="option-sub" data-i18n="theme.autoSub">Wie im System</span>
+          </span>
+        </button>
+        <button type="button" class="lang-option" role="radio" data-theme-mode="light">
+          <span class="lang-check" aria-hidden="true"></span><span data-i18n="theme.light">Hell</span>
+        </button>
+        <button type="button" class="lang-option" role="radio" data-theme-mode="dark">
+          <span class="lang-check" aria-hidden="true"></span><span data-i18n="theme.dark">Dunkel</span>
         </button>
       </div>
     </div>

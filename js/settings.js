@@ -1,56 +1,88 @@
-// Einstellungen: App-Sprache wählen.
-// Speichern und Übersetzen übernimmt I18N (js/i18n.js); die Wahl gilt auf allen Seiten.
+// Einstellungen: App-Sprache und Design (Hell / Dunkel / Auto) wählen.
+// Speichern übernehmen I18N (js/i18n.js) und Theme (js/theme.js); die Wahl gilt auf allen Seiten.
 document.addEventListener("DOMContentLoaded", () => {
-  const openBtn = document.getElementById("open-lang-sheet");
-  const sheet = document.getElementById("lang-sheet");
-  const backdrop = document.getElementById("lang-backdrop");
-  const currentLabel = document.getElementById("current-lang");
-  const options = sheet.querySelectorAll(".lang-option");
+  // Bottom Sheet mit Auswahlliste: öffnen, schließen, Auswahl markieren
+  function setupSheet({ openBtnId, sheetId, backdropId, label, attr, current, select, labelText }) {
+    const openBtn = document.getElementById(openBtnId);
+    const sheet = document.getElementById(sheetId);
+    const backdrop = document.getElementById(backdropId);
+    const currentLabel = document.getElementById(label);
+    const options = sheet.querySelectorAll(".lang-option");
 
-  function render() {
-    currentLabel.textContent = I18N.names[I18N.lang];
+    function render() {
+      currentLabel.textContent = labelText(current());
+      options.forEach((opt) => {
+        const selected = opt.dataset[attr] === current();
+        opt.classList.toggle("selected", selected);
+        opt.setAttribute("aria-checked", String(selected));
+      });
+    }
+
+    function openSheet() {
+      sheet.hidden = false;
+      backdrop.hidden = false;
+      // Nächster Frame, damit die Einblend-Animation greift
+      requestAnimationFrame(() => {
+        sheet.classList.add("open");
+        backdrop.classList.add("open");
+      });
+      sheet.querySelector(".lang-option.selected")?.focus();
+    }
+
+    function closeSheet() {
+      sheet.classList.remove("open");
+      backdrop.classList.remove("open");
+      setTimeout(() => {
+        sheet.hidden = true;
+        backdrop.hidden = true;
+      }, 250);
+      openBtn.focus();
+    }
+
+    openBtn.addEventListener("click", openSheet);
+    backdrop.addEventListener("click", closeSheet);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !sheet.hidden) closeSheet();
+    });
+
     options.forEach((opt) => {
-      const selected = opt.dataset.lang === I18N.lang;
-      opt.classList.toggle("selected", selected);
-      opt.setAttribute("aria-checked", String(selected));
+      opt.addEventListener("click", () => {
+        select(opt.dataset[attr]);
+        renderAll();
+        setTimeout(closeSheet, 150);
+      });
     });
+
+    return render;
   }
 
-  function openSheet() {
-    sheet.hidden = false;
-    backdrop.hidden = false;
-    // Nächster Frame, damit die Einblend-Animation greift
-    requestAnimationFrame(() => {
-      sheet.classList.add("open");
-      backdrop.classList.add("open");
-    });
-    sheet.querySelector(".lang-option.selected")?.focus();
-  }
-
-  function closeSheet() {
-    sheet.classList.remove("open");
-    backdrop.classList.remove("open");
-    setTimeout(() => {
-      sheet.hidden = true;
-      backdrop.hidden = true;
-    }, 250);
-    openBtn.focus();
-  }
-
-  openBtn.addEventListener("click", openSheet);
-  backdrop.addEventListener("click", closeSheet);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !sheet.hidden) closeSheet();
+  const renderLang = setupSheet({
+    openBtnId: "open-lang-sheet",
+    sheetId: "lang-sheet",
+    backdropId: "lang-backdrop",
+    label: "current-lang",
+    attr: "lang",
+    current: () => I18N.lang,
+    select: (lang) => I18N.setLang(lang), // übersetzt auch diese Seite sofort neu
+    labelText: (lang) => I18N.names[lang],
   });
 
-  options.forEach((opt) => {
-    opt.addEventListener("click", () => {
-      // Übersetzt auch diese Seite sofort neu
-      I18N.setLang(opt.dataset.lang);
-      render();
-      setTimeout(closeSheet, 150);
-    });
+  const renderTheme = setupSheet({
+    openBtnId: "open-theme-sheet",
+    sheetId: "theme-sheet",
+    backdropId: "theme-backdrop",
+    label: "current-theme",
+    attr: "themeMode",
+    current: () => Theme.pref,
+    select: (mode) => Theme.set(mode),
+    labelText: (mode) => I18N.t(`theme.${mode}`),
   });
 
-  render();
+  // Nach Sprachwechsel muss auch die Design-Beschriftung neu übersetzt werden
+  function renderAll() {
+    renderLang();
+    renderTheme();
+  }
+
+  renderAll();
 });

@@ -159,6 +159,14 @@
       "settings.about": "Über Recipe777",
       "settings.version": "Version",
       "settings.chooseLang": "Sprache wählen",
+      "settings.theme": "Design",
+      "settings.chooseTheme": "Design wählen",
+      "theme.auto": "Automatisch",
+      "theme.autoSub": "Wie im System",
+      "theme.light": "Hell",
+      "theme.dark": "Dunkel",
+      "welcome.title": "Willkommen bei Recipe777!",
+      "welcome.sub": "Wähle deine Sprache. Du kannst sie jederzeit in den Einstellungen ändern.",
     },
 
     ru: {
@@ -294,6 +302,14 @@
       "settings.about": "О Recipe777",
       "settings.version": "Версия",
       "settings.chooseLang": "Выбрать язык",
+      "settings.theme": "Оформление",
+      "settings.chooseTheme": "Выбрать оформление",
+      "theme.auto": "Авто",
+      "theme.autoSub": "Как в системе",
+      "theme.light": "Светлая",
+      "theme.dark": "Тёмная",
+      "welcome.title": "Добро пожаловать в Recipe777!",
+      "welcome.sub": "Выбери язык. Его можно поменять в любой момент в настройках.",
     },
 
     en: {
@@ -429,21 +445,42 @@
       "settings.about": "About Recipe777",
       "settings.version": "Version",
       "settings.chooseLang": "Choose language",
+      "settings.theme": "Appearance",
+      "settings.chooseTheme": "Choose appearance",
+      "theme.auto": "Automatic",
+      "theme.autoSub": "Match system",
+      "theme.light": "Light",
+      "theme.dark": "Dark",
+      "welcome.title": "Welcome to Recipe777!",
+      "welcome.sub": "Choose your language. You can change it any time in the settings.",
     },
   };
 
   const LOCALES = { de: "de-DE", ru: "ru-RU", en: "en-GB" };
 
-  function detectLang() {
-    let saved = null;
+  function savedLang() {
     try {
-      saved = localStorage.getItem("appLang");
+      const v = localStorage.getItem("appLang");
+      return SUPPORTED.includes(v) ? v : null;
     } catch (e) {
-      /* localStorage blockiert (z. B. privater Modus) */
+      return null; /* localStorage blockiert (z. B. privater Modus) */
     }
-    const candidate = (saved || navigator.language || "").slice(0, 2).toLowerCase();
-    return SUPPORTED.includes(candidate) ? candidate : FALLBACK;
   }
+
+  // Erste unterstützte Sprache aus den Browser-Einstellungen
+  // (z. B. ["uk-UA", "ru", "en"] -> "ru"); sonst Englisch.
+  function browserLang() {
+    const list = navigator.languages?.length ? navigator.languages : [navigator.language || ""];
+    for (const tag of list) {
+      const code = String(tag).slice(0, 2).toLowerCase();
+      if (SUPPORTED.includes(code)) return code;
+    }
+    return FALLBACK;
+  }
+
+  // Gespeicherte Wahl hat Vorrang, sonst Browsersprache
+  const isFirstVisit = savedLang() === null;
+  const detectLang = () => savedLang() || browserLang();
 
   let lang = detectLang();
 
@@ -503,10 +540,85 @@
     setLang,
   };
 
+  // Erster Besuch: Sprachwahl anbieten (vorausgewählt = Browsersprache).
+  // Schließen ohne Auswahl übernimmt die vorausgewählte Sprache – das Fenster
+  // erscheint also nur einmal.
+  function showWelcome() {
+    const backdrop = document.createElement("div");
+    backdrop.className = "sheet-backdrop";
+    const sheet = document.createElement("div");
+    sheet.className = "bottom-sheet welcome-sheet";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-labelledby", "welcome-title");
+
+    const names = window.I18N.names;
+    sheet.innerHTML = `
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title" id="welcome-title" data-i18n="welcome.title"></h2>
+      <p class="sheet-sub" data-i18n="welcome.sub"></p>
+      <div class="lang-options" role="radiogroup" aria-labelledby="welcome-title">
+        ${SUPPORTED.map(
+          (code) => `<button type="button" class="lang-option" role="radio" data-lang="${code}" lang="${code}">
+            <span class="lang-check" aria-hidden="true"></span>${names[code]}
+          </button>`,
+        ).join("")}
+      </div>`;
+    document.body.append(backdrop, sheet);
+
+    const options = sheet.querySelectorAll(".lang-option");
+    const mark = () =>
+      options.forEach((opt) => {
+        const selected = opt.dataset.lang === lang;
+        opt.classList.toggle("selected", selected);
+        opt.setAttribute("aria-checked", String(selected));
+      });
+
+    function close() {
+      setLang(lang); // Wahl merken, damit das Fenster nicht wieder kommt
+      document.removeEventListener("keydown", onKey);
+      sheet.classList.remove("open");
+      backdrop.classList.remove("open");
+      setTimeout(() => {
+        sheet.remove();
+        backdrop.remove();
+      }, 250);
+    }
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+    };
+
+    options.forEach((opt) =>
+      opt.addEventListener("click", () => {
+        const changed = opt.dataset.lang !== lang;
+        setLang(opt.dataset.lang); // übersetzt Seite + Fenster sofort
+        mark();
+        // Per JS erzeugte Inhalte (Karten, Vers des Tages) kennen nur die
+        // Sprache beim Laden – bei anderer Wahl die Seite neu laden.
+        setTimeout(changed ? () => location.reload() : close, 250);
+      }),
+    );
+    backdrop.addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+
+    apply(sheet);
+    mark();
+    requestAnimationFrame(() => {
+      sheet.classList.add("open");
+      backdrop.classList.add("open");
+      sheet.querySelector(".lang-option.selected")?.focus();
+    });
+  }
+
+  function init() {
+    apply();
+    if (isFirstVisit) showWelcome();
+  }
+
   // Seite sofort übersetzen (Skript steht am Ende von <body>)
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => apply());
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    apply();
+    init();
   }
 })();
