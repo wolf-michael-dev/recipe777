@@ -85,4 +85,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   renderAll();
+
+  // Versteckter Admin-Zugang: 5x schnell auf "Version" tippen
+  const versionCard = document.getElementById("version-card");
+  let taps = 0;
+  let tapTimer;
+  versionCard?.addEventListener("click", () => {
+    taps++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => (taps = 0), 1500);
+    if (taps >= 5) {
+      taps = 0;
+      location.href = AdminAuth.isLoggedIn() ? "admin.html" : "login.html";
+    }
+  });
 });

@@ -83,11 +83,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // 6. Admin-Buttons aktivieren
-    const token = localStorage.getItem("adminToken");
+    const isAdmin = window.AdminAuth?.isLoggedIn();
     const editBtn = document.getElementById("edit-btn");
     const deleteBtn = document.getElementById("delete-btn");
 
-    if (token) {
+    if (isAdmin) {
       if (editBtn) {
         editBtn.style.display = "flex";
         editBtn.href = `admin.html?edit=${recipe.id}`;
@@ -98,10 +98,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         deleteBtn.onclick = async () => {
           if (!confirm(I18N.t("detail.confirmDelete"))) return;
           try {
-            const res = await fetch(`${API_BASE}/api/recipes/${recipe.id}`, {
-              method: "DELETE",
-              headers: { Authorization: `Bearer ${token}` },
-            });
+            const res = await AdminAuth.fetch(`${API_BASE}/api/recipes/${recipe.id}`, { method: "DELETE" });
             if (res.ok) {
               window.location.href = "recipes.html";
             } else {

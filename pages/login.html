@@ -2,6 +2,7 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="title.login">Admin Login - Recipe777</title>
     <script src="../js/theme.js"></script>
@@ -10,8 +11,8 @@
     <style>
       body {
         margin: 0;
-        background-color: #0b0c0e;
-        color: #ffffff;
+        background-color: var(--bg-color);
+        color: var(--text-main);
         font-family:
           -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         display: flex;
@@ -32,10 +33,10 @@
       }
       .login-box {
         width: 100%;
-        background-color: #17191d;
+        background-color: var(--card-bg);
         padding: 28px 24px;
         border-radius: 24px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border-color);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       }
       h1 {
@@ -46,7 +47,7 @@
       }
       p.subtitle {
         font-size: 0.85rem;
-        color: #9ca3af;
+        color: var(--text-muted);
         text-align: center;
         margin-bottom: 24px;
       }
@@ -59,25 +60,25 @@
       label {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #d1d5db;
+        color: var(--text-main);
       }
       input[type="password"] {
-        background-color: #0b0c0e;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: var(--bg-color);
+        border: 1px solid var(--border-color);
         border-radius: 14px;
         padding: 14px 16px;
-        color: #ffffff;
+        color: var(--text-main);
         font-size: 1rem;
         outline: none;
         transition: border-color 0.2s ease;
       }
       input[type="password"]:focus {
-        border-color: #0fb8cc;
+        border-color: var(--accent);
       }
       .submit-btn {
         width: 100%;
-        background-color: #0fb8cc;
-        color: #07252b;
+        background-color: var(--accent);
+        color: var(--on-accent);
         border: none;
         padding: 14px;
         border-radius: 14px;
@@ -91,7 +92,7 @@
         cursor: not-allowed;
       }
       .error-msg {
-        color: #ef4444;
+        color: var(--danger);
         font-size: 0.85rem;
         margin-top: 14px;
         text-align: center;
@@ -126,6 +127,7 @@
     <div id="navbar-container"></div>
     <script src="../js/config.js"></script>
     <script src="../js/i18n.js"></script>
+    <script src="../js/admin-auth.js"></script>
     <script src="../js/navbar.js"></script>
 
     <script>
@@ -133,6 +135,9 @@
       const passwordInput = document.getElementById("password");
       const errorMsg = document.getElementById("error-msg");
       const submitBtn = document.getElementById("submit-btn");
+
+      // Schon angemeldet? Dann direkt in die Verwaltung
+      if (AdminAuth.isLoggedIn()) location.replace("admin.html");
 
       loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -151,10 +156,11 @@
 
           if (res.ok && data.token) {
             localStorage.setItem("adminToken", data.token);
-            // Weiterleitung direkt auf admin.html
-            window.location.href = "admin.html";
+            // replace: "Zurück" führt danach nicht wieder zum Login
+            window.location.replace("admin.html");
           } else {
-            errorMsg.textContent = I18N.t("login.invalid");
+            // 429 = zu viele Fehlversuche (Server-Sperre für 15 Minuten)
+            errorMsg.textContent = I18N.t(res.status === 429 ? "login.tooMany" : "login.invalid");
             errorMsg.style.display = "block";
             submitBtn.disabled = false;
             submitBtn.textContent = I18N.t("login.submit");

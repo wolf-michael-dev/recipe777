@@ -1,11 +1,13 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  const token = localStorage.getItem("adminToken");
-
-  if (!token) {
-    alert(I18N.t("admin.accessDenied"));
-    window.location.href = "login.html";
+  // Ohne gültige Anmeldung direkt zum Login (Server prüft trotzdem jede Änderung)
+  if ((await AdminAuth.verify()) === false) {
+    AdminAuth.toLogin();
     return;
   }
+
+  document.getElementById("logout-btn")?.addEventListener("click", () => {
+    if (confirm(I18N.t("admin.confirmLogout"))) AdminAuth.logout();
+  });
 
   const categorySelect = document.getElementById("category");
   const form = document.getElementById("recipe-form");
@@ -36,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (err) {
       if (adminCatList)
         adminCatList.innerHTML =
-          `<p style='color: #ef4444;'>${I18N.t("admin.loadCatsError")}</p>`;
+          `<p style='color: var(--danger);'>${I18N.t("admin.loadCatsError")}</p>`;
     }
   }
 
@@ -45,18 +47,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     adminCatList.innerHTML = categoriesData
       .map(
         (cat, index) => `
-      <div style="background: #17191d; border: 1px solid rgba(255,255,255,0.06); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="background: ${cat.color}26; color: ${cat.color}; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem;">${cat.icon}</span>
           <div>
-            <strong style="font-size: 1rem; color: #fff; display: block;">${cat.title}</strong>
-            <span style="font-size: 0.75rem; color: #9ca3af;">ID: ${cat.id}</span>
+            <strong style="font-size: 1rem; color: var(--text-main); display: block;">${cat.title}</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">ID: ${cat.id}</span>
           </div>
         </div>
         <div style="display: flex; gap: 8px;">
-          <button onclick="moveCategory(${index}, -1)" style="background: #2a2d33; border: none; color: #fff; padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === 0 ? "disabled" : ""}>⬆</button>
-          <button onclick="moveCategory(${index}, 1)" style="background: #2a2d33; border: none; color: #fff; padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === categoriesData.length - 1 ? "disabled" : ""}>⬇</button>
-          <button onclick="deleteCategory('${cat.id}')" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 8px 12px; border-radius: 10px; cursor: pointer;">${I18N.t("common.delete")}</button>
+          <button onclick="moveCategory(${index}, -1)" style="background: var(--surface-2); border: none; color: var(--text-main); padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === 0 ? "disabled" : ""}>⬆</button>
+          <button onclick="moveCategory(${index}, 1)" style="background: var(--surface-2); border: none; color: var(--text-main); padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === categoriesData.length - 1 ? "disabled" : ""}>⬇</button>
+          <button onclick="deleteCategory('${cat.id}')" style="background: var(--danger-soft); border: 1px solid var(--danger-soft); color: var(--danger); padding: 8px 12px; border-radius: 10px; cursor: pointer;">${I18N.t("common.delete")}</button>
         </div>
       </div>
     `
@@ -77,12 +79,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         color: document.getElementById("cat-color").value,
       };
 
-      await fetch(`${API_BASE}/api/categories`, {
+      await AdminAuth.fetch(`${API_BASE}/api/categories`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newCat),
       });
       catForm.reset();
@@ -92,10 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   window.deleteCategory = async (id) => {
     if (!confirm(I18N.t("admin.confirmDeleteCat"))) return;
-    const res = await fetch(`${API_BASE}/api/categories/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await AdminAuth.fetch(`${API_BASE}/api/categories/${id}`, { method: "DELETE" });
     // 409 = Kategorie enthält noch Rezepte (Fremdschlüssel in der DB)
     if (res.status === 409) alert(I18N.t("admin.catHasRecipes"));
     loadAdminCategories();
@@ -111,12 +107,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderCategories();
 
     const orderedIds = categoriesData.map((c) => c.id);
-    await fetch(`${API_BASE}/api/categories/reorder`, {
+    await AdminAuth.fetch(`${API_BASE}/api/categories/reorder`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderedIds }),
     });
   };
@@ -159,23 +152,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (recipes.length === 0) {
         adminRecipeList.innerHTML =
-          `<p style='color: #9ca3af;'>${I18N.t("admin.noRecipes")}</p>`;
+          `<p style='color: var(--text-muted);'>${I18N.t("admin.noRecipes")}</p>`;
         return;
       }
 
       adminRecipeList.innerHTML = recipes
         .map(
           (r) => `
-        <div style="background: #17191d; border: 1px solid rgba(255,255,255,0.06); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <strong style="font-size: 1rem; color: #fff; display: block;">${r.title}</strong>
-            <span style="font-size: 0.8rem; color: #9ca3af;">${r.prepTime} ${I18N.t("unit.min")} • ${r.category}</span>
+            <strong style="font-size: 1rem; color: var(--text-main); display: block;">${r.title}</strong>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">${r.prepTime} ${I18N.t("unit.min")} • ${r.category}</span>
           </div>
           <div style="display: flex; gap: 8px;">
-            <a href="admin.html?edit=${r.id}" style="background: rgba(15, 184, 204, 0.15); border: 1px solid rgba(15, 184, 204, 0.3); color: #0fb8cc; padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
+            <a href="admin.html?edit=${r.id}" style="background: var(--accent-soft); border: 1px solid var(--accent-soft); color: var(--accent); padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
               ${I18N.t("common.edit")}
             </a>
-            <button onclick="deleteRecipe(${r.id})" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">
+            <button onclick="deleteRecipe(${r.id})" style="background: var(--danger-soft); border: 1px solid var(--danger-soft); color: var(--danger); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">
               ${I18N.t("common.delete")}
             </button>
           </div>
@@ -185,7 +178,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .join("");
     } catch (err) {
       adminRecipeList.innerHTML =
-        `<p style='color: #ef4444;'>${I18N.t("admin.loadRecipesError")}</p>`;
+        `<p style='color: var(--danger);'>${I18N.t("admin.loadRecipesError")}</p>`;
     }
   }
 
@@ -194,10 +187,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
 
     try {
-      const res = await fetch(`${API_BASE}/api/recipes/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await AdminAuth.fetch(`${API_BASE}/api/recipes/${id}`, { method: "DELETE" });
 
       if (res.ok) {
         loadAdminRecipes();
@@ -251,11 +241,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const httpMethod = editId ? "PUT" : "POST";
 
     try {
-      const response = await fetch(endpoint, {
-        method: httpMethod,
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
+      const response = await AdminAuth.fetch(endpoint, { method: httpMethod, body: formData });
 
       if (!response.ok) throw new Error("Fehler beim Speichern");
 

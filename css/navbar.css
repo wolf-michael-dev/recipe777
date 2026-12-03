@@ -11,7 +11,7 @@
 .nav-item {
   position: relative;
   z-index: 2;
-  color: #6c757d;
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -65,14 +65,14 @@
 }
 
 .theme-apple .nav-item.active {
-  color: #0a84ff;
+  color: var(--accent);
 }
 
 .theme-apple .nav-indicator {
   height: 48px;
   border-radius: 50%;
-  border: 2px solid #0a84ff;
-  background-color: rgba(10, 132, 255, 0.15);
+  border: 2px solid var(--accent);
+  background-color: var(--accent-soft);
   box-sizing: border-box;
 }
 
@@ -90,7 +90,7 @@
   width: 100%;
   max-width: 800px;
   height: 80px;
-  background-color: #17191d;
+  background-color: var(--card-bg);
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4);
 }
@@ -110,13 +110,13 @@
 }
 
 .theme-android .nav-item.active {
-  color: #c2e7ff;
+  color: var(--accent);
 }
 
 .theme-android .nav-indicator {
   height: 32px;
   border-radius: 16px;
-  background-color: #004a77;
+  background-color: var(--accent-soft);
 }
 
 .theme-android .nav-item.active svg {
@@ -126,10 +126,6 @@
 /* =========================================
    3. LIGHT MODE (data-theme aus js/theme.js)
    ========================================= */
-:root[data-theme="light"] .nav-item {
-  color: #8e8e93;
-}
-
 :root[data-theme="light"] .theme-apple .bottom-nav {
   background-color: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(0, 0, 0, 0.1);
@@ -137,15 +133,8 @@
 }
 
 :root[data-theme="light"] .theme-android .bottom-nav {
-  background-color: #ffffff; /* Reines Weiß statt Material-Rosa */
   box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06); /* Sanfterer Schatten */
 }
 
-:root[data-theme="light"] .theme-android .nav-item.active {
-  color: #004a77;
-}
 
-:root[data-theme="light"] .theme-android .nav-indicator {
-  background-color: #c2e7ff;
-}
 

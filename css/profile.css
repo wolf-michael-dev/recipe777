@@ -48,7 +48,7 @@
 }
 
 .menu-card:focus-visible {
-  outline: 2px solid #0a84ff;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -75,18 +75,14 @@
 }
 
 .icon-fav {
-  color: #ff453a;
-  background: rgba(255, 69, 58, 0.15);
+  color: var(--danger);
+  background: var(--danger-soft);
 }
-.icon-settings {
-  color: var(--text-main);
-}
-.icon-legal {
-  color: var(--text-muted);
-}
+.icon-settings,
+.icon-legal,
 .icon-privacy {
-  color: #30c8d6;
-  background: rgba(48, 200, 214, 0.15);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .menu-text {
@@ -142,6 +138,6 @@ button.menu-card {
 }
 
 .icon-accent {
-  color: #0a84ff;
-  background: rgba(10, 132, 255, 0.15);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
