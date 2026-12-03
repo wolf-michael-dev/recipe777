@@ -7,6 +7,78 @@ function stepTitle(title, index) {
   return title;
 }
 
+// =========================================
+// Schritte abhaken: Antippen markiert einen Schritt als erledigt.
+// Der Fortschritt bleibt beim Neuladen erhalten (nur in diesem Browser)
+// und verfällt nach 12 Stunden, damit man beim nächsten Kochen frisch startet.
+// =========================================
+const STEPS_TTL_MS = 12 * 60 * 60 * 1000;
+
+function loadStepProgress(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && Date.now() - saved.at < STEPS_TTL_MS && Array.isArray(saved.done)) return new Set(saved.done);
+  } catch {
+    /* privater Modus o. Ä. – dann eben ohne Speichern */
+  }
+  return new Set();
+}
+
+function saveStepProgress(key, done) {
+  try {
+    if (done.size) localStorage.setItem(key, JSON.stringify({ at: Date.now(), done: [...done] }));
+    else localStorage.removeItem(key);
+  } catch {
+    /* ignorieren */
+  }
+}
+
+function setupStepChecklist(recipeId, container) {
+  const key = `recipe777.steps.${recipeId}`;
+  const steps = [...container.querySelectorAll(".instruction-step")];
+  const progress = document.getElementById("steps-progress");
+  const count = document.getElementById("steps-count");
+  const done = loadStepProgress(key);
+
+  function update() {
+    steps.forEach((el) => {
+      const on = done.has(Number(el.dataset.step));
+      el.classList.toggle("done", on);
+      el.setAttribute("aria-pressed", String(on));
+    });
+    // Nächster offener Schritt wird hervorgehoben
+    const next = steps.find((el) => !done.has(Number(el.dataset.step)));
+    steps.forEach((el) => el.classList.toggle("current", done.size > 0 && el === next));
+
+    if (progress) {
+      progress.hidden = done.size === 0;
+      count.textContent =
+        done.size === steps.length
+          ? I18N.t("detail.stepsAllDone")
+          : I18N.t("detail.stepsDone", { n: done.size, total: steps.length });
+      progress.classList.toggle("complete", done.size === steps.length);
+    }
+  }
+
+  container.addEventListener("click", (e) => {
+    const el = e.target.closest(".instruction-step");
+    if (!el) return;
+    const i = Number(el.dataset.step);
+    if (done.has(i)) done.delete(i);
+    else done.add(i);
+    saveStepProgress(key, done);
+    update();
+  });
+
+  document.getElementById("steps-reset")?.addEventListener("click", () => {
+    done.clear();
+    saveStepProgress(key, done);
+    update();
+  });
+
+  update();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const recipeId = urlParams.get("id");
@@ -91,19 +163,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 5. Zubereitungsschritte aufbauen
     const instructionsContainer = document.getElementById("detail-instructions");
     if (Array.isArray(recipe.instructions) && recipe.instructions.length > 0) {
+      const esc = RecipeUI.esc;
       instructionsContainer.innerHTML = recipe.instructions
         .map(
           (step, index) => `
-          <div class="instruction-step">
-            <div class="step-number">${index + 1}</div>
-            <div class="step-text">
-              <strong>${stepTitle(step.title, index)}</strong>
-              ${step.text}
-            </div>
-          </div>
+          <button type="button" class="instruction-step" data-step="${index}" aria-pressed="false">
+            <span class="step-number" aria-hidden="true">
+              <span class="step-index">${index + 1}</span>
+              <svg class="step-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="step-text">
+              <strong>${esc(stepTitle(step.title, index))}</strong>
+              ${esc(step.text)}
+            </span>
+          </button>
         `
         )
         .join("");
+      setupStepChecklist(recipe.id, instructionsContainer);
+    }
+
+    // Teilen: Bild-Karte mit Foto, Titel und Kurzbeschreibung
+    window.RecipeShare?.init(recipe, document.getElementById("share-btn"));
+
+    // Herz: Rezept in den Favoriten merken
+    const favBtn = document.getElementById("fav-btn");
+    if (favBtn) {
+      favBtn.dataset.favId = recipe.id;
+      favBtn.hidden = false;
+      RecipeUI.syncFavButtons();
     }
 
     // 6. Admin-Buttons aktivieren

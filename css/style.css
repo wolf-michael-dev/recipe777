@@ -892,3 +892,72 @@ mark {
 [hidden] {
   display: none !important;
 }
+
+/* =========================================
+   FAVORITEN-HERZ
+   ========================================= */
+.fav-btn .heart {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.fav-btn.is-fav .heart {
+  fill: var(--danger);
+  stroke: var(--danger);
+}
+
+.fav-btn.pop .heart {
+  animation: heart-pop 0.35s ease;
+}
+
+@keyframes heart-pop {
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fav-btn.pop .heart { animation: none; }
+}
+
+.fav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Herz oben rechts auf dem Kartenbild */
+.list-card-wrap {
+  position: relative;
+}
+
+.fav-btn.on-image {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fav-btn.on-image .heart {
+  width: 20px;
+  height: 20px;
+}
+
+.fav-btn.on-image:active {
+  transform: scale(0.92);
+}

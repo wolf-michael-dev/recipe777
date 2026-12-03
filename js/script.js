@@ -204,13 +204,21 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // --- KATEGORIEN (aus der Datenbank) ---
+  const HOME_CATEGORY_COUNT = 4;
   const categoriesGrid = document.getElementById("categories-grid");
   const categoriesReady = window.RecipeUI ? RecipeUI.loadCategories() : Promise.reject(new Error("no RecipeUI"));
 
   if (categoriesGrid) {
     categoriesReady
       .then((cats) => {
-        categoriesGrid.innerHTML = cats
+        // Bei jedem Besuch 4 zufällige Kategorien (Kopie mischen, Cache bleibt unverändert)
+        const shuffled = cats.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        categoriesGrid.innerHTML = shuffled
+          .slice(0, HOME_CATEGORY_COUNT)
           .map(
             (c) => `
           <a class="category-card" href="pages/category.html?cat=${encodeURIComponent(c.id)}">

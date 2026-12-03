@@ -86,6 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
         activeId = "nav-recipes";
       } else if (
         path.includes("profile") ||
+        path.includes("favorites") ||
         path.includes("settings") ||
         path.includes("login") ||
         path.includes("admin")

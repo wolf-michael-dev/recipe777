@@ -140,3 +140,44 @@ body {
 .list-card-image-wrapper .card-chip {
   z-index: 1;
 }
+
+/* =========================================
+   FAVORITEN-SEITE
+   ========================================= */
+.fav-count {
+  margin: 4px auto 16px;
+}
+
+.fav-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.fav-empty-icon .heart {
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.fav-browse {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.fav-browse:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

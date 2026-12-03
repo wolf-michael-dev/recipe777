@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="title.favorites">Recipe777 - Favoriten</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/category.css" />
+  </head>
+  <body>
+    <header class="category-header page-header">
+      <a href="profile.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+        <span class="back-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <h1 class="header-title" data-i18n="fav.title">Favoriten</h1>
+      </a>
+    </header>
+
+    <p class="search-count fav-count" id="fav-count" aria-live="polite" hidden></p>
+
+    <main class="recipe-list" id="fav-list">
+      <p class="search-status" data-i18n="category.loading">Lade Rezepte...</p>
+    </main>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/favorites.js"></script>
+  </body>
+</html>

@@ -16,6 +16,9 @@
   const DEFAULT_STYLE = { emoji: "🍽️", color: "#0fb8cc", key: null };
 
   // Text aus der Datenbank sicher ins HTML einsetzen
+  const HEART =
+    '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C5.6 14.7 2.5 11.9 2.5 8.4 2.5 5.6 4.7 3.5 7.4 3.5c1.6 0 3.1.7 4.1 1.9 1-1.2 2.5-1.9 4.1-1.9 2.8 0 4.9 2.1 4.9 4.9 0 3.5-3.1 6.3-8.2 10.9L12 20.5z"/></svg>';
+
   const esc = (str) =>
     String(str ?? "").replace(
       /[&<>"']/g,
@@ -159,6 +162,8 @@
   function listCardHTML(recipe, query, { showChip = true } = {}) {
     const t = window.I18N ? I18N.t : (k) => k;
     return `
+      <div class="list-card-wrap">
+      ${favButtonHTML(recipe.id, "on-image")}
       <a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="list-card">
         <div class="list-card-image-wrapper">
           ${mediaHTML(recipe, "list-card-img")}
@@ -171,7 +176,8 @@
           </div>
           <div class="list-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
         </div>
-      </a>`;
+      </a>
+      </div>`;
   }
 
   // Verbindet ein Suchfeld mit seinem ×-Button, Esc und ?q= in der URL
@@ -288,6 +294,107 @@
     );
   }
 
+  // =========================================
+  // FAVORITEN (im Browser gespeichert, neueste zuerst)
+  // =========================================
+  const FAV_KEY = "recipe777.favorites";
+  const favListeners = new Set();
+
+  function readFavs() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(FAV_KEY));
+      return Array.isArray(ids) ? ids.map(String) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeFavs(ids) {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(ids));
+    } catch {
+      /* privater Modus: Herz wirkt nur bis zum Neuladen */
+    }
+  }
+
+  let favIds = readFavs();
+
+  const Favorites = {
+    list: () => [...favIds],
+    has: (id) => favIds.includes(String(id)),
+    toggle(id) {
+      id = String(id);
+      favIds = Favorites.has(id) ? favIds.filter((x) => x !== id) : [id, ...favIds];
+      writeFavs(favIds);
+      favChanged();
+      return Favorites.has(id);
+    },
+    // Gelöschte Rezepte aus der Liste werfen
+    keepOnly(validIds) {
+      const valid = new Set(validIds.map(String));
+      const next = favIds.filter((id) => valid.has(id));
+      if (next.length !== favIds.length) {
+        favIds = next;
+        writeFavs(favIds);
+      }
+    },
+    onChange: (fn) => favListeners.add(fn),
+  };
+
+  // Alle Herz-Knöpfe auf der Seite auf den aktuellen Stand bringen
+  function syncFavButtons(root = document) {
+    const t = window.I18N ? I18N.t : (k) => k;
+    root.querySelectorAll("[data-fav-id]").forEach((btn) => {
+      const on = Favorites.has(btn.dataset.favId);
+      btn.classList.toggle("is-fav", on);
+      btn.setAttribute("aria-pressed", String(on));
+      const label = t(on ? "fav.remove" : "fav.add");
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+    });
+  }
+
+  function favChanged() {
+    syncFavButtons();
+    favListeners.forEach((fn) => fn(Favorites.list()));
+  }
+
+  // Ein Klick-Handler für alle Herz-Knöpfe (auch später eingefügte Karten)
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-fav-id]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const on = Favorites.toggle(btn.dataset.favId);
+    if (on) {
+      btn.classList.remove("pop");
+      void btn.offsetWidth; // Animation neu starten
+      btn.classList.add("pop");
+    }
+  });
+
+  // Änderungen aus einem anderen Tab übernehmen
+  window.addEventListener("storage", (e) => {
+    if (e.key !== FAV_KEY) return;
+    favIds = readFavs();
+    favChanged();
+  });
+
+  // Nach dem Rendern von Karten: Herzen korrekt füllen
+  const observer = new MutationObserver((records) => {
+    if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && (n.matches?.("[data-fav-id]") || n.querySelector?.("[data-fav-id]"))))) {
+      syncFavButtons();
+    }
+  });
+  const startObserver = () => observer.observe(document.body, { childList: true, subtree: true });
+  if (document.body) startObserver();
+  else document.addEventListener("DOMContentLoaded", startObserver);
+
+  const favButtonHTML = (id, extraClass = "") =>
+    `<button type="button" class="fav-btn ${extraClass}" data-fav-id="${esc(id)}" aria-pressed="false">${HEART}</button>`;
+
+  window.Favorites = Favorites;
+
   window.RecipeUI = {
     esc,
     loadCategories,
@@ -306,6 +413,8 @@
     matchesText,
     highlight,
     listCardHTML,
+    favButtonHTML,
+    syncFavButtons,
     bindSearchInput,
   };
 })();
