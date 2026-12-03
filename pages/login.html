@@ -4,174 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="title.login">Admin Login - Recipe777</title>
+    <title data-i18n="title.login">Anmelden - Recipe777</title>
     <script src="../js/theme.js"></script>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
-    <style>
-      body {
-        margin: 0;
-        background-color: var(--bg-color);
-        color: var(--text-main);
-        font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-      }
-      .login-container {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 24px;
-        max-width: 360px;
-        margin: 0 auto;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      .login-box {
-        width: 100%;
-        background-color: var(--card-bg);
-        padding: 28px 24px;
-        border-radius: 24px;
-        border: 1px solid var(--border-color);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      }
-      h1 {
-        font-size: 1.4rem;
-        font-weight: 700;
-        margin-bottom: 8px;
-        text-align: center;
-      }
-      p.subtitle {
-        font-size: 0.85rem;
-        color: var(--text-muted);
-        text-align: center;
-        margin-bottom: 24px;
-      }
-      .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin-bottom: 20px;
-      }
-      label {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: var(--text-main);
-      }
-      input[type="password"] {
-        background-color: var(--bg-color);
-        border: 1px solid var(--border-color);
-        border-radius: 14px;
-        padding: 14px 16px;
-        color: var(--text-main);
-        font-size: 1rem;
-        outline: none;
-        transition: border-color 0.2s ease;
-      }
-      input[type="password"]:focus {
-        border-color: var(--accent);
-      }
-      .submit-btn {
-        width: 100%;
-        background-color: var(--accent);
-        color: var(--on-accent);
-        border: none;
-        padding: 14px;
-        border-radius: 14px;
-        font-size: 1rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-      }
-      .submit-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
-      .error-msg {
-        color: var(--danger);
-        font-size: 0.85rem;
-        margin-top: 14px;
-        text-align: center;
-        display: none;
-      }
-    </style>
+    <link rel="stylesheet" href="../css/account.css" />
   </head>
   <body>
-    <main class="login-container">
-      <div class="login-box">
-        <h1 data-i18n="login.heading">Admin-Zugang</h1>
-        <p class="subtitle" data-i18n="login.subtitle">Recipe777 Verwaltung</p>
+    <main class="auth-container">
+      <div class="auth-box">
+        <h1 id="auth-heading" data-i18n="auth.loginHeading">Willkommen zurück</h1>
+        <p class="subtitle" id="auth-subtitle" data-i18n="auth.loginSub">Melde dich an, um deine Favoriten auf allen Geräten zu haben.</p>
 
-        <form id="login-form">
-          <div class="form-group">
-            <label for="password" data-i18n="login.password">Passwort</label>
-            <input
-              type="password"
-              id="password"
-              required
-              placeholder="Admin-Passwort..."
-              data-i18n-placeholder="login.passwordPh"
-            />
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab" role="tab" id="tab-login" data-mode="login" aria-selected="true" data-i18n="auth.tabLogin">Anmelden</button>
+          <button type="button" class="auth-tab" role="tab" id="tab-register" data-mode="register" aria-selected="false" data-i18n="auth.tabRegister">Registrieren</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <div class="form-group" id="name-group" hidden>
+            <label for="name" data-i18n="auth.name">Name</label>
+            <input type="text" id="name" maxlength="40" autocomplete="nickname" />
+            <span class="form-hint" data-i18n="auth.nameHint">Wird später bei deinen Kommentaren angezeigt.</span>
           </div>
 
-          <button type="submit" class="submit-btn" id="submit-btn" data-i18n="login.submit">Anmelden</button>
-          <div class="error-msg" id="error-msg"></div>
+          <div class="form-group">
+            <label for="email" data-i18n="auth.email">E-Mail</label>
+            <input type="email" id="email" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" />
+          </div>
+
+          <div class="form-group">
+            <label for="password" data-i18n="auth.password">Passwort</label>
+            <input type="password" id="password" autocomplete="current-password" />
+            <span class="form-hint" id="password-hint" data-i18n="auth.passwordHint" hidden>Mindestens 8 Zeichen.</span>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submit-btn" data-i18n="auth.submitLogin">Anmelden</button>
+          <p class="form-msg is-error" id="form-msg" role="alert" hidden></p>
         </form>
+
+        <p class="alt-link"><a href="admin-login.html" data-i18n="auth.adminLink">Admin-Login mit Passwort</a></p>
       </div>
     </main>
 
     <div id="navbar-container"></div>
     <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
     <script src="../js/i18n.js"></script>
-    <script src="../js/admin-auth.js"></script>
     <script src="../js/navbar.js"></script>
-
-    <script>
-      const loginForm = document.getElementById("login-form");
-      const passwordInput = document.getElementById("password");
-      const errorMsg = document.getElementById("error-msg");
-      const submitBtn = document.getElementById("submit-btn");
-
-      // Schon angemeldet? Dann direkt in die Verwaltung
-      if (AdminAuth.isLoggedIn()) location.replace("admin.html");
-
-      loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        errorMsg.style.display = "none";
-        submitBtn.disabled = true;
-        submitBtn.textContent = I18N.t("login.checking");
-
-        try {
-          const res = await fetch(`${API_BASE}/api/login`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password: passwordInput.value }),
-          });
-
-          const data = await res.json();
-
-          if (res.ok && data.token) {
-            localStorage.setItem("adminToken", data.token);
-            // replace: "Zurück" führt danach nicht wieder zum Login
-            window.location.replace("admin.html");
-          } else {
-            // 429 = zu viele Fehlversuche (Server-Sperre für 15 Minuten)
-            errorMsg.textContent = I18N.t(res.status === 429 ? "login.tooMany" : "login.invalid");
-            errorMsg.style.display = "block";
-            submitBtn.disabled = false;
-            submitBtn.textContent = I18N.t("login.submit");
-          }
-        } catch (err) {
-          errorMsg.textContent = I18N.t("login.backend");
-          errorMsg.style.display = "block";
-          submitBtn.disabled = false;
-          submitBtn.textContent = I18N.t("login.submit");
-        }
-      });
-    </script>
+    <script src="../js/login.js"></script>
   </body>
 </html>

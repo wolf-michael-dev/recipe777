@@ -89,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
         path.includes("favorites") ||
         path.includes("settings") ||
         path.includes("login") ||
+        path.includes("account") ||
         path.includes("admin")
       ) {
         activeId = "nav-profile";

@@ -1,16 +1,18 @@
 // =========================================
 // Recipe777 – Admin-Anmeldung (gemeinsam für alle Seiten)
 // =========================================
-// Der Token (JWT) liegt in localStorage "adminToken". Echte Sicherheit kommt
-// vom Server: jede Änderung prüft den Token dort. Hier nur Komfort:
-//   AdminAuth.isLoggedIn()  – Token vorhanden und lokal noch nicht abgelaufen
+// Zwei Wege zum Admin:
+//   1. Nutzer-Konto mit Rolle "admin" (auth.js, Rolle setzen: node set-role.js)
+//   2. Alter Passwort-Login (admin-login.html), Token in localStorage "adminToken"
+// Echte Sicherheit kommt vom Server: jede Änderung prüft den Token dort. Hier nur Komfort:
+//   AdminAuth.isLoggedIn()  – Admin-Token vorhanden und lokal noch nicht abgelaufen
 //   AdminAuth.verify()      – fragt den Server, ob der Token noch gilt
 //   AdminAuth.fetch(url, o) – fetch mit Token; bei 401/403 -> abmelden + Login
-//   AdminAuth.logout()      – Token löschen und zum Profil
+//   AdminAuth.logout()      – abmelden und zum Profil
 (function () {
   const KEY = "adminToken";
 
-  function token() {
+  function legacyToken() {
     try {
       return localStorage.getItem(KEY);
     } catch (e) {
@@ -18,7 +20,7 @@
     }
   }
 
-  function clear() {
+  function clearLegacy() {
     try {
       localStorage.removeItem(KEY);
     } catch (e) {
@@ -36,15 +38,29 @@
     }
   }
 
-  function isLoggedIn() {
-    const t = token();
+  function legacyValid() {
+    const t = legacyToken();
     if (!t) return false;
     if (expiresAt(t) <= Date.now()) {
-      clear();
+      clearLegacy();
       return false;
     }
     return true;
   }
+
+  const accountAdmin = () => !!(window.Auth && Auth.isLoggedIn() && Auth.user()?.role === "admin");
+
+  function token() {
+    if (legacyValid()) return legacyToken();
+    return accountAdmin() ? Auth.token() : null;
+  }
+
+  function clear() {
+    if (legacyToken()) clearLegacy();
+    else if (accountAdmin()) Auth.clear();
+  }
+
+  const isLoggedIn = () => legacyValid() || accountAdmin();
 
   // true = gültig, false = ungültig (abgemeldet), null = Server nicht erreichbar
   async function verify() {
@@ -84,7 +100,8 @@
   }
 
   function logout() {
-    clear();
+    clearLegacy();
+    if (window.Auth) Auth.logout();
     location.href = `${pagesPrefix}profile.html`;
   }
 

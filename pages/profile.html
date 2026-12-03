@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/profile.css" />
+    <link rel="stylesheet" href="../css/account.css" />
   </head>
   <body>
     <main>
@@ -19,6 +20,18 @@
       <section class="profile-section">
         <h3 data-i18n="profile.account">Konto</h3>
         <nav class="profile-menu" aria-label="Konto" data-i18n-aria-label="profile.account">
+          <!-- Abgemeldet: zum Login. Angemeldet (profile.js): Name + E-Mail, zur Konto-Seite -->
+          <a href="login.html" class="menu-card" id="account-card">
+            <span class="menu-icon icon-accent" id="account-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" id="account-title" data-i18n="profile.signIn">Anmelden oder registrieren</span>
+              <span class="menu-sub" id="account-sub" data-i18n="profile.signInSub">Favoriten auf allen Geräten</span>
+            </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
           <a href="favorites.html" class="menu-card">
             <span class="menu-icon icon-fav" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -90,6 +103,7 @@
 
     <div id="navbar-container"></div>
     <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/admin-auth.js"></script>
     <script src="../js/navbar.js"></script>

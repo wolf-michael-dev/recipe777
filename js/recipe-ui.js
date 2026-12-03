@@ -324,10 +324,12 @@
     has: (id) => favIds.includes(String(id)),
     toggle(id) {
       id = String(id);
-      favIds = Favorites.has(id) ? favIds.filter((x) => x !== id) : [id, ...favIds];
+      const on = !Favorites.has(id);
+      favIds = on ? [id, ...favIds] : favIds.filter((x) => x !== id);
       writeFavs(favIds);
       favChanged();
-      return Favorites.has(id);
+      pushFav(id, on);
+      return on;
     },
     // Gelöschte Rezepte aus der Liste werfen
     keepOnly(validIds) {
@@ -340,6 +342,42 @@
     },
     onChange: (fn) => favListeners.add(fn),
   };
+
+  // ---------- Abgleich mit dem Nutzer-Konto (auth.js) ----------
+  // Angemeldet: der Server ist die Quelle, localStorage nur der schnelle Zwischenspeicher.
+  const loggedIn = () => !!(window.Auth && Auth.isLoggedIn());
+
+  function setFromServer(ids) {
+    const next = ids.map(String);
+    if (next.join() === favIds.join()) return;
+    favIds = next;
+    writeFavs(favIds);
+    favChanged();
+  }
+
+  async function pushFav(id, on) {
+    if (!loggedIn()) return;
+    try {
+      const r = on
+        ? await Auth.api("/favorites", { method: "POST", body: { ids: [Number(id)] } })
+        : await Auth.api(`/favorites/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (r.ok) setFromServer(r.data.ids);
+    } catch {
+      /* offline: Herz gilt lokal, beim nächsten Laden gleicht pullFavs ab */
+    }
+  }
+
+  // Beim Laden: Serverstand übernehmen (Änderungen von anderen Geräten)
+  async function pullFavs() {
+    if (!loggedIn()) return;
+    try {
+      const r = await Auth.api("/favorites");
+      if (r.ok) setFromServer(r.data.ids);
+    } catch {
+      /* offline */
+    }
+  }
+  pullFavs();
 
   // Alle Herz-Knöpfe auf der Seite auf den aktuellen Stand bringen
   function syncFavButtons(root = document) {

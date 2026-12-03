@@ -1,0 +1,204 @@
+/* =========================================
+   KONTO: Anmelden / Registrieren / Konto-Seite
+   ========================================= */
+.auth-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 0;
+  max-width: 380px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.auth-box {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--card-bg);
+  padding: 28px 24px;
+  border-radius: 24px;
+  border: 1px solid var(--border-color);
+}
+
+.theme-android .auth-box {
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+}
+
+.auth-box h1,
+.auth-box h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.auth-box .subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin: 0 0 22px;
+}
+
+/* Umschalter Anmelden | Registrieren */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.auth-tab {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 9px 8px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.auth-tab[aria-selected="true"] {
+  background: var(--card-bg);
+  color: var(--text-main);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.auth-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.form-group input {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 13px 16px;
+  color: var(--text-main);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+  border-color: var(--accent);
+}
+
+.form-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 6px;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  padding: 14px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit-btn.is-danger {
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-msg {
+  font-size: 0.85rem;
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+.form-msg.is-error {
+  color: var(--danger);
+}
+
+.form-msg.is-ok {
+  color: var(--accent);
+}
+
+.alt-link {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.alt-link a {
+  color: var(--text-muted);
+}
+
+/* Konto-Seite: Kopfkarte mit Initiale */
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.account-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.icon-danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.menu-card.is-danger .menu-title {
+  color: var(--danger);
+}
+
+/* Konto-Seite: Formulare als Karten untereinander */
+.account-form {
+  margin-bottom: 16px;
+}
+
+.account-form h2 {
+  font-size: 1.05rem;
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.account-form .form-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
