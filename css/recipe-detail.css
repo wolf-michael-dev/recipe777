@@ -168,3 +168,14 @@ body {
 .nav-back:active {
   transform: scale(0.94);
 }
+
+/* Hinweis, wenn das Rezept noch nicht in der gewählten Sprache vorliegt */
+.translation-note {
+  margin: -4px 0 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}

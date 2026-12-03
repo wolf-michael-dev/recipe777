@@ -141,7 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
     card.innerHTML = `
       <div class="card-media">${mediaHTML(recipe, "card-img")}${chipHTML(recipe.category)}</div>
       <div class="card-body">
-        <h2 class="card-title">${esc(recipe.title)}</h2>
+        <h2 class="card-title" lang="${esc(recipe.lang)}">${esc(recipe.title)}</h2>
         <div class="card-meta">
           <span>⏱ ${esc(recipe.prepTime)} ${t("unit.min")}</span>
           <span>👤 ${esc(recipe.portions || 4)} ${t("unit.persons")}</span>
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const excludeParam =
         loadedRecipeIds.length > 0 ? `&exclude=${loadedRecipeIds.join(",")}` : "";
-      const response = await fetch(`${API_BASE}/api/recipes/random?limit=3${excludeParam}`);
+      const response = await fetch(`${API_BASE}/api/recipes/random?limit=3&lang=${lang}${excludeParam}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const recipes = await response.json();
 
@@ -203,8 +203,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // --- KATEGORIEN (aus der Datenbank) ---
+  const categoriesGrid = document.getElementById("categories-grid");
+  const categoriesReady = window.RecipeUI ? RecipeUI.loadCategories() : Promise.reject(new Error("no RecipeUI"));
+
+  if (categoriesGrid) {
+    categoriesReady
+      .then((cats) => {
+        categoriesGrid.innerHTML = cats
+          .map(
+            (c) => `
+          <a class="category-card" href="pages/category.html?cat=${encodeURIComponent(c.id)}">
+            <span class="category-icon" aria-hidden="true">${esc(c.icon || "🍽️")}</span>
+            <span class="category-name">${esc(I18N.catTitle(c))}</span>
+          </a>`,
+          )
+          .join("");
+      })
+      .catch(() => {
+        categoriesGrid.innerHTML = `<p class="carousel-empty">${t("error.backend")}</p>`;
+      });
+  } else {
+    categoriesReady.catch(() => {}); // z. B. Profilseite: kein Fehler in der Konsole
+  }
+
   if (carousel) {
-    loadRandomRecipes();
+    // Erst Kategorien abwarten (für die Chips auf den Karten), dann Rezepte
+    categoriesReady.catch(() => {}).finally(loadRandomRecipes);
 
     // Weitere Rezepte nachladen, wenn das Ende des Karussells in Sicht kommt
     if (observerTarget) {

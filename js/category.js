@@ -8,13 +8,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Überschrift = Name der Kategorie (läuft parallel, Fehler sind egal)
   if (currentCategory && headerTitle) {
-    fetch(`${API_BASE}/api/categories`)
-      .then((res) => (res.ok ? res.json() : []))
+    RecipeUI.loadCategories()
       .then((cats) => {
         const cat = cats.find((c) => c.id === currentCategory);
         if (cat) {
-          headerTitle.textContent = `${cat.icon || ""} ${cat.title}`.trim();
-          document.title = `${cat.title} - Recipe777`;
+          headerTitle.textContent = `${cat.icon || ""} ${I18N.catTitle(cat)}`.trim();
+          document.title = `${I18N.catTitle(cat)} - Recipe777`;
         }
       })
       .catch(() => {});
@@ -22,21 +21,38 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 2. Passende Rezepte vom Backend laden
   const apiUrl = currentCategory
-    ? `${API_BASE}/api/recipes?cat=${currentCategory}`
-    : `${API_BASE}/api/recipes`;
+    ? `${API_BASE}/api/recipes?cat=${encodeURIComponent(currentCategory)}&lang=${I18N.lang}`
+    : `${API_BASE}/api/recipes?lang=${I18N.lang}`;
 
   const searchInput = document.getElementById("search-input");
   const clearBtn = document.getElementById("search-clear");
   const countEl = document.getElementById("search-count");
-  const { esc, matchesRecipe, listCardHTML, bindSearchInput } = RecipeUI;
+  const filterBar = document.getElementById("filter-bar");
+  const { esc, matchesRecipe, listCardHTML, bindSearchInput, readFilters, hasFilters, matchesFilters, renderFilterBar } =
+    RecipeUI;
   const t = I18N.t;
   let recipes = [];
+  let filters = readFilters();
+  let lastQuery = "";
 
-  // Liste anzeigen – gefiltert nach dem Suchbegriff
-  function render(query) {
-    const hits = recipes.filter((r) => matchesRecipe(r, query));
+  // Liste anzeigen – gefiltert nach Suchbegriff und Filter-Chips
+  function render(query = lastQuery) {
+    lastQuery = query;
+    const hits = recipes.filter((r) => matchesRecipe(r, query) && matchesFilters(r, filters));
+    const filtered = query || hasFilters(filters);
 
-    if (query && hits.length) {
+    // Nur Tags anbieten, die in dieser Kategorie vorkommen
+    const present = new Set(recipes.flatMap((r) => r.tags || []));
+    RecipeUI.loadTags()
+      .then((tags) =>
+        renderFilterBar(filterBar, tags.filter((tag) => present.has(tag.id)), filters, (next) => {
+          filters = next;
+          render();
+        }),
+      )
+      .catch(() => {});
+
+    if (filtered && hits.length) {
       countEl.hidden = false;
       countEl.textContent = t("search.count", { n: hits.length });
     } else {
@@ -44,11 +60,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (!hits.length) {
-      listContainer.innerHTML = query
+      listContainer.innerHTML = filtered
         ? `<div class="search-empty">
              <span class="search-empty-icon" aria-hidden="true">🔍</span>
-             <p class="search-empty-title">${esc(t("search.noResults", { q: query }))}</p>
-             <p class="search-empty-hint">${t("search.noResultsHint")}</p>
+             <p class="search-empty-title">${esc(query ? t("search.noResults", { q: query }) : t("filter.noResults"))}</p>
+             <p class="search-empty-hint">${t(query ? "search.noResultsHint" : "filter.noResultsHint")}</p>
            </div>`
         : `<p class="search-status">${t("category.empty")}</p>`;
       return;
@@ -61,6 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const response = await fetch(apiUrl);
     if (!response.ok) throw new Error("Fehler beim Abruf");
     recipes = await response.json();
+    await RecipeUI.loadTags().catch(() => {}); // für Suche nach Tag-Namen
 
     const initialQuery = bindSearchInput(searchInput, clearBtn, render);
     render(initialQuery);

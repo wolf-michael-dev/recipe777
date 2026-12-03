@@ -38,23 +38,12 @@
 
       <section class="categories-section">
         <h3 id="categories-title" data-i18n="home.categoriesTitle"></h3>
-        <div class="categories-grid">
-          <a class="category-card" href="pages/category.html?cat=seafood">
-            <span class="category-icon" style="color: #0fb8cc">🐟</span>
-            <span class="category-name" id="cat-seafood" data-i18n="home.catFish"></span>
-          </a>
-          <a class="category-card" href="pages/category.html?cat=salads">
-            <span class="category-icon" style="color: #39e03d">🥗</span>
-            <span class="category-name" id="cat-salads" data-i18n="home.catSalads"></span>
-          </a>
-          <a class="category-card" href="pages/category.html?cat=baking">
-            <span class="category-icon" style="color: #ff007f">🧁</span>
-            <span class="category-name" id="cat-baking" data-i18n="home.catBaking"></span>
-          </a>
-          <a class="category-card" href="pages/category.html?cat=mains">
-            <span class="category-icon" style="color: #ff9900">🍴</span>
-            <span class="category-name" id="cat-mains" data-i18n="home.catMains"></span>
-          </a>
+        <!-- Wird aus /api/categories gefüllt (js/script.js) – neue Kategorien erscheinen automatisch -->
+        <div class="categories-grid" id="categories-grid">
+          <div class="category-card is-skeleton" aria-hidden="true"><span class="sk-line short"></span></div>
+          <div class="category-card is-skeleton" aria-hidden="true"><span class="sk-line short"></span></div>
+          <div class="category-card is-skeleton" aria-hidden="true"><span class="sk-line short"></span></div>
+          <div class="category-card is-skeleton" aria-hidden="true"><span class="sk-line short"></span></div>
         </div>
       </section>
 

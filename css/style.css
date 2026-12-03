@@ -434,6 +434,15 @@ a.recipe-card:focus-visible {
   font-size: 2rem;
 }
 
+.category-card.is-skeleton {
+  min-height: 96px;
+  pointer-events: none;
+}
+
+.categories-grid .carousel-empty {
+  grid-column: 1 / -1;
+}
+
 .category-name {
   font-size: 0.9rem;
   font-weight: 600;
@@ -803,4 +812,83 @@ mark {
 
 .theme-android .bottom-sheet {
   border: none;
+}
+
+/* =========================================
+   FILTER-CHIPS (Kategorie- & Suchseite) und Tags (Rezeptseite)
+   ========================================= */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  /* bis an den Rand scrollen, Chips aber bündig mit dem Suchfeld */
+  padding: 2px 20px 4px;
+  margin: -8px -20px 12px;
+  scrollbar-width: none;
+}
+
+.filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chip,
+.filter-reset {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.filter-reset {
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
+}
+
+.filter-chip:focus-visible,
+.filter-reset:focus-visible,
+.tag-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -16px 0 28px;
+}
+
+.tag-link {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tag-link:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* "hidden" gilt immer, auch wenn eine Klasse display: flex/grid setzt */
+[hidden] {
+  display: none !important;
 }

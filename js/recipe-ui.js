@@ -4,7 +4,8 @@
 // Wird auf Startseite, Kategorie- und Detailseite genutzt.
 // Benötigt js/i18n.js (für die Kategorienamen).
 (function () {
-  // Farbe, Emoji und Übersetzungs-Schlüssel je Kategorie
+  // Kategorien kommen aus der Datenbank (loadCategories). Diese Liste ist nur
+  // der Ersatz, falls das Backend (noch) nicht antwortet.
   const CATEGORY_STYLE = {
     mains: { emoji: "🍴", color: "#f59e0b", key: "home.catMains" },
     soups: { emoji: "🥣", color: "#ef4444", key: "home.catSoups" },
@@ -21,7 +22,69 @@
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
 
-  const styleFor = (category) => CATEGORY_STYLE[category] || DEFAULT_STYLE;
+  // Kategorien einmal pro Seite laden und für Chips/Platzhalter merken
+  let categoriesPromise = null;
+  const loadedStyles = {};
+
+  function loadCategories() {
+    if (!categoriesPromise) {
+      categoriesPromise = fetch(`${window.API_BASE}/api/categories`)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((cats) => {
+          cats.forEach((c) => {
+            loadedStyles[c.id] = {
+              emoji: c.icon || DEFAULT_STYLE.emoji,
+              color: c.color || DEFAULT_STYLE.color,
+              title: window.I18N ? I18N.catTitle(c) : c.id,
+            };
+          });
+          return cats;
+        })
+        .catch((err) => {
+          categoriesPromise = null; // beim nächsten Mal neu versuchen
+          throw err;
+        });
+    }
+    return categoriesPromise;
+  }
+
+  // Tags (Küche, Ernährung, Zutat, Anlass) einmal pro Seite laden
+  const TAG_KIND_ORDER = ["diet", "cuisine", "ingredient", "occasion"];
+  const QUICK_MINUTES = 30;
+  let tagsPromise = null;
+  const tagById = {};
+
+  function loadTags() {
+    if (!tagsPromise) {
+      tagsPromise = fetch(`${window.API_BASE}/api/tags`)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((tags) => {
+          tags.sort(
+            (a, b) => TAG_KIND_ORDER.indexOf(a.kind) - TAG_KIND_ORDER.indexOf(b.kind) || a.sortOrder - b.sortOrder,
+          );
+          tags.forEach((t) => (tagById[t.id] = t));
+          return tags;
+        })
+        .catch((err) => {
+          tagsPromise = null;
+          throw err;
+        });
+    }
+    return tagsPromise;
+  }
+
+  const tagTitle = (id) => {
+    const tag = tagById[id];
+    return tag ? tag.titles[window.I18N ? I18N.lang : "en"] || id : id;
+  };
+
+  const styleFor = (category) => loadedStyles[category] || CATEGORY_STYLE[category] || DEFAULT_STYLE;
 
   // Foto, falls vorhanden – sonst Verlauf in Kategoriefarbe mit großem Emoji
   function mediaHTML(recipe, imgClass) {
@@ -35,8 +98,9 @@
   // Kategorie-Chip, z. B. "🥗 Salate"
   function chipHTML(category) {
     const s = styleFor(category);
-    if (!s.key || !window.I18N) return "";
-    return `<span class="card-chip">${s.emoji} ${esc(I18N.t(s.key))}</span>`;
+    const title = s.title || (s.key && window.I18N ? I18N.t(s.key) : "");
+    if (!title) return "";
+    return `<span class="card-chip">${s.emoji} ${esc(title)}</span>`;
   }
 
   // =========================================
@@ -57,7 +121,8 @@
     const words = queryWords(query);
     if (!words.length) return true;
     const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
-    const haystack = normalize(`${recipe.title} ${ingredients.join(" ")}`);
+    const tagNames = (recipe.tags || []).map(tagTitle).join(" "); // "вегетар" findet vegetarische Rezepte
+    const haystack = normalize(`${recipe.title} ${ingredients.join(" ")} ${tagNames}`);
     return words.every((w) => haystack.includes(w));
   }
 
@@ -101,7 +166,7 @@
         </div>
         <div class="list-card-info">
           <div class="list-card-text">
-            <h3 class="list-card-title">${highlight(recipe.title, query)}</h3>
+            <h3 class="list-card-title" lang="${esc(recipe.lang || "")}">${highlight(recipe.title, query)}</h3>
             <span class="list-card-meta">⏱ ${esc(recipe.prepTime)} ${t("unit.min")} • 👤 ${esc(recipe.portions || 4)} ${t("unit.persons")}</span>
           </div>
           <div class="list-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
@@ -148,8 +213,91 @@
     return urlQuery.trim();
   }
 
+  // =========================================
+  // FILTER-CHIPS (Schnell + Tags), Zustand in der URL (?tag=a,b&quick=1)
+  // =========================================
+  function readFilters() {
+    const params = new URLSearchParams(location.search);
+    return {
+      quick: params.get("quick") === "1",
+      tags: (params.get("tag") || "").split(",").filter(Boolean),
+    };
+  }
+
+  function writeFilters({ quick, tags }) {
+    const url = new URL(location.href);
+    if (quick) url.searchParams.set("quick", "1");
+    else url.searchParams.delete("quick");
+    if (tags.length) url.searchParams.set("tag", tags.join(","));
+    else url.searchParams.delete("tag");
+    history.replaceState(null, "", url);
+  }
+
+  const hasFilters = (f) => f.quick || f.tags.length > 0;
+
+  // Rezept passt, wenn es schnell ist (falls gewählt) und ALLE gewählten Tags hat
+  function matchesFilters(recipe, f) {
+    if (f.quick && !(recipe.prepTime <= QUICK_MINUTES)) return false;
+    return f.tags.every((t) => (recipe.tags || []).includes(t));
+  }
+
+  // Leiste zeichnen. availableTags = nur Tags, die in der aktuellen Liste vorkommen.
+  function renderFilterBar(container, availableTags, filters, onChange) {
+    const t = window.I18N ? I18N.t : (k) => k;
+    const chip = (key, label, active) =>
+      `<button type="button" class="filter-chip${active ? " active" : ""}" data-key="${esc(key)}" aria-pressed="${active}">${esc(label)}</button>`;
+
+    // Gewählte Tags immer zeigen, auch wenn sie gerade keine Treffer haben
+    const ids = new Set([...availableTags.map((tag) => tag.id), ...filters.tags]);
+    const ordered = Object.values(tagById).filter((tag) => ids.has(tag.id));
+
+    container.innerHTML =
+      chip("quick", `⏱ ${t("filter.quick")}`, filters.quick) +
+      ordered.map((tag) => chip(`tag:${tag.id}`, tagTitle(tag.id), filters.tags.includes(tag.id))).join("") +
+      (hasFilters(filters) ? `<button type="button" class="filter-reset" data-key="reset">${esc(t("filter.reset"))}</button>` : "");
+    container.hidden = false;
+
+    container.onclick = (e) => {
+      const btn = e.target.closest("[data-key]");
+      if (!btn) return;
+      const key = btn.dataset.key;
+      let next = { quick: filters.quick, tags: [...filters.tags] };
+      if (key === "reset") next = { quick: false, tags: [] };
+      else if (key === "quick") next.quick = !next.quick;
+      else {
+        const id = key.slice(4);
+        next.tags = next.tags.includes(id) ? next.tags.filter((x) => x !== id) : [...next.tags, id];
+      }
+      writeFilters(next);
+      onChange(next);
+    };
+  }
+
+  // Tags eines Rezepts als Links (Detailseite)
+  function tagLinksHTML(recipe) {
+    const t = window.I18N ? I18N.t : (k) => k;
+    const quick = recipe.prepTime <= QUICK_MINUTES
+      ? `<a class="tag-link" href="recipes.html?quick=1">⏱ ${esc(t("filter.quick"))}</a>`
+      : "";
+    return (
+      quick +
+      (recipe.tags || [])
+        .filter((id) => tagById[id])
+        .map((id) => `<a class="tag-link" href="recipes.html?tag=${encodeURIComponent(id)}">${esc(tagTitle(id))}</a>`)
+        .join("")
+    );
+  }
+
   window.RecipeUI = {
     esc,
+    loadCategories,
+    loadTags,
+    tagTitle,
+    readFilters,
+    hasFilters,
+    matchesFilters,
+    renderFilterBar,
+    tagLinksHTML,
     styleFor,
     mediaHTML,
     chipHTML,

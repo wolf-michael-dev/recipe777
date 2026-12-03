@@ -17,15 +17,39 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   try {
-    const response = await fetch(`${API_BASE}/api/recipes/${recipeId}`);
+    const response = await fetch(`${API_BASE}/api/recipes/${recipeId}?lang=${I18N.lang}`);
     if (!response.ok) throw new Error("Rezept konnte nicht geladen werden");
 
     const recipe = await response.json();
 
     // 1. Titel & Meta-Werte setzen
-    document.getElementById("detail-title").textContent = recipe.title;
+    const titleEl = document.getElementById("detail-title");
+    titleEl.textContent = recipe.title;
+    document.title = `${recipe.title} - Recipe777`;
+
+    // Übersetzung fehlt? Dann kommt das Original – Sprache markieren und Hinweis zeigen
+    if (!recipe.translated) {
+      document.querySelector(".detail-content")?.setAttribute("lang", recipe.lang);
+      const note = document.getElementById("translation-note");
+      if (note) {
+        note.textContent = I18N.t("detail.notTranslated", { lang: I18N.names[recipe.lang] || recipe.lang });
+        note.hidden = false;
+      }
+    }
     document.getElementById("detail-time").textContent = `${recipe.prepTime} ${I18N.t("unit.min")}`;
     document.getElementById("detail-portions").textContent = `${recipe.portions || 4} ${I18N.t("unit.persons")}`;
+
+    // Tags (Küche, Ernährung, …) als Links zur gefilterten Rezeptliste
+    RecipeUI.loadTags()
+      .then(() => {
+        const box = document.getElementById("detail-tags");
+        const html = RecipeUI.tagLinksHTML(recipe);
+        if (box && html) {
+          box.innerHTML = html;
+          box.hidden = false;
+        }
+      })
+      .catch(() => {});
 
     // 2. Erstellungsdatum formatiert anzeigen
     const dateEl = document.getElementById("detail-date");

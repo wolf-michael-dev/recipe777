@@ -22,17 +22,6 @@
 
     <main class="form-container">
       <form id="recipe-form">
-        <div class="form-group">
-          <label for="title" data-i18n="admin.fTitle">Titel des Rezepts</label>
-          <input
-            type="text"
-            id="title"
-            required
-            placeholder="z. B. Saftiger Burger"
-            data-i18n-placeholder="admin.fTitlePh"
-          />
-        </div>
-
         <div style="display: flex; gap: 12px">
           <div class="form-group" style="flex: 1">
             <label for="prepTime" data-i18n="admin.fTime">Zeit (Min.)</label>
@@ -49,9 +38,34 @@
           <select id="category" required></select>
         </div>
 
+        <fieldset class="tag-picker">
+          <legend data-i18n="admin.fTags">Tags</legend>
+          <div id="tag-picker"></div>
+        </fieldset>
+
         <div class="form-group">
           <label for="image" data-i18n="admin.fImage">Rezeptbild hochladen</label>
           <input type="file" id="image" accept="image/*" />
+        </div>
+
+        <!-- Texte pro Sprache: gemeinsame Daten oben, hier Titel/Zutaten/Schritte -->
+        <fieldset class="lang-block">
+          <legend data-i18n="admin.texts">Texte</legend>
+          <div class="lang-tabs" role="tablist" id="lang-tabs">
+            <button type="button" class="lang-tab" role="tab" data-lang="de">DE<span class="lang-dot" aria-hidden="true"></span></button>
+            <button type="button" class="lang-tab" role="tab" data-lang="ru">RU<span class="lang-dot" aria-hidden="true"></span></button>
+            <button type="button" class="lang-tab" role="tab" data-lang="en">EN<span class="lang-dot" aria-hidden="true"></span></button>
+          </div>
+          <p class="lang-hint" data-i18n="admin.langHint">Mindestens eine Sprache ausfüllen. Fehlt eine Übersetzung, zeigt die Seite das Original.</p>
+
+        <div class="form-group">
+          <label for="title" data-i18n="admin.fTitle">Titel des Rezepts</label>
+          <input
+            type="text"
+            id="title"
+            placeholder="z. B. Saftiger Burger"
+            data-i18n-placeholder="admin.fTitlePh"
+          />
         </div>
 
         <div class="form-group">
@@ -73,6 +87,7 @@
             data-i18n-placeholder="admin.fInstructionsPh"
           ></textarea>
         </div>
+        </fieldset>
 
         <button type="submit" class="submit-btn" id="submit-btn" data-i18n="admin.save">Speichern</button>
       </form>
@@ -127,12 +142,39 @@
           />
           <input
             type="text"
-            id="cat-title"
-            placeholder="Titel (z. B. Desserts)"
-            data-i18n-placeholder="admin.catTitlePh"
-            required
+            id="cat-title-de"
+            placeholder="Titel DE"
+            data-i18n-placeholder="admin.catTitleDePh"
             style="
-              flex: 2;
+              flex: 1 1 160px;
+              padding: 12px;
+              border-radius: 12px;
+              background: var(--card-bg);
+              border: 1px solid var(--border-color);
+              color: var(--text-main);
+            "
+          />
+          <input
+            type="text"
+            id="cat-title-ru"
+            placeholder="Titel RU"
+            data-i18n-placeholder="admin.catTitleRuPh"
+            style="
+              flex: 1 1 160px;
+              padding: 12px;
+              border-radius: 12px;
+              background: var(--card-bg);
+              border: 1px solid var(--border-color);
+              color: var(--text-main);
+            "
+          />
+          <input
+            type="text"
+            id="cat-title-en"
+            placeholder="Titel EN"
+            data-i18n-placeholder="admin.catTitleEnPh"
+            style="
+              flex: 1 1 160px;
               padding: 12px;
               border-radius: 12px;
               background: var(--card-bg);
@@ -170,7 +212,23 @@
             "
           />
           <button
+            type="button"
+            id="cat-cancel"
+            hidden
+            style="
+              background: var(--surface-2);
+              color: var(--text-main);
+              border: none;
+              border-radius: 12px;
+              padding: 0 16px;
+              font-weight: bold;
+              cursor: pointer;
+            "
+            data-i18n="admin.cancel"
+          >Abbrechen</button>
+          <button
             type="submit"
+            id="cat-submit"
             style="
               background: var(--accent);
               color: var(--on-accent);
@@ -188,6 +246,22 @@
           id="admin-category-list"
           style="display: flex; flex-direction: column; gap: 12px"
         ></div>
+      </section>
+
+      <!-- Tags verwalten -->
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 40px 0" />
+      <section class="admin-manage-section">
+        <h2 style="font-size: 1.2rem; margin-bottom: 16px" data-i18n="admin.manageTags">Tags verwalten</h2>
+        <form id="tag-form" class="tag-form">
+          <input type="text" id="tag-id" placeholder="ID (z. B. vegan)" data-i18n-placeholder="admin.tagIdPh" required />
+          <select id="tag-kind" aria-label="Art" data-i18n-aria-label="admin.tagKind"></select>
+          <input type="text" id="tag-title-de" placeholder="Titel DE" data-i18n-placeholder="admin.catTitleDePh" />
+          <input type="text" id="tag-title-ru" placeholder="Titel RU" data-i18n-placeholder="admin.catTitleRuPh" />
+          <input type="text" id="tag-title-en" placeholder="Titel EN" data-i18n-placeholder="admin.catTitleEnPh" />
+          <button type="button" id="tag-cancel" class="tag-btn secondary" hidden data-i18n="admin.cancel">Abbrechen</button>
+          <button type="submit" id="tag-submit" class="tag-btn" data-i18n="admin.add">Hinzufügen</button>
+        </form>
+        <div id="admin-tag-list" class="admin-tag-list"></div>
       </section>
     </main>
 

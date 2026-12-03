@@ -29,14 +29,16 @@
     <!-- 2. Hauptinhalt -->
     <main class="detail-content">
       <h1 class="detail-title" id="detail-title" data-i18n="detail.loading">Lade Rezept...</h1>
+      <p class="translation-note" id="translation-note" hidden></p>
       <p style="font-size: 0.85rem; color: #9ca3af; margin: 0 0 16px 0;">
-        <span data-i18n="detail.created">Erstellt am:</span> <span id="detail-date" style="color: #0fb8cc;">-</span>
+        <span data-i18n="detail.created">Erstellt am:</span> <span id="detail-date" style="color: var(--accent);">-</span>
       </p>
 
       <div class="detail-badges">
         <span class="badge-pill">⏱ <span id="detail-time">-</span></span>
         <span class="badge-pill">👤 <span id="detail-portions">-</span></span>
       </div>
+      <div class="tag-list" id="detail-tags" hidden></div>
 
       <!-- 3. Zutatenliste -->
       <section class="ingredients-section">

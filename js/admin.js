@@ -18,6 +18,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const catForm = document.getElementById("category-form");
   const adminCatList = document.getElementById("admin-category-list");
 
+  const esc = (v) =>
+    String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
   const urlParams = new URLSearchParams(window.location.search);
   const editId = urlParams.get("edit");
   let categoriesData = [];
@@ -31,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       categoriesData = await res.json();
 
       categorySelect.innerHTML = categoriesData
-        .map((c) => `<option value="${c.id}">${c.title}</option>`)
+        .map((c) => `<option value="${esc(c.id)}">${esc(I18N.catTitle(c))}</option>`)
         .join("");
 
       renderCategories();
@@ -49,13 +52,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         (cat, index) => `
       <div style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 12px;">
-          <span style="background: ${cat.color}26; color: ${cat.color}; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem;">${cat.icon}</span>
+          <span style="background: ${esc(cat.color)}26; color: ${esc(cat.color)}; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem;">${esc(cat.icon)}</span>
           <div>
-            <strong style="font-size: 1rem; color: var(--text-main); display: block;">${cat.title}</strong>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">ID: ${cat.id}</span>
+            <strong style="font-size: 1rem; color: var(--text-main); display: block;">${esc(I18N.catTitle(cat))}</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">ID: ${esc(cat.id)}</span>
+            <span class="lang-badges">${I18N.supported
+              .map((l) => `<span class="lang-badge${cat.translated.includes(l) ? "" : " missing"}">${l.toUpperCase()}</span>`)
+              .join("")}</span>
           </div>
         </div>
         <div style="display: flex; gap: 8px;">
+          <button onclick="editCategory('${esc(cat.id)}')" style="background: var(--accent-soft); border: none; color: var(--accent); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: bold;">${I18N.t("common.edit")}</button>
           <button onclick="moveCategory(${index}, -1)" style="background: var(--surface-2); border: none; color: var(--text-main); padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === 0 ? "disabled" : ""}>⬆</button>
           <button onclick="moveCategory(${index}, 1)" style="background: var(--surface-2); border: none; color: var(--text-main); padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === categoriesData.length - 1 ? "disabled" : ""}>⬇</button>
           <button onclick="deleteCategory('${cat.id}')" style="background: var(--danger-soft); border: 1px solid var(--danger-soft); color: var(--danger); padding: 8px 12px; border-radius: 10px; cursor: pointer;">${I18N.t("common.delete")}</button>
@@ -66,26 +73,71 @@ document.addEventListener("DOMContentLoaded", async () => {
       .join("");
   }
 
+  // Kategorie anlegen oder (nach Klick auf "Bearbeiten") ändern
+  const catIdInput = document.getElementById("cat-id");
+  const catSubmit = document.getElementById("cat-submit");
+  const catCancel = document.getElementById("cat-cancel");
+  let editingCatId = null;
+
+  function resetCatForm() {
+    editingCatId = null;
+    catForm.reset();
+    catIdInput.readOnly = false;
+    catCancel.hidden = true;
+    catSubmit.textContent = I18N.t("admin.add");
+  }
+
+  window.editCategory = (id) => {
+    const cat = categoriesData.find((c) => c.id === id);
+    if (!cat) return;
+    editingCatId = id;
+    catIdInput.value = cat.id;
+    catIdInput.readOnly = true; // ID steht in URLs und bleibt fest
+    // Nur echte Übersetzungen eintragen, keine Ersatz-Titel
+    for (const l of I18N.supported) {
+      document.getElementById(`cat-title-${l}`).value = cat.translated.includes(l) ? cat.titles[l] : "";
+    }
+    document.getElementById("cat-icon").value = cat.icon || "";
+    document.getElementById("cat-color").value = cat.color || "#0a84ff";
+    catSubmit.textContent = I18N.t("admin.save");
+    catCancel.hidden = false;
+    catForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   if (catForm) {
+    catCancel.addEventListener("click", resetCatForm);
+
     catForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const newCat = {
-        id: document
-          .getElementById("cat-id")
-          .value.toLowerCase()
-          .replace(/\s+/g, "-"),
-        title: document.getElementById("cat-title").value,
-        icon: document.getElementById("cat-icon").value,
+      const titles = Object.fromEntries(
+        I18N.supported.map((l) => [l, document.getElementById(`cat-title-${l}`).value.trim()]),
+      );
+      const body = {
+        titles,
+        icon: document.getElementById("cat-icon").value.trim(),
         color: document.getElementById("cat-color").value,
       };
+      if (!editingCatId) body.id = catIdInput.value.trim().toLowerCase().replace(/\s+/g, "-");
 
-      await AdminAuth.fetch(`${API_BASE}/api/categories`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newCat),
-      });
-      catForm.reset();
-      loadAdminCategories();
+      try {
+        const res = await AdminAuth.fetch(
+          editingCatId ? `${API_BASE}/api/categories/${encodeURIComponent(editingCatId)}` : `${API_BASE}/api/categories`,
+          {
+            method: editingCatId ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          },
+        );
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          alert(data.error || I18N.t("admin.saveError"));
+          return;
+        }
+        resetCatForm();
+        loadAdminCategories();
+      } catch (err) {
+        if (err.message !== "Nicht angemeldet") alert(I18N.t("admin.saveError"));
+      }
     });
   }
 
@@ -115,39 +167,257 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // =====================================
+  // TAGS: Auswahl im Rezeptformular + Verwaltung
+  // =====================================
+  const TAG_KINDS = ["diet", "cuisine", "ingredient", "occasion"];
+  const tagPicker = document.getElementById("tag-picker");
+  const tagForm = document.getElementById("tag-form");
+  const tagIdInput = document.getElementById("tag-id");
+  const tagKindSelect = document.getElementById("tag-kind");
+  const tagSubmit = document.getElementById("tag-submit");
+  const tagCancel = document.getElementById("tag-cancel");
+  const adminTagList = document.getElementById("admin-tag-list");
+  let tagsData = [];
+  let editingTagId = null;
+  const selectedTags = new Set(); // Tags des Rezepts im Formular
+
+  const tagLabel = (tag) => tag.titles[I18N.lang] || tag.id;
+  const byKind = (kind) => tagsData.filter((t) => t.kind === kind);
+
+  tagKindSelect.innerHTML = TAG_KINDS.map((k) => `<option value="${k}">${esc(I18N.t(`tagKind.${k}`))}</option>`).join("");
+
+  async function loadAdminTags() {
+    try {
+      const res = await fetch(`${API_BASE}/api/tags`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      tagsData = await res.json();
+    } catch {
+      tagsData = [];
+      adminTagList.innerHTML = `<p style="color: var(--danger);">${I18N.t("admin.loadTagsError")}</p>`;
+    }
+    renderTagPicker();
+    renderTagList();
+  }
+
+  // Checkbox-Chips, gruppiert nach Art
+  function renderTagPicker() {
+    tagPicker.innerHTML = TAG_KINDS.filter((k) => byKind(k).length)
+      .map(
+        (kind) => `
+        <div class="tag-group">
+          <span class="tag-group-title">${esc(I18N.t(`tagKind.${kind}`))}</span>
+          <div class="tag-options">
+            ${byKind(kind)
+              .map(
+                (tag) => `
+              <label class="tag-option">
+                <input type="checkbox" value="${esc(tag.id)}" ${selectedTags.has(tag.id) ? "checked" : ""} />
+                <span>${esc(tagLabel(tag))}</span>
+              </label>`,
+              )
+              .join("")}
+          </div>
+        </div>`,
+      )
+      .join("");
+  }
+
+  tagPicker.addEventListener("change", (e) => {
+    if (e.target.type !== "checkbox") return;
+    if (e.target.checked) selectedTags.add(e.target.value);
+    else selectedTags.delete(e.target.value);
+  });
+
+  function renderTagList() {
+    adminTagList.innerHTML = TAG_KINDS.filter((k) => byKind(k).length)
+      .map(
+        (kind) => `
+        <h3 class="tag-kind-title">${esc(I18N.t(`tagKind.${kind}`))}</h3>
+        ${byKind(kind)
+          .map(
+            (tag) => `
+          <div class="admin-tag-row">
+            <div>
+              <strong>${esc(tagLabel(tag))}</strong>
+              <span class="admin-tag-meta">ID: ${esc(tag.id)} • ${esc(I18N.t("admin.tagCount", { n: tag.count }))}</span>
+              <span class="lang-badges">${I18N.supported
+                .map((l) => `<span class="lang-badge${tag.translated.includes(l) ? "" : " missing"}">${l.toUpperCase()}</span>`)
+                .join("")}</span>
+            </div>
+            <div class="admin-tag-actions">
+              <button type="button" class="tag-btn soft" data-edit-tag="${esc(tag.id)}">${I18N.t("common.edit")}</button>
+              <button type="button" class="tag-btn danger" data-delete-tag="${esc(tag.id)}">${I18N.t("common.delete")}</button>
+            </div>
+          </div>`,
+          )
+          .join("")}`,
+      )
+      .join("");
+  }
+
+  function resetTagForm() {
+    editingTagId = null;
+    tagForm.reset();
+    tagIdInput.readOnly = false;
+    tagCancel.hidden = true;
+    tagSubmit.textContent = I18N.t("admin.add");
+  }
+
+  adminTagList.addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-tag]");
+    const delBtn = e.target.closest("[data-delete-tag]");
+    if (editBtn) {
+      const tag = tagsData.find((t) => t.id === editBtn.dataset.editTag);
+      if (!tag) return;
+      editingTagId = tag.id;
+      tagIdInput.value = tag.id;
+      tagIdInput.readOnly = true; // ID steht in Links (?tag=…) und bleibt fest
+      tagKindSelect.value = tag.kind;
+      for (const l of I18N.supported) {
+        document.getElementById(`tag-title-${l}`).value = tag.translated.includes(l) ? tag.titles[l] : "";
+      }
+      tagSubmit.textContent = I18N.t("admin.save");
+      tagCancel.hidden = false;
+      tagForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (delBtn) {
+      const tag = tagsData.find((t) => t.id === delBtn.dataset.deleteTag);
+      if (!tag || !confirm(I18N.t("admin.confirmDeleteTag", { name: tagLabel(tag), n: tag.count }))) return;
+      try {
+        const res = await AdminAuth.fetch(`${API_BASE}/api/tags/${encodeURIComponent(tag.id)}`, { method: "DELETE" });
+        if (!res.ok) alert(I18N.t("admin.deleteFailed"));
+        selectedTags.delete(tag.id);
+        loadAdminTags();
+      } catch (err) {
+        if (err.message !== "Nicht angemeldet") alert(I18N.t("admin.deleteServerError"));
+      }
+    }
+  });
+
+  tagCancel.addEventListener("click", resetTagForm);
+
+  tagForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = {
+      kind: tagKindSelect.value,
+      titles: Object.fromEntries(I18N.supported.map((l) => [l, document.getElementById(`tag-title-${l}`).value.trim()])),
+    };
+    if (!Object.values(body.titles).some(Boolean)) {
+      alert(I18N.t("admin.noLanguage"));
+      return;
+    }
+    if (!editingTagId) body.id = tagIdInput.value.trim().toLowerCase().replace(/\s+/g, "-");
+    try {
+      const res = await AdminAuth.fetch(
+        editingTagId ? `${API_BASE}/api/tags/${encodeURIComponent(editingTagId)}` : `${API_BASE}/api/tags`,
+        { method: editingTagId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+      );
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || I18N.t("admin.saveError"));
+        return;
+      }
+      resetTagForm();
+      loadAdminTags();
+    } catch (err) {
+      if (err.message !== "Nicht angemeldet") alert(I18N.t("admin.saveError"));
+    }
+  });
+
+  // =====================================
   // REZEPTE LOGIK
   // =====================================
+  // =====================================
+  // Texte pro Sprache (Tabs DE / RU / EN)
+  // =====================================
+  const LANGS = I18N.supported;
+  const titleInput = document.getElementById("title");
+  const ingredientsInput = document.getElementById("ingredients");
+  const instructionsInput = document.getElementById("instructions");
+  const tabs = document.querySelectorAll("#lang-tabs .lang-tab");
+  const drafts = Object.fromEntries(LANGS.map((l) => [l, { title: "", ingredients: "", instructions: "" }]));
+  let activeLang = I18N.lang;
+
+  const isFilled = (d) => d.title.trim() || d.ingredients.trim() || d.instructions.trim();
+
+  function saveActive() {
+    drafts[activeLang] = {
+      title: titleInput.value,
+      ingredients: ingredientsInput.value,
+      instructions: instructionsInput.value,
+    };
+  }
+
+  function showLang(lang) {
+    activeLang = lang;
+    titleInput.value = drafts[lang].title;
+    ingredientsInput.value = drafts[lang].ingredients;
+    instructionsInput.value = drafts[lang].instructions;
+    [titleInput, ingredientsInput, instructionsInput].forEach((el) => el.setAttribute("lang", lang));
+    tabs.forEach((tab) => {
+      const on = tab.dataset.lang === lang;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", String(on));
+    });
+    updateDots();
+  }
+
+  function updateDots() {
+    tabs.forEach((tab) => {
+      const l = tab.dataset.lang;
+      const d = l === activeLang
+        ? { title: titleInput.value, ingredients: ingredientsInput.value, instructions: instructionsInput.value }
+        : drafts[l];
+      tab.classList.toggle("filled", Boolean(d.title.trim()));
+    });
+  }
+
+  tabs.forEach((tab) =>
+    tab.addEventListener("click", () => {
+      saveActive();
+      showLang(tab.dataset.lang);
+    }),
+  );
+  titleInput.addEventListener("input", updateDots);
+
   if (editId) {
     if (headerTitle) headerTitle.textContent = I18N.t("admin.editTitle");
     submitBtn.textContent = I18N.t("admin.saveChanges");
 
     try {
-      const res = await fetch(`${API_BASE}/api/recipes/${editId}`);
+      const res = await AdminAuth.fetch(`${API_BASE}/api/recipes/${editId}/translations`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const recipe = await res.json();
 
-      document.getElementById("title").value = recipe.title;
       document.getElementById("prepTime").value = recipe.prepTime;
       document.getElementById("portions").value = recipe.portions || 4;
-
       setTimeout(() => {
         categorySelect.value = recipe.category;
       }, 100);
 
-      // Eine Zutat pro Zeile (Kommas innerhalb einer Zutat bleiben erhalten)
-      document.getElementById("ingredients").value =
-        recipe.ingredients.join("\n");
-      document.getElementById("instructions").value = recipe.instructions
-        .map((step) => step.text)
-        .join("\n");
+      for (const [lang, t] of Object.entries(recipe.translations)) {
+        if (!drafts[lang]) continue;
+        drafts[lang] = {
+          title: t.title,
+          // Eine Zutat / ein Schritt pro Zeile
+          ingredients: t.ingredients.join("\n"),
+          instructions: t.instructions.map((step) => step.text).join("\n"),
+        };
+      }
+      // Mit der Seitensprache starten, wenn es sie gibt – sonst mit dem Original
+      if (!recipe.translations[activeLang]) activeLang = recipe.sourceLang;
+      (recipe.tags || []).forEach((id) => selectedTags.add(id));
+      renderTagPicker();
     } catch (e) {
-      alert(I18N.t("admin.loadRecipeError"));
+      if (e.message !== "Nicht angemeldet") alert(I18N.t("admin.loadRecipeError"));
     }
   }
+  showLang(activeLang);
 
   async function loadAdminRecipes() {
     if (!adminRecipeList) return;
     try {
-      const res = await fetch(`${API_BASE}/api/recipes`);
+      const res = await fetch(`${API_BASE}/api/recipes?lang=${I18N.lang}`);
       const recipes = await res.json();
 
       if (recipes.length === 0) {
@@ -161,8 +431,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           (r) => `
         <div style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <strong style="font-size: 1rem; color: var(--text-main); display: block;">${r.title}</strong>
-            <span style="font-size: 0.8rem; color: var(--text-muted);">${r.prepTime} ${I18N.t("unit.min")} • ${r.category}</span>
+            <strong style="font-size: 1rem; color: var(--text-main); display: block;" lang="${esc(r.lang)}">${esc(r.title)}</strong>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">${r.prepTime} ${I18N.t("unit.min")} • ${esc(r.category)}</span>
+            <span class="lang-badges">${I18N.supported
+              .map((l) => `<span class="lang-badge${r.languages.includes(l) ? "" : " missing"}">${l.toUpperCase()}</span>`)
+              .join("")}</span>
           </div>
           <div style="display: flex; gap: 8px;">
             <a href="admin.html?edit=${r.id}" style="background: var(--accent-soft); border: 1px solid var(--accent-soft); color: var(--accent); padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
@@ -199,36 +472,56 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   };
 
+  function resetButton() {
+    submitBtn.disabled = false;
+    submitBtn.textContent = I18N.t(editId ? "admin.saveChanges" : "admin.save");
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     submitBtn.disabled = true;
     submitBtn.textContent = I18N.t("admin.saving");
 
-    const title = document.getElementById("title").value;
+    saveActive();
     const prepTime = document.getElementById("prepTime").value;
     const portions = document.getElementById("portions").value;
     const category = categorySelect.value;
     const imageFile = document.getElementById("image").files[0];
 
-    const rawIngredients = document.getElementById("ingredients").value;
-    const ingredientsArray = rawIngredients
-      .split("\n")
-      .map((i) => i.trim())
-      .filter((i) => i.length > 0);
-
-    const rawInstructions = document.getElementById("instructions").value;
-    const instructionsArray = rawInstructions
-      .split("\n")
-      .map((text) => ({ text: text.trim() }))
-      .filter((step) => step.text.length > 0);
+    // Pro Sprache: eine Zutat / ein Schritt pro Zeile
+    const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+    const translations = {};
+    for (const lang of LANGS) {
+      const d = drafts[lang];
+      if (!d.title.trim() && isFilled(d)) {
+        // Zutaten/Schritte ohne Titel -> nachfragen statt still verwerfen
+        showLang(lang);
+        alert(I18N.t("admin.titleMissing", { lang: lang.toUpperCase() }));
+        resetButton();
+        return;
+      }
+      // Beim Bearbeiten alle Sprachen senden: leerer Titel = Sprache entfernen
+      if (d.title.trim() || editId) {
+        translations[lang] = {
+          title: d.title.trim(),
+          ingredients: lines(d.ingredients),
+          instructions: lines(d.instructions).map((text) => ({ text })),
+        };
+      }
+    }
+    if (!LANGS.some((l) => drafts[l].title.trim())) {
+      alert(I18N.t("admin.noLanguage"));
+      resetButton();
+      return;
+    }
 
     const formData = new FormData();
-    formData.append("title", title);
     formData.append("prepTime", prepTime);
     formData.append("portions", portions);
     formData.append("category", category);
-    formData.append("ingredients", JSON.stringify(ingredientsArray));
-    formData.append("instructions", JSON.stringify(instructionsArray));
+    formData.append("sourceLang", activeLang);
+    formData.append("translations", JSON.stringify(translations));
+    formData.append("tags", JSON.stringify([...selectedTags]));
 
     if (imageFile) {
       formData.append("image", imageFile);
@@ -252,13 +545,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
       window.location.href = `recipe-detail.html?id=${editId || (await response.json()).id}`;
     } catch (err) {
-      alert(I18N.t("admin.saveError"));
+      if (err.message !== "Nicht angemeldet") alert(I18N.t("admin.saveError"));
       console.error(err);
-      submitBtn.disabled = false;
-      submitBtn.textContent = I18N.t(editId ? "admin.saveChanges" : "admin.save");
+      resetButton();
     }
   });
 
   loadAdminCategories();
+  loadAdminTags();
   loadAdminRecipes();
 });

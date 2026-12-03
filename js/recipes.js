@@ -1,7 +1,24 @@
 // Kategorien-Übersicht mit globaler Suche über alle Rezepte
 document.addEventListener("DOMContentLoaded", async () => {
   const { esc, highlight, matchesRecipe, matchesText, listCardHTML, bindSearchInput } = RecipeUI;
+  const { readFilters, hasFilters, matchesFilters, renderFilterBar } = RecipeUI;
   const t = I18N.t;
+  const filterBar = document.getElementById("filter-bar");
+  let filters = readFilters();
+  let lastQuery = "";
+
+  // Filter-Chips: alle Tags, die mindestens ein Rezept haben
+  function drawFilterBar() {
+    RecipeUI.loadTags()
+      .then((tags) =>
+        renderFilterBar(filterBar, tags.filter((tag) => tag.count > 0), filters, (next) => {
+          filters = next;
+          drawFilterBar();
+          runSearch(lastQuery);
+        }),
+      )
+      .catch(() => {});
+  }
 
   const listContainer = document.getElementById("dynamic-category-list");
   const resultsBox = document.getElementById("search-results");
@@ -16,7 +33,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return `
       <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="list-item">
         <div class="item-info">
-          <h3 class="item-title">${highlight(cat.title, query)}</h3>
+          <h3 class="item-title">${highlight(I18N.catTitle(cat), query)}</h3>
           <span class="item-count" style="color: ${esc(cat.color)};">${t("recipes.viewRecipes")}</span>
         </div>
         <div class="item-icon" style="background-color: ${esc(cat.color)}26; color: ${esc(cat.color)};">
@@ -27,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function loadAllRecipes() {
     if (!recipesPromise) {
-      recipesPromise = fetch(`${API_BASE}/api/recipes`)
+      recipesPromise = fetch(`${API_BASE}/api/recipes?lang=${I18N.lang}`)
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
@@ -42,7 +59,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   async function runSearch(query) {
-    if (!query) {
+    lastQuery = query;
+    const filtered = hasFilters(filters);
+    if (!query && !filtered) {
       resultsBox.hidden = true;
       resultsBox.innerHTML = "";
       listContainer.hidden = false;
@@ -65,15 +84,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (input.value.trim() !== query) return;
     }
 
-    const catHits = categories.filter((c) => matchesText(c.title, query));
-    const recipeHits = allRecipes.filter((r) => matchesRecipe(r, query));
+    // Kategorien nur bei Textsuche zeigen; Filter-Chips wirken auf Rezepte
+    const catHits = query && !filtered ? categories.filter((c) => matchesText(I18N.catTitle(c), query)) : [];
+    const recipeHits = allRecipes.filter((r) => matchesRecipe(r, query) && matchesFilters(r, filters));
 
     if (!catHits.length && !recipeHits.length) {
       resultsBox.innerHTML = `
         <div class="search-empty">
           <span class="search-empty-icon" aria-hidden="true">🔍</span>
-          <p class="search-empty-title">${esc(t("search.noResults", { q: query }))}</p>
-          <p class="search-empty-hint">${t("search.noResultsHint")}</p>
+          <p class="search-empty-title">${esc(query ? t("search.noResults", { q: query }) : t("filter.noResults"))}</p>
+          <p class="search-empty-hint">${t(query ? "search.noResultsHint" : "filter.noResultsHint")}</p>
         </div>`;
       return;
     }
@@ -92,16 +112,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Kategorien laden
   try {
-    const response = await fetch(`${API_BASE}/api/categories`);
-    if (!response.ok) throw new Error("Netzwerkfehler");
-    categories = await response.json();
+    categories = await RecipeUI.loadCategories();
     listContainer.innerHTML = categories.map((c) => categoryItemHTML(c, "")).join("");
   } catch (error) {
     console.error("Fehler:", error);
     listContainer.innerHTML = `<p class="search-status is-error">${t("error.backend")}</p>`;
   }
 
-  // Suchfeld verbinden (inkl. ?q= aus der URL, z. B. nach "Zurück")
+  drawFilterBar();
+
+  // Suchfeld verbinden (inkl. ?q=, ?tag= und ?quick= aus der URL, z. B. nach "Zurück")
   const initialQuery = bindSearchInput(input, clearBtn, runSearch);
-  if (initialQuery) runSearch(initialQuery);
+  if (initialQuery || hasFilters(filters)) runSearch(initialQuery);
 });
