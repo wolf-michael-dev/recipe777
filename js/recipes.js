@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const { esc, highlight, matchesRecipe, matchesText, listCardHTML, bindSearchInput } = RecipeUI;
   const { readFilters, hasFilters, matchesFilters, renderFilterBar } = RecipeUI;
+  const { loadingHTML, errorHTML, noResultsHTML, bindEmptyActions, clearSearchInput, resetFilters } = RecipeUI;
   const t = I18N.t;
   const filterBar = document.getElementById("filter-bar");
   let filters = readFilters();
@@ -72,16 +73,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     resultsBox.hidden = false;
 
     if (!allRecipes) {
-      resultsBox.innerHTML = `<p class="search-status">${t("category.loading")}</p>`;
+      resultsBox.innerHTML = loadingHTML(3);
       try {
         await loadAllRecipes();
       } catch (err) {
         console.error("Suche fehlgeschlagen:", err);
-        resultsBox.innerHTML = `<p class="search-status is-error">${t("error.backend")}</p>`;
+        if (lastQuery === query) resultsBox.innerHTML = errorHTML();
         return;
       }
       // Inzwischen weitergetippt? Dann zählt nur die neueste Suche.
-      if (input.value.trim() !== query) return;
+      if (lastQuery !== query) return;
     }
 
     // Kategorien nur bei Textsuche zeigen; Filter-Chips wirken auf Rezepte
@@ -89,12 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const recipeHits = allRecipes.filter((r) => matchesRecipe(r, query) && matchesFilters(r, filters));
 
     if (!catHits.length && !recipeHits.length) {
-      resultsBox.innerHTML = `
-        <div class="search-empty">
-          <span class="search-empty-icon" aria-hidden="true">🔍</span>
-          <p class="search-empty-title">${esc(query ? t("search.noResults", { q: query }) : t("filter.noResults"))}</p>
-          <p class="search-empty-hint">${t(query ? "search.noResultsHint" : "filter.noResultsHint")}</p>
-        </div>`;
+      resultsBox.innerHTML = noResultsHTML(query, filters);
       return;
     }
 
@@ -110,14 +106,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     resultsBox.innerHTML = html;
   }
 
+  // Auswege in den Zuständen "Fehler" / "nichts gefunden"
+  bindEmptyActions(resultsBox, {
+    retry: () => runSearch(lastQuery),
+    "clear-search": () => clearSearchInput(input),
+    "reset-filters": () => {
+      filters = resetFilters();
+      drawFilterBar();
+      runSearch(lastQuery);
+    },
+  });
+  bindEmptyActions(listContainer, {
+    retry: () => {
+      loadCategoryList();
+      drawFilterBar();
+    },
+  });
+
   // Kategorien laden
-  try {
-    categories = await RecipeUI.loadCategories();
-    listContainer.innerHTML = categories.map((c) => categoryItemHTML(c, "")).join("");
-  } catch (error) {
-    console.error("Fehler:", error);
-    listContainer.innerHTML = `<p class="search-status is-error">${t("error.backend")}</p>`;
+  async function loadCategoryList() {
+    listContainer.innerHTML = loadingHTML(4);
+    try {
+      categories = await RecipeUI.loadCategories();
+      listContainer.innerHTML = categories.map((c) => categoryItemHTML(c, "")).join("");
+    } catch (error) {
+      console.error("Fehler:", error);
+      listContainer.innerHTML = errorHTML();
+    }
   }
+  await loadCategoryList();
 
   drawFilterBar();
 

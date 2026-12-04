@@ -89,7 +89,9 @@
   color: var(--text-main);
 }
 
-.form-group input {
+.form-group input,
+.form-group textarea,
+.form-group select {
   background-color: var(--bg-color);
   border: 1px solid var(--border-color);
   border-radius: 14px;
@@ -100,7 +102,15 @@
   transition: border-color 0.2s ease;
 }
 
-.form-group input:focus {
+.form-group textarea {
+  font: inherit;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
   border-color: var(--accent);
 }
 
@@ -206,13 +216,22 @@
 /* =========================================
    MODERATION (moderation.html)
    ========================================= */
+/* Bis zu 5 Tabs: in einer Reihe, auf schmalen Handys seitlich wischbar */
 .mod-tabs {
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mod-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .mod-tabs .auth-tab {
-  padding-inline: 4px;
+  flex: 1 0 auto;
+  padding-inline: 10px;
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .mod-list {
@@ -299,6 +318,83 @@ a.submit-btn {
   text-decoration: none;
 }
 
+/* Verlauf */
+.log-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.log-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.log-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.log-filters .filter-chip {
+  flex: 0 0 auto;
+}
+
+.log-item {
+  padding: 14px 16px;
+}
+
+.log-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.log-title time {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.log-item.is-good .log-title span:first-child { color: var(--accent); }
+.log-item.is-bad .log-title span:first-child { color: var(--danger); }
+
+.log-line {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.log-line strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.log-line a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.log-quote {
+  margin-top: 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--border-color);
+  font-size: 0.88rem;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.log-more {
+  margin-top: 14px;
+}
+
 .mod-badge.is-accent {
   background: var(--accent-soft);
   color: var(--accent);
@@ -328,4 +424,112 @@ a.submit-btn {
 .menu-badge {
   margin-left: auto;
   margin-right: 4px;
+}
+
+.mod-translation {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.1);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
+.mod-translation span {
+  font-weight: 600;
+}
+
+/* Zwei Felder nebeneinander (Zeit / Portionen) */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Eingereichte Rezepte in der Moderation */
+.mod-recipe-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.mod-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.mod-actions a {
+  padding: 7px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Zustimmung (Checkbox + Text mit Link) */
+.check-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.check-row a,
+.form-hint a {
+  color: var(--accent);
+}
+
+/* Community-Regeln */
+.rules {
+  text-align: left;
+  line-height: 1.55;
+}
+
+.rules h2 {
+  text-align: left;
+  font-size: 1.05rem;
+  margin: 22px 0 8px;
+}
+
+.rules p,
+.rules ul {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.rules ul {
+  padding-left: 20px;
+}
+
+.rules li {
+  margin-bottom: 4px;
+}
+
+.rules-intro {
+  font-weight: 600;
+}
+
+.rules-date {
+  margin-top: 20px !important;
+  font-size: 0.8rem !important;
+  color: var(--text-muted);
 }

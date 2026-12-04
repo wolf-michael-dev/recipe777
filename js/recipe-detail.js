@@ -140,6 +140,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
+    // Von einem Nutzer eingereicht? Dann Namen zeigen
+    if (recipe.authorName) {
+      document.getElementById("detail-author-name").textContent = recipe.authorName;
+      document.getElementById("detail-author").hidden = false;
+    }
+
     // 3. Bild setzen
     const imgEl = document.getElementById("detail-img");
     if (recipe.imageUrl) {

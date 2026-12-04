@@ -90,9 +90,13 @@
   const styleFor = (category) => loadedStyles[category] || CATEGORY_STYLE[category] || DEFAULT_STYLE;
 
   // Foto, falls vorhanden – sonst Verlauf in Kategoriefarbe mit großem Emoji
+  // Kleines Vorschaubild (max. 640 px, WEBP) statt des Originals (bis 1600 px) für
+  // Karten und Listen. SVG und fremde Adressen bleiben, wie sie sind.
+  const thumbUrl = (url) => String(url || "").replace(/\/uploads\/([\w.-]+\.(?:jpe?g|png|webp))$/i, "/uploads/thumb/$1");
+
   function mediaHTML(recipe, imgClass) {
     if (recipe.imageUrl) {
-      return `<img src="${esc(recipe.imageUrl)}" alt="" class="${imgClass}" loading="lazy" />`;
+      return `<img src="${esc(thumbUrl(recipe.imageUrl))}" alt="" class="${imgClass}" loading="lazy" decoding="async" />`;
     }
     const s = styleFor(recipe.category);
     return `<div class="card-placeholder" style="--cat-color: ${s.color}" aria-hidden="true"><span>${s.emoji}</span></div>`;
@@ -109,13 +113,17 @@
   // =========================================
   // SUCHE
   // =========================================
-  // Klein, ohne Akzente, ё = е – damit "ежик" auch "Ёжик" findet
-  const normalize = (str) =>
-    String(str ?? "")
+  // Klein, ohne Akzente, ё = е, ß = ss – damit "ежик" auch "Ёжик" und
+  // "kase" auch "Käse" findet. Zeichenweise, damit highlight() die Stellen im
+  // Originaltext wiederfindet.
+  const normChar = (ch) =>
+    ch
       .toLowerCase()
-      .replace(/ё/g, "е")
+      .replace("ё", "е")
+      .replace("ß", "ss")
       .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "");
+      .replace(/[\u0300-\u036f]/g, "");
+  const normalize = (str) => Array.from(String(str ?? ""), normChar).join("");
 
   const queryWords = (query) => normalize(query).split(/\s+/).filter(Boolean);
 
@@ -125,7 +133,8 @@
     if (!words.length) return true;
     const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
     const tagNames = (recipe.tags || []).map(tagTitle).join(" "); // "вегетар" findet vegetarische Rezepte
-    const haystack = normalize(`${recipe.title} ${ingredients.join(" ")} ${tagNames}`);
+    const others = (recipe.otherTitles || []).join(" ");
+    const haystack = normalize(`${recipe.title} ${ingredients.join(" ")} ${tagNames} ${others}`);
     return words.every((w) => haystack.includes(w));
   }
 
@@ -136,18 +145,98 @@
   }
 
   // Text escapen und Suchwörter mit <mark> hervorheben
+  // Fundstellen markieren – mit derselben Normalisierung wie die Suche
+  // ("ежик" markiert "Ёжик", "kase" markiert "Käse").
   function highlight(text, query) {
     const raw = String(text ?? "");
-    const words = String(query ?? "").trim().split(/\s+/).filter(Boolean);
+    const words = queryWords(query);
     if (!words.length) return esc(raw);
-    const pattern = new RegExp(
-      `(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
-      "gi",
-    );
-    return raw
-      .split(pattern)
-      .map((part, i) => (i % 2 === 1 ? `<mark>${esc(part)}</mark>` : esc(part)))
-      .join("");
+    const chars = Array.from(raw);
+    let norm = "";
+    const owner = []; // owner[i] = Index des Originalzeichens zu norm[i]
+    chars.forEach((ch, i) => {
+      const n = normChar(ch);
+      norm += n;
+      for (let k = 0; k < n.length; k++) owner.push(i);
+    });
+    const marked = new Array(chars.length).fill(false);
+    for (const w of words) {
+      for (let pos = norm.indexOf(w); pos !== -1; pos = norm.indexOf(w, pos + 1)) {
+        for (let k = pos; k < pos + w.length; k++) marked[owner[k]] = true;
+      }
+    }
+    let out = "";
+    let open = false;
+    chars.forEach((ch, i) => {
+      if (marked[i] && !open) (out += "<mark>"), (open = true);
+      if (!marked[i] && open) (out += "</mark>"), (open = false);
+      out += esc(ch);
+    });
+    return open ? `${out}</mark>` : out;
+  }
+
+  // ---------- Zustände für Listen: Laden, Fehler, nichts gefunden ----------
+  // Platzhalter-Karten in Form der echten Karten (ruhiger als ein Text)
+  function loadingHTML(count = 3) {
+    const t = window.I18N ? I18N.t : (k) => k;
+    const card = `
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-img"></div>
+        <div class="skeleton-lines"><span></span><span></span></div>
+      </div>`;
+    return `<div class="skeleton-list" role="status"><span class="visually-hidden">${esc(t("category.loading"))}</span>${card.repeat(count)}</div>`;
+  }
+
+  // Fehler mit "Erneut versuchen" – Klick löst onRetry aus (siehe bindRetry)
+  function errorHTML() {
+    const t = window.I18N ? I18N.t : (k) => k;
+    return `
+      <div class="search-empty is-error" role="alert">
+        <span class="search-empty-icon" aria-hidden="true">📡</span>
+        <p class="search-empty-title">${esc(t("error.backend"))}</p>
+        <p class="search-empty-hint">${esc(t("error.backendHint"))}</p>
+        <button type="button" class="empty-action" data-empty-action="retry">${esc(t("common.retry"))}</button>
+      </div>`;
+  }
+
+  // Keine Treffer: passende Auswege anbieten (Suche leeren / Filter zurücksetzen)
+  function noResultsHTML(query, filters) {
+    const t = window.I18N ? I18N.t : (k) => k;
+    const filtered = hasFilters(filters);
+    const actions = [];
+    if (query) actions.push(["clear-search", "search.clearAction"]);
+    if (filtered) actions.push(["reset-filters", "filter.resetAction"]);
+    return `
+      <div class="search-empty">
+        <span class="search-empty-icon" aria-hidden="true">🔍</span>
+        <p class="search-empty-title">${esc(query ? t("search.noResults", { q: query }) : t("filter.noResults"))}</p>
+        <p class="search-empty-hint">${esc(t(query && filtered ? "search.noResultsBothHint" : query ? "search.noResultsHint" : "filter.noResultsHint"))}</p>
+        ${actions.length ? `<div class="empty-actions">${actions.map(([a, key]) => `<button type="button" class="empty-action" data-empty-action="${a}">${esc(t(key))}</button>`).join("")}</div>` : ""}
+      </div>`;
+  }
+
+  // Klicks auf die Knöpfe oben an einen Container binden (einmal pro Container)
+  function bindEmptyActions(container, handlers) {
+    container.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-empty-action]");
+      if (!btn) return;
+      const fn = handlers[btn.dataset.emptyAction];
+      if (fn) fn();
+    });
+  }
+
+  // "Suche leeren" (Suchfeld wie per Hand leeren -> Debounce, URL, Suche)
+  function clearSearchInput(input) {
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  }
+
+  // "Filter zurücksetzen": URL leeren, neuen (leeren) Zustand zurückgeben
+  function resetFilters() {
+    const next = { quick: false, tags: [] };
+    writeFilters(next);
+    return next;
   }
 
   function debounce(fn, ms) {
@@ -445,8 +534,15 @@
     tagLinksHTML,
     styleFor,
     mediaHTML,
+    thumbUrl,
     chipHTML,
     normalize,
+    loadingHTML,
+    errorHTML,
+    noResultsHTML,
+    bindEmptyActions,
+    clearSearchInput,
+    resetFilters,
     matchesRecipe,
     matchesText,
     highlight,

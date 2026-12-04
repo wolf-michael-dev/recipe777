@@ -91,6 +91,8 @@ document.addEventListener("DOMContentLoaded", () => {
         path.includes("login") ||
         path.includes("account") ||
         path.includes("moderation") ||
+        path.includes("submit-recipe") ||
+        path.includes("rules") ||
         path.includes("forgot-password") ||
         path.includes("verify-email") ||
         path.includes("forgot-password") ||

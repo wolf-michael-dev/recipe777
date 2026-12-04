@@ -21,6 +21,12 @@
     </header>
 
     <main class="form-container">
+      <!-- Eingereichtes Rezept eines Nutzers (admin.js) -->
+      <div class="verify-note review-banner" id="review-banner" hidden>
+        <span id="review-text"></span>
+        <button type="button" id="review-reject" data-i18n="mod.reject">Ablehnen</button>
+      </div>
+
       <form id="recipe-form">
         <div style="display: flex; gap: 12px">
           <div class="form-group" style="flex: 1">
@@ -57,6 +63,10 @@
             <button type="button" class="lang-tab" role="tab" data-lang="en">EN<span class="lang-dot" aria-hidden="true"></span></button>
           </div>
           <p class="lang-hint" data-i18n="admin.langHint">Mindestens eine Sprache ausfüllen. Fehlt eine Übersetzung, zeigt die Seite das Original.</p>
+          <div class="translate-row">
+            <button type="button" class="tag-btn soft" id="auto-translate" data-i18n="admin.autoTranslate">Fehlende Sprachen übersetzen</button>
+            <span class="lang-hint" id="auto-translate-msg" role="status"></span>
+          </div>
 
         <div class="form-group">
           <label for="title" data-i18n="admin.fTitle">Titel des Rezepts</label>

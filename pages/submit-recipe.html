@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="title.submit">Rezept einreichen - Recipe777</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/profile.css" />
+    <link rel="stylesheet" href="../css/account.css" />
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <a href="profile.html" class="back-link" data-back title="Zurück zum Profil" data-i18n-title="settings.backToProfile">
+          <span class="back-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </span>
+          <h1 data-i18n="submit.title">Rezept einreichen</h1>
+        </a>
+      </header>
+
+      <!-- Gast / gesperrt / E-Mail nicht bestätigt (submit-recipe.js) -->
+      <div class="auth-box account-form" id="submit-blocked" hidden>
+        <p class="form-text" id="submit-blocked-text"></p>
+        <a class="submit-btn" id="submit-login" href="login.html?next=submit-recipe.html" hidden data-i18n="comments.login">Anmelden</a>
+        <button type="button" class="submit-btn" id="submit-resend" hidden data-i18n="verify.resend">Erneut senden</button>
+      </div>
+
+      <form class="auth-box account-form" id="submit-form" novalidate hidden>
+        <p class="form-text" data-i18n="submit.intro">Wir prüfen jedes Rezept, bevor es erscheint, und übersetzen es in die anderen Sprachen.</p>
+
+        <div class="form-group">
+          <label for="s-lang" data-i18n="submit.lang">Sprache deines Rezepts</label>
+          <select id="s-lang"></select>
+        </div>
+        <div class="form-group">
+          <label for="s-title" data-i18n="admin.fTitle">Titel</label>
+          <input type="text" id="s-title" maxlength="120" required />
+        </div>
+        <div class="form-group">
+          <label for="s-category" data-i18n="admin.fCategory">Kategorie</label>
+          <select id="s-category"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="s-time" data-i18n="submit.time">Zeit (Minuten)</label>
+            <input type="number" id="s-time" min="1" max="1440" value="30" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label for="s-portions" data-i18n="submit.portions">Portionen</label>
+            <input type="number" id="s-portions" min="1" max="100" value="4" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="s-ingredients" data-i18n="admin.fIngredients">Zutaten (jede Zeile eine Zutat)</label>
+          <textarea id="s-ingredients" rows="6"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="s-steps" data-i18n="admin.fInstructions">Zubereitung (jede Zeile ein Schritt)</label>
+          <textarea id="s-steps" rows="8"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="s-image" data-i18n="submit.image">Foto (optional)</label>
+          <input type="file" id="s-image" accept="image/jpeg,image/png,image/webp" />
+          <span class="form-hint" data-i18n="submit.imageHint">JPEG, PNG oder WEBP, höchstens 10 MB. Nur eigene Fotos.</span>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="s-rules" />
+          <span><span data-i18n="rules.accept">Das ist mein eigenes Rezept/Foto, und ich akzeptiere die</span> <a href="rules.html" target="_blank" data-i18n="rules.link">Community-Regeln</a>.</span>
+        </label>
+        <button type="submit" class="submit-btn" data-i18n="submit.send">Zur Prüfung senden</button>
+        <p class="form-msg" role="status" hidden></p>
+      </form>
+
+      <section class="profile-section" id="mine-section" hidden>
+        <h3 data-i18n="submit.mine">Meine Rezepte</h3>
+        <div class="mod-list" id="mine-list"></div>
+      </section>
+    </main>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/submit-recipe.js"></script>
+  </body>
+</html>

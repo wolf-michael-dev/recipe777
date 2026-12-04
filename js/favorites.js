@@ -34,20 +34,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     render();
   }
 
-  try {
-    const res = await fetch(`${API_BASE}/api/recipes?lang=${I18N.lang}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const recipes = await res.json();
-    byId = Object.fromEntries(recipes.map((r) => [String(r.id), r]));
-    Favorites.keepOnly(Object.keys(byId)); // gelöschte Rezepte entfernen
-    await RecipeUI.loadCategories().catch(() => {}); // Kategorie-Chips mit Titel
-    render();
-  } catch (err) {
-    console.error("Favoriten konnten nicht geladen werden:", err);
-    list.innerHTML = `<p class="search-status is-error">${t("error.backend")}</p>`;
-    return;
+  let listening = false;
+  async function load() {
+    if (Favorites.list().length) list.innerHTML = RecipeUI.loadingHTML(Math.min(Favorites.list().length, 3));
+    try {
+      const res = await fetch(`${API_BASE}/api/recipes?lang=${I18N.lang}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const recipes = await res.json();
+      byId = Object.fromEntries(recipes.map((r) => [String(r.id), r]));
+      Favorites.keepOnly(Object.keys(byId)); // gelöschte Rezepte entfernen
+      await RecipeUI.loadCategories().catch(() => {}); // Kategorie-Chips mit Titel
+      render();
+    } catch (err) {
+      console.error("Favoriten konnten nicht geladen werden:", err);
+      list.innerHTML = RecipeUI.errorHTML();
+      return;
+    }
+    // Herz auf dieser Seite abgewählt (oder in anderem Tab) -> Liste neu zeichnen
+    if (!listening) {
+      listening = true;
+      Favorites.onChange(render);
+    }
   }
-
-  // Herz auf dieser Seite abgewählt (oder in anderem Tab) -> Liste neu zeichnen
-  Favorites.onChange(render);
+  RecipeUI.bindEmptyActions(list, { retry: load });
+  load();
 });

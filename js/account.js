@@ -16,6 +16,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const nameInput = document.getElementById("name");
     if (document.activeElement !== nameInput) nameInput.value = user.displayName;
     document.getElementById("verify-note").hidden = !!user.emailVerified;
+    document.getElementById("notify-replies").checked = user.notifyReplies !== false;
+    document.getElementById("notify-hint").hidden = !!user.emailVerified;
     // Für Passwort-Manager: zu welchem Konto das Passwort gehört
     document.querySelectorAll('input[autocomplete="username"]').forEach((el) => (el.value = user.email));
   }
@@ -64,6 +66,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  // Schalter speichert sofort
+  const notifyBox = document.getElementById("notify-replies");
+  const notifyMsg = document.getElementById("notify-msg");
+  notifyBox.addEventListener("change", async () => {
+    const wanted = notifyBox.checked;
+    notifyBox.disabled = true;
+    notifyMsg.hidden = true;
+    let ok = false;
+    try {
+      const r = await Auth.api("/me", { method: "PATCH", body: { notifyReplies: wanted, lang: I18N.lang } });
+      if (r.ok) {
+        Auth.saveSession({ token: Auth.token(), user: r.data.user });
+        render(r.data.user);
+        ok = true;
+      }
+    } catch {}
+    if (!ok) notifyBox.checked = !wanted;
+    notifyMsg.textContent = t(ok ? "account.saved" : "auth.errServer");
+    notifyMsg.className = `form-msg ${ok ? "is-ok" : "is-error"}`;
+    notifyMsg.hidden = false;
+    notifyBox.disabled = false;
+  });
+
   handle("name-form", async () => {
     const name = document.getElementById("name").value.trim();
     if (!name) return { ok: false, text: t("auth.errName") };
@@ -101,6 +126,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     alert(t("account.deleted"));
     location.replace("profile.html");
     return null;
+  });
+
+  // Datenexport: Datei vom Server holen und als Download anbieten
+  document.getElementById("export-btn").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const sub = document.getElementById("export-sub");
+    btn.disabled = true;
+    sub.removeAttribute("data-i18n");
+    sub.textContent = t("account.exporting");
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/export`, { headers: { Authorization: `Bearer ${Auth.token()}` } });
+      if (res.status === 403) {
+        Auth.clear();
+        location.replace("login.html?next=account.html");
+        return;
+      }
+      if (!res.ok) throw new Error(res.status === 429 ? "tooMany" : `HTTP ${res.status}`);
+      const blob = await res.blob();
+      const name = `recipe777-${new Date().toISOString().slice(0, 10)}.json`;
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement("a"), { href: url, download: name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      sub.textContent = t("account.exportDone");
+    } catch (err) {
+      sub.textContent = t(err.message === "tooMany" ? "login.tooMany" : "auth.errServer");
+    }
+    btn.disabled = false;
   });
 
   document.getElementById("verify-resend").addEventListener("click", async (e) => {

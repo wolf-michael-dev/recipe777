@@ -593,7 +593,8 @@ body {
 
 .comment-actions {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   margin-top: 6px;
 }
 
@@ -645,6 +646,13 @@ body {
 }
 
 /* Eigener Kommentar, der noch auf Freigabe wartet */
+.comment.is-linked > .comment-body > .comment-text {
+  border-radius: 8px;
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 6px var(--accent-soft);
+  transition: background 0.6s, box-shadow 0.6s;
+}
+
 .comment.is-pending .comment-text {
   opacity: 0.7;
 }
@@ -660,4 +668,92 @@ body {
 
 .comment-error.is-ok {
   color: var(--accent);
+}
+
+/* Hinweis "Automatisch übersetzt · Original anzeigen" */
+.comment-translated {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.comment-translated button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.comment-rules {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.comment-rules a {
+  color: var(--accent);
+}
+
+/* Antworten (eine Ebene, unter dem obersten Kommentar eingerückt) */
+.comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-color);
+}
+
+.comment.is-reply .comment-avatar,
+.reply-form .comment-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+.comment.is-reply,
+.reply-form {
+  gap: 10px;
+}
+
+.comment-replyto {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.reply-form {
+  margin-bottom: 0;
+}
+
+.reply-form-head {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.reply-form textarea {
+  min-height: 64px;
+}
+
+.reply-cancel {
+  margin-left: auto;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.reply-cancel + .comment-submit {
+  margin-left: 0;
+}
+
+/* Tippfläche für "Antworten" & Co. auf dem Handy */
+.comment-actions button {
+  padding: 6px 0;
 }

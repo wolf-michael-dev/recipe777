@@ -30,8 +30,9 @@
     <main class="detail-content">
       <h1 class="detail-title" id="detail-title" data-i18n="detail.loading">Lade Rezept...</h1>
       <p class="translation-note" id="translation-note" hidden></p>
-      <p style="font-size: 0.85rem; color: #9ca3af; margin: 0 0 16px 0;">
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 16px 0;">
         <span data-i18n="detail.created">Erstellt am:</span> <span id="detail-date" style="color: var(--accent);">-</span>
+        <span id="detail-author" hidden> · <span data-i18n="detail.by">von</span> <span id="detail-author-name" style="color: var(--accent);"></span></span>
       </p>
 
       <div class="detail-badges">

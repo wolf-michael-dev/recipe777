@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const urlParams = new URLSearchParams(window.location.search);
   const editId = urlParams.get("edit");
+  let reviewStatus = null; // pending/rejected = eingereichtes Nutzer-Rezept
   let categoriesData = [];
 
   // =====================================
@@ -50,7 +51,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     adminCatList.innerHTML = categoriesData
       .map(
         (cat, index) => `
-      <div style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
+      <div class="admin-cat-row" style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="background: ${esc(cat.color)}26; color: ${esc(cat.color)}; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem;">${esc(cat.icon)}</span>
           <div>
@@ -61,11 +62,11 @@ document.addEventListener("DOMContentLoaded", async () => {
               .join("")}</span>
           </div>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div class="admin-cat-actions" style="display: flex; gap: 8px;">
           <button onclick="editCategory('${esc(cat.id)}')" style="background: var(--accent-soft); border: none; color: var(--accent); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: bold;">${I18N.t("common.edit")}</button>
           <button onclick="moveCategory(${index}, -1)" style="background: var(--surface-2); border: none; color: var(--text-main); padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === 0 ? "disabled" : ""}>⬆</button>
           <button onclick="moveCategory(${index}, 1)" style="background: var(--surface-2); border: none; color: var(--text-main); padding: 8px 12px; border-radius: 10px; cursor: pointer;" ${index === categoriesData.length - 1 ? "disabled" : ""}>⬇</button>
-          <button onclick="deleteCategory('${cat.id}')" style="background: var(--danger-soft); border: 1px solid var(--danger-soft); color: var(--danger); padding: 8px 12px; border-radius: 10px; cursor: pointer;">${I18N.t("common.delete")}</button>
+          <button onclick="deleteCategory('${esc(cat.id)}')" style="background: var(--danger-soft); border: 1px solid var(--danger-soft); color: var(--danger); padding: 8px 12px; border-radius: 10px; cursor: pointer;">${I18N.t("common.delete")}</button>
         </div>
       </div>
     `
@@ -380,6 +381,55 @@ document.addEventListener("DOMContentLoaded", async () => {
   );
   titleInput.addEventListener("input", updateDots);
 
+  // ---------- Automatische Übersetzung (DeepL über den Server) ----------
+  // Übersetzt die gerade offene Sprache in alle leeren Sprachen. Ergebnis steht
+  // nur im Formular – erst "Speichern" schreibt es in die Datenbank.
+  const translateBtn = document.getElementById("auto-translate");
+  const translateMsg = document.getElementById("auto-translate-msg");
+  const splitLines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+
+  async function autoTranslate({ quiet = false } = {}) {
+    saveActive();
+    const from = drafts[activeLang].title.trim() ? activeLang : LANGS.find((l) => drafts[l].title.trim());
+    const targets = LANGS.filter((l) => l !== from && !isFilled(drafts[l]));
+    if (!from || !targets.length) {
+      if (!quiet) translateMsg.textContent = I18N.t(from ? "admin.translateNothing" : "admin.noLanguage");
+      return;
+    }
+    const src = drafts[from];
+    const ings = splitLines(src.ingredients);
+    const steps = splitLines(src.instructions);
+    const texts = [src.title.trim(), ...ings, ...steps];
+
+    translateBtn.disabled = true;
+    translateMsg.textContent = I18N.t("admin.translating");
+    try {
+      for (const target of targets) {
+        const res = await AdminAuth.fetch(`${API_BASE}/api/translate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texts, target }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw Object.assign(new Error(data.error), { code: data.code });
+        const out = data.texts;
+        drafts[target] = {
+          title: out[0],
+          ingredients: out.slice(1, 1 + ings.length).join("\n"),
+          instructions: out.slice(1 + ings.length).join("\n"),
+        };
+      }
+      translateMsg.textContent = I18N.t("admin.translated", { langs: targets.map((l) => l.toUpperCase()).join(", ") });
+      showLang(activeLang); // falls die offene Sprache gerade gefüllt wurde
+    } catch (err) {
+      if (err.message === "Nicht angemeldet") return;
+      translateMsg.textContent = I18N.t(err.code === "NO_TRANSLATOR" ? "admin.noTranslator" : "admin.translateFailed");
+    } finally {
+      translateBtn.disabled = false;
+    }
+  }
+  translateBtn?.addEventListener("click", () => autoTranslate());
+
   if (editId) {
     if (headerTitle) headerTitle.textContent = I18N.t("admin.editTitle");
     submitBtn.textContent = I18N.t("admin.saveChanges");
@@ -408,11 +458,39 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!recipe.translations[activeLang]) activeLang = recipe.sourceLang;
       (recipe.tags || []).forEach((id) => selectedTags.add(id));
       renderTagPicker();
+      reviewStatus = recipe.status;
+      if (reviewStatus === "pending" || reviewStatus === "rejected") {
+        document.getElementById("review-text").textContent = I18N.t(
+          reviewStatus === "pending" ? "admin.reviewPending" : "admin.reviewRejected",
+          { name: recipe.authorName || "–" },
+        );
+        document.getElementById("review-reject").hidden = reviewStatus !== "pending";
+        document.getElementById("review-banner").hidden = false;
+        submitBtn.textContent = I18N.t("admin.saveAndPublish");
+      }
     } catch (e) {
       if (e.message !== "Nicht angemeldet") alert(I18N.t("admin.loadRecipeError"));
     }
   }
   showLang(activeLang);
+  // Eingereicht und noch nicht übersetzt: gleich vorschlagen, Admin prüft
+  if (reviewStatus === "pending") autoTranslate({ quiet: true });
+
+  document.getElementById("review-reject")?.addEventListener("click", async () => {
+    const note = prompt(I18N.t("mod.rejectReason"), "");
+    if (note === null) return;
+    try {
+      const res = await AdminAuth.fetch(`${API_BASE}/api/moderation/recipes/${editId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reject", note }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      location.href = "moderation.html";
+    } catch (err) {
+      if (err.message !== "Nicht angemeldet") alert(I18N.t("comments.actionFailed"));
+    }
+  });
 
   async function loadAdminRecipes() {
     if (!adminRecipeList) return;
@@ -429,7 +507,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       adminRecipeList.innerHTML = recipes
         .map(
           (r) => `
-        <div style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="admin-cat-row" style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
           <div>
             <strong style="font-size: 1rem; color: var(--text-main); display: block;" lang="${esc(r.lang)}">${esc(r.title)}</strong>
             <span style="font-size: 0.8rem; color: var(--text-muted);">${r.prepTime} ${I18N.t("unit.min")} • ${esc(r.category)}</span>
@@ -437,7 +515,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               .map((l) => `<span class="lang-badge${r.languages.includes(l) ? "" : " missing"}">${l.toUpperCase()}</span>`)
               .join("")}</span>
           </div>
-          <div style="display: flex; gap: 8px;">
+          <div class="admin-cat-actions" style="display: flex; gap: 8px;">
             <a href="admin.html?edit=${r.id}" style="background: var(--accent-soft); border: 1px solid var(--accent-soft); color: var(--accent); padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
               ${I18N.t("common.edit")}
             </a>
@@ -474,7 +552,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function resetButton() {
     submitBtn.disabled = false;
-    submitBtn.textContent = I18N.t(editId ? "admin.saveChanges" : "admin.save");
+    submitBtn.textContent = I18N.t(
+      reviewStatus === "pending" || reviewStatus === "rejected" ? "admin.saveAndPublish" : editId ? "admin.saveChanges" : "admin.save",
+    );
   }
 
   form.addEventListener("submit", async (e) => {
@@ -553,6 +633,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         const key = { IMAGE_TYPE: "admin.imageType", IMAGE_TOO_BIG: "admin.imageTooBig" }[data.code];
         alert(key ? I18N.t(key) : data.error || I18N.t("admin.saveError"));
         resetButton();
+        return;
+      }
+
+      // Eingereichtes Rezept: nach dem Speichern veröffentlichen
+      if (reviewStatus === "pending" || reviewStatus === "rejected") {
+        const pub = await AdminAuth.fetch(`${API_BASE}/api/moderation/recipes/${editId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "publish" }),
+        });
+        if (!pub.ok) {
+          alert(I18N.t("admin.publishFailed"));
+          resetButton();
+          return;
+        }
+        alert(I18N.t("admin.published"));
+        window.location.href = `recipe-detail.html?id=${editId}`;
         return;
       }
 

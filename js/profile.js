@@ -54,10 +54,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       const res = await fetch(`${API_BASE}/api/moderation/counts`, { headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) return;
-      const { pending } = await res.json();
-      badge.textContent = pending;
-      badge.title = I18N.t("profile.moderationPending", { n: pending });
-      badge.hidden = !pending;
+      const counts = await res.json();
+      const n = counts.pending + (counts.recipes || 0);
+      badge.textContent = n;
+      badge.title = I18N.t("profile.moderationPending", { n });
+      badge.hidden = !n;
     } catch {}
   }
   renderStaff(); // sofort (lokal gültig) …

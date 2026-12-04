@@ -589,8 +589,8 @@ a.recipe-card:focus-visible {
   transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border: none;
   border-radius: 50%;
   background-color: rgba(128, 128, 128, 0.25);
@@ -874,7 +874,8 @@ mark {
 }
 
 .tag-link {
-  padding: 6px 12px;
+  display: inline-block;
+  padding: 8px 14px;
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--text-main);
@@ -991,4 +992,102 @@ mark {
 .verify-note button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* =========================================
+   LISTEN-ZUSTÄNDE: Laden (Platzhalter), Fehler, nichts gefunden
+   ========================================= */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeleton-card {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background-color: var(--card-bg);
+}
+
+.skeleton-img,
+.skeleton-lines span {
+  background: linear-gradient(90deg, rgba(128, 128, 128, 0.12) 25%, rgba(128, 128, 128, 0.22) 50%, rgba(128, 128, 128, 0.12) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-img {
+  height: 140px;
+}
+
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.skeleton-lines span {
+  height: 14px;
+  border-radius: 7px;
+}
+
+.skeleton-lines span:first-child {
+  width: 60%;
+}
+
+.skeleton-lines span:last-child {
+  width: 35%;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-img,
+  .skeleton-lines span {
+    animation: none;
+  }
+}
+
+.search-empty.is-error .search-empty-title {
+  color: var(--danger);
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.empty-action {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.empty-actions .empty-action {
+  margin-top: 16px;
 }
