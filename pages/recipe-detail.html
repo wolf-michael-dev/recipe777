@@ -57,6 +57,17 @@
         </div>
         <div class="instructions-list" id="detail-instructions"></div>
       </section>
+
+      <!-- 5. Kommentare (js/comments.js) -->
+      <section class="comments-section" id="comments" aria-labelledby="comments-title">
+        <h2 class="section-title" id="comments-title">
+          <span data-i18n="comments.title">Kommentare</span>
+          <span class="comments-count" id="comments-count" hidden></span>
+        </h2>
+        <div id="comment-compose"></div>
+        <div class="comment-list" id="comment-list" aria-live="polite"></div>
+        <button type="button" class="comments-more" id="comments-more" data-i18n="comments.more" hidden>Ältere Kommentare laden</button>
+      </section>
     </main>
 
     <!-- Teilen: Bild-Karte + Text + Link -->
@@ -94,6 +105,7 @@
     <script src="../js/navbar.js"></script>
     <script src="../js/share.js"></script>
     <script src="../js/recipe-detail.js"></script>
+    <script src="../js/comments.js"></script>
     <script src="../js/script.js"></script>
   </body>
 </html>

@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("account-avatar").textContent = (user.displayName || "?").trim().charAt(0).toUpperCase();
     const nameInput = document.getElementById("name");
     if (document.activeElement !== nameInput) nameInput.value = user.displayName;
+    document.getElementById("verify-note").hidden = !!user.emailVerified;
     // Für Passwort-Manager: zu welchem Konto das Passwort gehört
     document.querySelectorAll('input[autocomplete="username"]').forEach((el) => (el.value = user.email));
   }
@@ -100,6 +101,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     alert(t("account.deleted"));
     location.replace("profile.html");
     return null;
+  });
+
+  document.getElementById("verify-resend").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const text = document.getElementById("verify-note-text");
+    btn.disabled = true;
+    try {
+      const r = await Auth.resendVerification();
+      text.removeAttribute("data-i18n");
+      text.textContent = t(r.ok ? "verify.resent" : r.status === 429 ? "login.tooMany" : "auth.errServer");
+      if (!r.ok) btn.disabled = false;
+    } catch {
+      text.textContent = t("login.backend");
+      btn.disabled = false;
+    }
   });
 
   document.getElementById("logout-btn").addEventListener("click", () => {

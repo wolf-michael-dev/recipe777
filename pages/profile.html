@@ -56,11 +56,11 @@
         </nav>
       </section>
 
-      <!-- Nur sichtbar, wenn auf diesem Gerät ein Admin angemeldet ist -->
+      <!-- Nur sichtbar für Admins (Admin-Bereich + Moderation) und Moderatoren (nur Moderation) -->
       <section class="profile-section" id="admin-section" hidden>
         <h3 data-i18n="profile.admin">Verwaltung</h3>
         <nav class="profile-menu">
-          <a href="admin.html" class="menu-card">
+          <a href="admin.html" class="menu-card" id="admin-panel-card">
             <span class="menu-icon icon-accent" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
             </span>
@@ -68,6 +68,18 @@
               <span class="menu-title" data-i18n="profile.adminPanel">Admin-Bereich</span>
               <span class="menu-sub" data-i18n="profile.adminPanelSub">Rezepte und Kategorien</span>
             </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <a href="moderation.html" class="menu-card" id="moderation-card">
+            <span class="menu-icon icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="profile.moderation">Moderation</span>
+              <span class="menu-sub" data-i18n="profile.moderationSub">Kommentare prüfen</span>
+            </span>
+            <span class="menu-badge" id="moderation-badge" hidden></span>
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
         </nav>

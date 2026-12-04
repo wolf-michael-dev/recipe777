@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="title.moderation">Recipe777 - Moderation</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/profile.css" />
+    <link rel="stylesheet" href="../css/account.css" />
+    <link rel="stylesheet" href="../css/recipe-detail.css" />
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <a href="profile.html" class="back-link" data-back title="Zurück zum Profil" data-i18n-title="settings.backToProfile">
+          <span class="back-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </span>
+          <h1 data-i18n="mod.title">Moderation</h1>
+        </a>
+      </header>
+
+      <div class="auth-tabs mod-tabs" role="tablist">
+        <button type="button" class="auth-tab" role="tab" data-filter="pending" aria-selected="true"><span data-i18n="mod.tabPending">Prüfen</span> <span class="mod-count" data-count="pending" hidden></span></button>
+        <button type="button" class="auth-tab" role="tab" data-filter="reported" aria-selected="false"><span data-i18n="mod.tabReported">Gemeldet</span> <span class="mod-count" data-count="reported" hidden></span></button>
+        <button type="button" class="auth-tab" role="tab" data-filter="recent" aria-selected="false" data-i18n="mod.tabRecent">Neueste</button>
+        <button type="button" class="auth-tab" role="tab" data-filter="hidden" aria-selected="false" data-i18n="mod.tabHidden">Ausgeblendet</button>
+      </div>
+
+      <div class="mod-list" id="mod-list" aria-live="polite"></div>
+    </main>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/admin-auth.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/moderation.js"></script>
+  </body>
+</html>

@@ -34,8 +34,33 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderFavCount();
   renderAccount(Auth.isLoggedIn() ? Auth.user() : null);
 
+  // Verwaltung: Admin sieht Admin-Bereich + Moderation, Moderator nur Moderation
   const section = document.getElementById("admin-section");
-  if (section && AdminAuth.isLoggedIn()) section.hidden = false; // sofort zeigen (lokal gültig) …
+  function renderStaff() {
+    if (!section) return;
+    const admin = AdminAuth.isLoggedIn();
+    const moderator = Auth.isLoggedIn() && Auth.user()?.role === "moderator";
+    document.getElementById("admin-panel-card").hidden = !admin;
+    section.hidden = !admin && !moderator;
+  }
+
+  // Wie viele Kommentare warten auf Freigabe?
+  async function loadPendingCount() {
+    const badge = document.getElementById("moderation-badge");
+    if (!badge || section?.hidden) return;
+    const role = Auth.isLoggedIn() ? Auth.user()?.role : null;
+    const token = ["moderator", "admin"].includes(role) ? Auth.token() : AdminAuth.isLoggedIn() ? AdminAuth.token() : null;
+    if (!token) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/moderation/counts`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const { pending } = await res.json();
+      badge.textContent = pending;
+      badge.title = I18N.t("profile.moderationPending", { n: pending });
+      badge.hidden = !pending;
+    } catch {}
+  }
+  renderStaff(); // sofort (lokal gültig) …
 
   // … dann mit dem Server abgleichen (Name geändert, abgemeldet, Rolle geändert)
   if (Auth.isLoggedIn()) {
@@ -43,7 +68,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (user === false) location.reload(); // Token ungültig -> als Gast neu zeichnen
     else if (user) renderAccount(user);
   }
-  if (section && !section.hidden) {
-    if ((await AdminAuth.verify()) === false || !AdminAuth.isLoggedIn()) section.hidden = true;
-  }
+  if (AdminAuth.isLoggedIn()) await AdminAuth.verify(); // meldet ab, wenn ungültig
+  renderStaff();
+  loadPendingCount();
 });

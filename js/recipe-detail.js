@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const ingredientsContainer = document.getElementById("detail-ingredients");
     if (Array.isArray(recipe.ingredients) && recipe.ingredients.length > 0) {
       ingredientsContainer.innerHTML = recipe.ingredients
-        .map((ing) => `<div class="ingredient-item">${ing}</div>`)
+        .map((ing) => `<div class="ingredient-item">${RecipeUI.esc(ing)}</div>`)
         .join("");
     }
 

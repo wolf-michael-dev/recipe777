@@ -90,6 +90,11 @@ document.addEventListener("DOMContentLoaded", () => {
         path.includes("settings") ||
         path.includes("login") ||
         path.includes("account") ||
+        path.includes("moderation") ||
+        path.includes("forgot-password") ||
+        path.includes("verify-email") ||
+        path.includes("forgot-password") ||
+        path.includes("verify-email") ||
         path.includes("admin")
       ) {
         activeId = "nav-profile";

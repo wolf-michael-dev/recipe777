@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.mode === mode)));
     nameGroup.hidden = !reg;
     passwordHint.hidden = !reg;
+    document.getElementById("forgot-link").hidden = reg;
     passwordInput.autocomplete = reg ? "new-password" : "current-password";
     heading.textContent = t(reg ? "auth.registerHeading" : "auth.loginHeading");
     subtitle.textContent = t(reg ? "auth.registerSub" : "auth.loginSub");

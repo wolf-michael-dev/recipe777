@@ -488,6 +488,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     const category = categorySelect.value;
     const imageFile = document.getElementById("image").files[0];
 
+    // Gleiche Regeln wie der Server (server.js: JPEG/PNG/WEBP, max. 10 MB)
+    if (imageFile && !["image/jpeg", "image/png", "image/webp"].includes(imageFile.type)) {
+      alert(I18N.t("admin.imageType"));
+      resetButton();
+      return;
+    }
+    if (imageFile && imageFile.size > 10 * 1024 * 1024) {
+      alert(I18N.t("admin.imageTooBig"));
+      resetButton();
+      return;
+    }
+
     // Pro Sprache: eine Zutat / ein Schritt pro Zeile
     const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
     const translations = {};
@@ -536,7 +548,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       const response = await AdminAuth.fetch(endpoint, { method: httpMethod, body: formData });
 
-      if (!response.ok) throw new Error("Fehler beim Speichern");
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        const key = { IMAGE_TYPE: "admin.imageType", IMAGE_TOO_BIG: "admin.imageTooBig" }[data.code];
+        alert(key ? I18N.t(key) : data.error || I18N.t("admin.saveError"));
+        resetButton();
+        return;
+      }
 
       alert(
         editId

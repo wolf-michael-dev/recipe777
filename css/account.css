@@ -202,3 +202,130 @@
   color: var(--text-muted);
   margin: 0 0 14px;
 }
+
+/* =========================================
+   MODERATION (moderation.html)
+   ========================================= */
+.mod-tabs {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.mod-tabs .auth-tab {
+  padding-inline: 4px;
+  font-size: 0.85rem;
+}
+
+.mod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mod-item {
+  padding: 18px;
+}
+
+.mod-recipe {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.mod-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.mod-meta time {
+  color: var(--text-muted);
+}
+
+.mod-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.15);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mod-badge.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.mod-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mod-actions button {
+  padding: 7px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.mod-actions button.is-danger {
+  color: var(--danger);
+}
+
+.mod-actions button:disabled {
+  opacity: 0.5;
+}
+
+.form-link {
+  align-self: flex-end;
+  font-size: 0.82rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a.submit-btn {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+.mod-badge.is-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mod-actions button.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Anzahl offener Einträge am Tab / an der Profilkarte */
+.mod-count,
+.menu-badge {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 18px;
+}
+
+.menu-badge {
+  margin-left: auto;
+  margin-right: 4px;
+}

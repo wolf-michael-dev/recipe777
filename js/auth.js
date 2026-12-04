@@ -7,6 +7,7 @@
 //   Auth.user()                – { id, email, displayName, role } aus dem Cache (oder null)
 //   Auth.refresh()             – Nutzer neu vom Server holen (false = abgemeldet, null = offline)
 //   Auth.login / register      – { ok, status } ; bei Erfolg: Session speichern + Favoriten zusammenführen
+//   Auth.resendVerification()  – Bestätigungs-Mail erneut anfordern
 //   Auth.logout()              – nur dieses Gerät
 //   Auth.api(path, options)    – fetch auf /api/auth/… mit Token; 401/403 -> lokal abmelden
 // Muss nach config.js und vor recipe-ui.js / admin-auth.js geladen werden.
@@ -128,7 +129,15 @@
   }
 
   const login = (email, password) => startSession("/login", { email, password });
-  const register = (email, password, displayName) => startSession("/register", { email, password, displayName });
+  const lang = () => window.I18N?.lang;
+  const register = (email, password, displayName) =>
+    startSession("/register", { email, password, displayName, lang: lang() });
+
+  // Bestätigungs-Mail erneut schicken (angemeldet). { ok, status }
+  async function resendVerification() {
+    const r = await api("/verify/resend", { method: "POST", body: { lang: lang() } });
+    return { ok: r.ok, status: r.status };
+  }
 
   // true/Nutzer = gültig, false = abgemeldet, null = Server nicht erreichbar
   async function refresh() {
@@ -158,6 +167,7 @@
     refresh,
     login,
     register,
+    resendVerification,
     logout,
     clear,
     saveSession,
