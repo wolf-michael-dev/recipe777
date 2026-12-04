@@ -37,9 +37,21 @@
 
       <div class="detail-badges">
         <span class="badge-pill">⏱ <span id="detail-time">-</span></span>
-        <span class="badge-pill">👤 <span id="detail-portions">-</span></span>
+        <!-- Portionen umrechnen (js/portions.js) -->
+        <div class="badge-pill portions-stepper" id="portions-stepper" role="group" aria-label="Portionen" data-i18n-aria-label="portions.label">
+          <button type="button" class="portions-btn" data-portions="-1" aria-label="Weniger Portionen" data-i18n-aria-label="portions.less">−</button>
+          <span class="portions-value" aria-live="polite">👤 <span id="detail-portions">-</span></span>
+          <button type="button" class="portions-btn" data-portions="1" aria-label="Mehr Portionen" data-i18n-aria-label="portions.more">+</button>
+        </div>
       </div>
+      <button type="button" class="portions-reset" id="portions-reset" hidden></button>
       <div class="tag-list" id="detail-tags" hidden></div>
+
+      <!-- Kochmodus (js/cook-mode.js) -->
+      <button type="button" class="cook-start" id="cook-start" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+        <span data-i18n="cook.start">Jetzt kochen</span>
+      </button>
 
       <!-- 3. Zutatenliste -->
       <section class="ingredients-section">
@@ -105,6 +117,8 @@
     <script src="../js/recipe-ui.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/share.js"></script>
+    <script src="../js/portions.js"></script>
+    <script src="../js/cook-mode.js"></script>
     <script src="../js/recipe-detail.js"></script>
     <script src="../js/comments.js"></script>
     <script src="../js/script.js"></script>

@@ -439,6 +439,19 @@ a.recipe-card:focus-visible {
   pointer-events: none;
 }
 
+.carousel-empty p {
+  margin: 0 0 6px;
+}
+
+.carousel-empty .carousel-empty-title {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.carousel-empty .empty-action {
+  margin-top: 8px;
+}
+
 .categories-grid .carousel-empty {
   grid-column: 1 / -1;
 }

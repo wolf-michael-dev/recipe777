@@ -77,6 +77,17 @@ function setupStepChecklist(recipeId, container) {
   });
 
   update();
+
+  // Für den Kochmodus: Schritte von außen abhaken
+  return {
+    isDone: (i) => done.has(i),
+    setDone(i, on) {
+      if (on) done.add(i);
+      else done.delete(i);
+      saveStepProgress(key, done);
+      update();
+    },
+  };
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -109,7 +120,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
     document.getElementById("detail-time").textContent = `${recipe.prepTime} ${I18N.t("unit.min")}`;
-    document.getElementById("detail-portions").textContent = `${recipe.portions || 4} ${I18N.t("unit.persons")}`;
 
     // Tags (Küche, Ernährung, …) als Links zur gefilterten Rezeptliste
     RecipeUI.loadTags()
@@ -160,11 +170,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 4. Zutaten-Raster aufbauen
     const ingredientsContainer = document.getElementById("detail-ingredients");
-    if (Array.isArray(recipe.ingredients) && recipe.ingredients.length > 0) {
+    const renderIngredients = (factor) => {
+      if (!Array.isArray(recipe.ingredients) || !recipe.ingredients.length) return;
       ingredientsContainer.innerHTML = recipe.ingredients
-        .map((ing) => `<div class="ingredient-item">${RecipeUI.esc(ing)}</div>`)
+        .map((ing) => `<div class="ingredient-item">${Portions.scaleHTML(ing, factor)}</div>`)
         .join("");
-    }
+    };
+    // Portionen +/−: Mengen in den Zutaten werden mitgerechnet
+    Portions.init(recipe, document.getElementById("portions-stepper"), renderIngredients);
 
     // 5. Zubereitungsschritte aufbauen
     const instructionsContainer = document.getElementById("detail-instructions");
@@ -186,7 +199,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         `
         )
         .join("");
-      setupStepChecklist(recipe.id, instructionsContainer);
+      const checklist = setupStepChecklist(recipe.id, instructionsContainer);
+
+      // Kochmodus: Vollbild, ein Schritt nach dem anderen, Timer
+      window.CookMode?.init(recipe, checklist, document.getElementById("cook-start"));
     }
 
     // Teilen: Bild-Karte mit Foto, Titel und Kurzbeschreibung

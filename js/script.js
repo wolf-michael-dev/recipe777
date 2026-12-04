@@ -191,9 +191,15 @@ document.addEventListener("DOMContentLoaded", () => {
       // Nur beim ersten Laden eine Meldung zeigen, sonst bleiben die vorhandenen Karten
       if (loadedRecipeIds.length === 0) {
         clearSkeletons();
-        const msg = document.createElement("p");
+        // Für Besucher verständlich (kein "Backend"), mit "Erneut versuchen"
+        const msg = document.createElement("div");
         msg.className = "carousel-empty";
-        msg.textContent = t("home.unavailable");
+        msg.setAttribute("role", "alert");
+        msg.innerHTML = `
+          <p class="carousel-empty-title">📡 ${esc(t("home.unavailable"))}</p>
+          <p>${esc(t("home.unavailableHint"))}</p>
+          <button type="button" class="empty-action">${esc(t("common.retry"))}</button>`;
+        msg.querySelector("button").addEventListener("click", () => location.reload());
         carousel.insertBefore(msg, observerTarget);
         if (observer) observer.disconnect();
       }
