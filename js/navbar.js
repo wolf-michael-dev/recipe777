@@ -78,28 +78,13 @@ document.addEventListener("DOMContentLoaded", () => {
       // Aktiven Tab ermitteln
       const path = window.location.pathname;
       let activeId = "nav-home";
-      if (
-        path.includes("recipes") ||
-        path.includes("category") ||
-        path.includes("recipe-detail")
-      ) {
-        activeId = "nav-recipes";
-      } else if (
-        path.includes("profile") ||
-        path.includes("favorites") ||
-        path.includes("settings") ||
-        path.includes("login") ||
-        path.includes("account") ||
-        path.includes("moderation") ||
-        path.includes("submit-recipe") ||
-        path.includes("rules") ||
-        path.includes("forgot-password") ||
-        path.includes("verify-email") ||
-        path.includes("forgot-password") ||
-        path.includes("verify-email") ||
-        path.includes("admin")
-      ) {
+      // Profil-Seiten zuerst prüfen: "my-recipes" enthält auch "recipes"
+      const profilePages = ["profile", "my-recipes", "favorites", "shopping", "settings", "login", "account",
+        "moderation", "submit-recipe", "rules", "forgot-password", "verify-email", "admin"];
+      if (profilePages.some((p) => path.includes(p))) {
         activeId = "nav-profile";
+      } else if (path.includes("recipes") || path.includes("author") || path.includes("category") || path.includes("recipe-detail")) {
+        activeId = "nav-recipes";
       }
 
       const activeItem = document.getElementById(activeId);

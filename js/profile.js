@@ -32,6 +32,58 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   renderFavCount();
+
+  // Meine Rezepte: Kurzstatistik + Hinweis auf neue Prüf-Ergebnisse
+  async function renderCreator() {
+    const statsEl = document.getElementById("creator-stats");
+    if (!statsEl || !Auth.isLoggedIn()) return;
+    try {
+      const r = await Auth.request("/submissions/mine");
+      if (!r.ok) return;
+      const { recipes, totals } = r.data;
+      const sub = document.getElementById("creator-sub");
+      if (!recipes.length) return; // Werbetext bleibt stehen
+      const nf = new Intl.NumberFormat(I18N.locale, { notation: "compact", maximumFractionDigits: 1 });
+      sub.removeAttribute("data-i18n");
+      const pending = recipes.filter((x) => x.status === "pending").length;
+      sub.textContent = [
+        I18N.t("my.totalRecipes", { n: recipes.length, p: totals.published }),
+        pending ? I18N.t("my.inReview", { n: pending }) : "",
+      ].filter(Boolean).join(" · ");
+      if (totals.published) {
+        statsEl.hidden = false;
+        statsEl.innerHTML = [
+          ["views", "👁", "my.views"],
+          ["likes", "❤️", "my.likes"],
+          ["comments", "💬", "my.comments"],
+          ["cooks", "👨‍🍳", "my.cooks"],
+        ]
+          .map(
+            ([k, icon, key]) =>
+              `<div><strong>${RecipeUI.esc(nf.format(totals[k] || 0))}</strong><span><span aria-hidden="true">${icon}</span> ${RecipeUI.esc(I18N.t(key))}</span></div>`
+          )
+          .join("");
+      }
+      let seen = "";
+      try {
+        seen = localStorage.getItem(window.MyRecipes?.SEEN_KEY || "") || "";
+      } catch {}
+      const fresh = recipes.filter((x) => x.reviewedAt && x.status !== "pending" && x.reviewedAt > seen).length;
+      const badge = document.getElementById("creator-new");
+      badge.hidden = !fresh;
+      badge.textContent = I18N.t("my.updates", { n: fresh });
+    } catch {
+      /* offline: Karte bleibt ohne Zahlen */
+    }
+  }
+  renderCreator();
+
+  // Einkaufsliste: offene Einträge zählen
+  const shopSub = document.getElementById("shop-sub");
+  if (shopSub && window.Shopping) {
+    const n = Shopping.count();
+    if (n) shopSub.textContent = I18N.t("profile.shoppingCount", { n });
+  }
   renderAccount(Auth.isLoggedIn() ? Auth.user() : null);
 
   // Verwaltung: Admin sieht Admin-Bereich + Moderation, Moderator nur Moderation
@@ -41,6 +93,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const admin = AdminAuth.isLoggedIn();
     const moderator = Auth.isLoggedIn() && Auth.user()?.role === "moderator";
     document.getElementById("admin-panel-card").hidden = !admin;
+    document.getElementById("admin-stats-card").hidden = !admin;
     section.hidden = !admin && !moderator;
   }
 

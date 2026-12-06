@@ -45,13 +45,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return {};
   }
 
-  async function api(path, { method = "GET", body } = {}) {
-    const headers = {};
+  // Neue Kommentare & Meldungen brauchen den Bot-Nachweis (js/auth.js, backend/botcheck.js)
+  async function api(path, { method = "GET", body } = {}, retry = true) {
+    let headers = {};
     const tk = token();
     if (tk) headers.Authorization = `Bearer ${tk}`;
     if (body) headers["Content-Type"] = "application/json";
+    if (method === "POST" && /\/(comments|report)$/.test(path)) headers = await Auth.botHeaders(headers);
     const res = await fetch(`${API_BASE}/api${path}`, { method, headers, body: body && JSON.stringify(body) });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 428 && data.code === "BOT_CHECK" && retry) return api(path, { method, body }, false);
     return { ok: res.ok, status: res.status, data };
   }
 

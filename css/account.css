@@ -533,3 +533,39 @@ a.submit-btn {
   font-size: 0.8rem !important;
   color: var(--text-muted);
 }
+
+/* Moderation: "Ich hab's gekocht"-Fotos */
+.mod-photo {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 10px;
+  background-color: var(--bg-color);
+}
+
+/* Link "Meine Rezepte" unter dem Formular (submit-recipe.html) */
+.my-link {
+  display: block;
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* Bearbeiten nach Ablehnung: Grund der Moderation */
+.edit-reason {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--danger-soft);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}

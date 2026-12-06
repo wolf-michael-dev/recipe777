@@ -12,13 +12,14 @@ document.addEventListener("DOMContentLoaded", () => {
     el.hidden = !text;
   }
 
-  async function post(path, body) {
-    const res = await fetch(`${API_BASE}/api/auth${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
+  // "/forgot" braucht den Bot-Nachweis (gegen Mail-Spam an fremde Adressen)
+  async function post(path, body, retry = true) {
+    let headers = { "Content-Type": "application/json" };
+    if (path === "/forgot") headers = await Auth.botHeaders(headers);
+    const res = await fetch(`${API_BASE}/api/auth${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 428 && data.code === "BOT_CHECK" && retry) return post(path, body, false);
+    return { ok: res.ok, status: res.status, data };
   }
 
   if (!token) {

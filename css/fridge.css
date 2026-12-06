@@ -1,0 +1,122 @@
+/* =========================================
+   KÜHLSCHRANK-SUCHE (pages/fridge.html, js/fridge.js)
+   ========================================= */
+.fridge-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px 140px;
+  box-sizing: border-box;
+}
+
+.fridge-intro {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.fridge-form { margin: 0 0 12px; }
+
+.fridge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fridge-chips:empty { display: none; }
+
+.fridge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.fridge-chip button {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.fridge-chip svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.fridge-suggest { margin: 0 -20px 4px; padding: 0 20px 2px; }
+.fridge-suggest:empty { display: none; }
+
+#fridge-clear { padding-left: 0; margin-bottom: 8px; }
+.fridge-chips:empty ~ #fridge-clear { display: none; }
+
+.fridge-results { padding: 0; margin-top: 8px; }
+
+.fridge-result {
+  margin-bottom: 18px;
+}
+
+.fridge-result .list-card-wrap { margin-bottom: 0; }
+
+.fridge-match {
+  margin-top: -6px;
+  padding: 14px 16px 14px;
+  border-radius: 0 0 20px 20px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-top: none;
+}
+
+.fridge-bar {
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--border-color);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.fridge-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background-color: var(--accent);
+}
+
+.fridge-match.ready .fridge-bar span { background-color: #34c759; }
+
+.fridge-score {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.fridge-match.ready .fridge-score { color: #34c759; margin: 0; }
+
+.fridge-missing {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+
+.fridge-missing span { color: var(--text-muted); }
+
+.fridge-empty-icon { font-size: 2.6rem; }
+
+.fridge-chip button:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 1px; }

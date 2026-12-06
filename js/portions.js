@@ -58,6 +58,15 @@
     return out + esc(text.slice(last));
   }
 
+  // Wie scaleHTML, aber als reiner Text (Einkaufsliste, Teilen)
+  function scaleText(text, factor) {
+    if (factor === 1) return text;
+    return text.replace(QTY_RE, (whole, a, dash, b, space, unit) => {
+      const metric = METRIC.test(unit);
+      return format(parse(a) * factor, metric) + (b ? dash + format(parse(b) * factor, metric) : "") + space + unit;
+    });
+  }
+
   const state = { base: 4, current: 4, factor: 1 };
 
   function init(recipe, stepper, render) {
@@ -108,5 +117,5 @@
     set(saved || base);
   }
 
-  window.Portions = { init, scaleHTML, state };
+  window.Portions = { init, scaleHTML, scaleText, parse, format, state };
 })();

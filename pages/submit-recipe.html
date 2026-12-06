@@ -25,7 +25,7 @@
       <!-- Gast / gesperrt / E-Mail nicht bestätigt (submit-recipe.js) -->
       <div class="auth-box account-form" id="submit-blocked" hidden>
         <p class="form-text" id="submit-blocked-text"></p>
-        <a class="submit-btn" id="submit-login" href="login.html?next=submit-recipe.html" hidden data-i18n="comments.login">Anmelden</a>
+        <a class="submit-btn" id="submit-login" href="login.html?next=my-recipes.html" hidden data-i18n="comments.login">Anmelden</a>
         <button type="button" class="submit-btn" id="submit-resend" hidden data-i18n="verify.resend">Erneut senden</button>
       </div>
 
@@ -75,10 +75,7 @@
         <p class="form-msg" role="status" hidden></p>
       </form>
 
-      <section class="profile-section" id="mine-section" hidden>
-        <h3 data-i18n="submit.mine">Meine Rezepte</h3>
-        <div class="mod-list" id="mine-list"></div>
-      </section>
+      <a class="my-link" href="my-recipes.html">📊 <span data-i18n="my.goToList">Meine Rezepte und Statistik</span></a>
     </main>
 
     <div id="navbar-container"></div>

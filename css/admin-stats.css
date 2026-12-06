@@ -1,0 +1,176 @@
+/* =========================================
+   STATISTIK FÜR ADMINS (pages/admin-stats.html, js/admin-stats.js)
+   ========================================= */
+.astats {
+  padding: 0 20px 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.astats-card {
+  padding: 18px;
+  border-radius: 22px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.astats-card h2 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.astats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .astats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.astats-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background-color: var(--bg-color);
+  min-width: 0;
+}
+
+.astats-num {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.astats-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.astats-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.astats-sub a { color: var(--accent); font-weight: 600; }
+
+.astats-trend { font-weight: 700; }
+.astats-trend.up { color: #1f9d55; }
+.astats-trend.down { color: var(--danger); }
+
+.astats-note {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* --- Verlauf: 30 Säulen --- */
+.astats-chart {
+  position: relative;
+  margin-top: 18px;
+}
+
+.astats-axis-top {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.astats-bars {
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  border-top: 1px dashed var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.astats-bar {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.astats-bar span {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  border-radius: 4px 4px 0 0;
+  background-color: var(--accent);
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.astats-bars:hover .astats-bar span { opacity: 0.45; }
+.astats-bar.is-active span,
+.astats-bars:hover .astats-bar.is-active span { opacity: 1; }
+.astats-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.astats-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.astats-tip {
+  position: absolute;
+  top: -6px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background-color: var(--text-main);
+  color: var(--bg-color);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.astats-tip[hidden] { display: none; }
+
+/* --- Top-Rezepte --- */
+.astats-top {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.astats-top li { padding-left: 4px; }
+
+.astats-top a {
+  color: var(--text-main);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.astats-top li span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Viele Säulen (Wochen über 2 Jahre): schmalere Abstände */
+.astats-bars.dense { gap: 1px; }
+.astats-bars.dense .astats-bar span { border-radius: 2px 2px 0 0; }

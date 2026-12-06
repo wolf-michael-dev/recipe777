@@ -116,6 +116,28 @@ document.addEventListener("DOMContentLoaded", () => {
       </article>`;
   }
 
+  // "Ich hab's gekocht"-Foto: großes Bild, Freigabe wie bei Kommentaren
+  function photoHTML(p) {
+    const buttons = [];
+    if (p.status === "pending") buttons.push(["approve", "mod.approve"], ["reject", "mod.reject"]);
+    else if (p.status === "visible") buttons.push(["hide", "mod.hide"]);
+    else buttons.push(["show", "mod.show"]);
+    buttons.push(["delete-photo", "mod.delete"]);
+    return `
+      <article class="auth-box mod-item mod-photo-item" data-id="${p.id}">
+        <a href="${esc(p.imageUrl)}" target="_blank" rel="noopener"><img class="mod-photo" src="${esc(p.thumbUrl)}" alt="" loading="lazy" /></a>
+        <a class="mod-recipe" href="recipe-detail.html?id=${p.recipeId}#cooked">${esc(p.recipeTitle || `#${p.recipeId}`)}</a>
+        <div class="mod-meta">
+          <strong>${esc(p.author.displayName)}</strong>
+          <time>${esc(formatDate(p.createdAt))}</time>
+        </div>
+        ${p.caption ? `<p class="comment-text">${esc(p.caption)}</p>` : ""}
+        <div class="mod-actions">
+          ${buttons.map(([a, key]) => `<button type="button" data-action="${a}" class="${["delete-photo", "reject"].includes(a) ? "is-danger" : a === "approve" ? "is-primary" : ""}">${esc(t(key))}</button>`).join("")}
+        </div>
+      </article>`;
+  }
+
   // ---------- Verlauf ----------
   const GOOD = /_(approve|publish|show|unban|create)$/;
   const BAD = /_(reject|delete|ban|hide|report)$/;
@@ -144,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const lines = [`${esc(t("log.by"))}: <strong>${personHTML(e.actor)}</strong>`];
     const otherAuthor = e.targetUser && e.targetUser.id !== e.actor.id;
     let body = "";
-    if (e.type === "comment") {
+    if (e.type === "comment" || e.type === "photo") {
       if (otherAuthor) lines.push(`${esc(t("log.author"))}: <strong>${personHTML({ kind: "user", name: e.targetUser.name })}</strong>`);
       if (e.recipe) lines.push(`🍲 ${recipeRef(e)}`);
       body = e.summary
@@ -175,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function render() {
-    const html = { recipes: recipeHTML, log: logHTML }[filter] || itemHTML;
+    const html = { recipes: recipeHTML, photos: photoHTML, log: logHTML }[filter] || itemHTML;
     moreBtn.hidden = filter !== "log" || !logHasMore;
     list.innerHTML = items.length
       ? items.map(html).join("")
@@ -205,7 +227,9 @@ document.addEventListener("DOMContentLoaded", () => {
         items =
           filter === "recipes"
             ? (await api("/moderation/recipes")).recipes
-            : (await api(`/moderation/comments?filter=${filter}&lang=${I18N.lang}`)).comments;
+            : filter === "photos"
+              ? (await api("/moderation/photos?filter=pending")).photos
+              : (await api(`/moderation/comments?filter=${filter}&lang=${I18N.lang}`)).comments;
       }
       render();
     } catch (err) {
@@ -257,7 +281,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btn.disabled = true;
     try {
-      if (action === "reject-recipe") {
+      if (filter === "photos") {
+        if (action === "delete-photo") {
+          if (!confirm(t("cooked.confirmDelete"))) {
+            btn.disabled = false;
+            return;
+          }
+          await api(`/photos/${id}`, { method: "DELETE" });
+        } else await api(`/moderation/photos/${id}`, { method: "POST", body: { action } });
+      } else if (action === "reject-recipe") {
         await api(`/moderation/recipes/${id}`, { method: "POST", body: { action: "reject", note } });
       } else if (action === "delete") await api(`/comments/${id}`, { method: "DELETE" });
       else if (action === "ban" || action === "unban") {

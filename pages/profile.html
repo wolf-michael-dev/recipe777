@@ -17,6 +17,23 @@
         <p class="profile-heading" data-i18n="profile.heading">Dein Profil</p>
       </header>
 
+      <!-- Meine Rezepte: Hauptfunktion für Autorinnen und Autoren (profile.js, my-recipes.html) -->
+      <section class="creator-card" id="creator-card" aria-labelledby="creator-title">
+        <div class="creator-head">
+          <span class="creator-icon" aria-hidden="true">👩‍🍳</span>
+          <div class="creator-text">
+            <h3 id="creator-title" data-i18n="my.title">Meine Rezepte</h3>
+            <p class="creator-sub" id="creator-sub" data-i18n="my.pitch">Teile deine Rezepte und sieh, wie sie ankommen.</p>
+          </div>
+          <span class="creator-new" id="creator-new" hidden></span>
+        </div>
+        <div class="creator-stats" id="creator-stats" hidden></div>
+        <div class="creator-actions">
+          <a class="creator-btn" id="creator-open" href="my-recipes.html" data-i18n="my.openList">Alle ansehen</a>
+          <a class="creator-btn primary" href="submit-recipe.html">+ <span data-i18n="my.add">Neues Rezept</span></a>
+        </div>
+      </section>
+
       <section class="profile-section">
         <h3 data-i18n="profile.account">Konto</h3>
         <nav class="profile-menu" aria-label="Konto" data-i18n-aria-label="profile.account">
@@ -43,13 +60,13 @@
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
 
-          <a href="submit-recipe.html" class="menu-card">
-            <span class="menu-icon icon-accent" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+          <a href="shopping.html" class="menu-card">
+            <span class="menu-icon icon-shop" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
             </span>
             <span class="menu-text">
-              <span class="menu-title" data-i18n="profile.submit">Rezept einreichen</span>
-              <span class="menu-sub" data-i18n="profile.submitSub">Teile dein Lieblingsrezept</span>
+              <span class="menu-title" data-i18n="profile.shopping">Einkaufsliste</span>
+              <span class="menu-sub" id="shop-sub" data-i18n="profile.shoppingSub">Zutaten aus deinen Rezepten</span>
             </span>
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
@@ -78,6 +95,17 @@
             <span class="menu-text">
               <span class="menu-title" data-i18n="profile.adminPanel">Admin-Bereich</span>
               <span class="menu-sub" data-i18n="profile.adminPanelSub">Rezepte und Kategorien</span>
+            </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <a href="admin-stats.html" class="menu-card" id="admin-stats-card">
+            <span class="menu-icon icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="astats.title">Statistik</span>
+              <span class="menu-sub" data-i18n="astats.menuSub">Besucher und Konten</span>
             </span>
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
@@ -142,6 +170,9 @@
     <script src="../js/admin-auth.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/script.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/shopping.js"></script>
+    <script src="../js/my-recipes.js"></script>
     <script src="../js/profile.js"></script>
   </body>
 </html>

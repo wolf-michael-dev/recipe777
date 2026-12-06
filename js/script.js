@@ -147,6 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <span>👤 ${esc(recipe.portions || 4)} ${t("unit.persons")}</span>
           ${ingredients.length ? `<span>🧺 ${t("home.ingredientsCount", { n: ingredients.length })}</span>` : ""}
         </div>
+        ${RecipeUI.statsHTML(recipe, "recipe-stats card-stats")}
         ${ingredients.length ? `<p class="card-ingredients">${ingredients.slice(0, 4).map(esc).join(" · ")}${ingredients.length > 4 ? " …" : ""}</p>` : ""}
       </div>
     `;

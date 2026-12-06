@@ -1104,3 +1104,17 @@ mark {
 .empty-actions .empty-action {
   margin-top: 16px;
 }
+
+/* Aufrufe & Likes auf Rezeptkarten (RecipeUI.statsHTML) */
+.recipe-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recipe-stats > span { white-space: nowrap; }
+.list-card-stats { margin-top: -2px; }
+.card-stats { margin-top: 8px; }

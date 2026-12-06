@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="title.myRecipes">Recipe777 - Meine Rezepte</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/category.css" />
+    <link rel="stylesheet" href="../css/my-recipes.css" />
+  </head>
+  <body>
+    <header class="category-header page-header">
+      <a href="profile.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+        <span class="back-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <h1 class="header-title" data-i18n="my.title">Meine Rezepte</h1>
+      </a>
+    </header>
+
+    <main class="my-page" id="my-recipes-page">
+      <a class="my-new-btn" id="my-new" href="submit-recipe.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="my.add">Neues Rezept</span>
+      </a>
+
+      <div class="search-empty" id="my-blocked" hidden>
+        <span class="my-empty-icon" aria-hidden="true">👩‍🍳</span>
+        <p class="search-empty-title" data-i18n="my.loginTitle">Deine Rezepte an einem Ort</p>
+        <p class="search-empty-hint" data-i18n="my.loginHint">Melde dich an, um eigene Rezepte zu veröffentlichen und zu sehen, wie sie ankommen.</p>
+        <a class="fav-browse" href="login.html?next=my-recipes.html" data-i18n="comments.login">Anmelden</a>
+      </div>
+
+      <!-- Summe über alle veröffentlichten Rezepte (my-recipes.js) -->
+      <section class="my-totals" id="my-totals" aria-label="Statistik" data-i18n-aria-label="my.statsLabel" hidden></section>
+
+      <div class="my-list" id="my-list" aria-live="polite"></div>
+    </main>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/my-recipes.js"></script>
+  </body>
+</html>

@@ -32,7 +32,7 @@
   function metaLine(recipe) {
     return [
       `⏱ ${recipe.prepTime} ${t("unit.min")}`,
-      `👤 ${recipe.portions || 4} ${t("unit.persons")}`,
+      `👤 ${window.Portions?.state.current || recipe.portions || 4} ${t("unit.persons")}`,
     ].join("  ·  ");
   }
 
@@ -41,7 +41,10 @@
   const lowerFirst = (s) => (I18N.lang !== "de" && /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLocaleLowerCase(I18N.lang) + s.slice(1) : s);
 
   function ingredientsLine(recipe, max = 3) {
+    // Mengen passend zur gewählten Portionenzahl (js/portions.js)
+    const factor = window.Portions?.state.factor || 1;
     const list = (recipe.ingredients || [])
+      .map((s) => (window.Portions ? Portions.scaleText(s, factor) : s))
       .map(shortIngredient)
       .filter(Boolean)
       .map((s, i) => (i === 0 ? s : lowerFirst(s)));
@@ -246,6 +249,17 @@
     let file = null;
     let blobUrl = null;
     let ready = null;
+
+    // Andere Portionenzahl -> Karte beim nächsten Öffnen neu zeichnen
+    document.addEventListener("portions:change", () => {
+      if (!ready) return;
+      ready = null;
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = null;
+      file = null;
+      preview.hidden = true;
+      sheet.classList.add("loading");
+    });
 
     // Karte erst beim ersten Öffnen zeichnen, danach wiederverwenden
     function prepare() {

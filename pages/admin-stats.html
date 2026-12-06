@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="title.adminStats">Statistik - Recipe777</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/category.css" />
+    <link rel="stylesheet" href="../css/admin-stats.css" />
+  </head>
+  <body>
+    <header class="category-header page-header">
+      <a href="profile.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+        <span class="back-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <h1 class="header-title" data-i18n="astats.title">Statistik</h1>
+      </a>
+    </header>
+
+    <!-- Inhalt aus js/admin-stats.js (GET /api/admin/stats) -->
+    <main class="astats" id="astats" aria-live="polite"></main>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/admin-auth.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/admin-stats.js"></script>
+  </body>
+</html>

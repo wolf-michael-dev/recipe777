@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/navbar.css" />
   <link rel="stylesheet" href="../css/recipe-detail.css" />
+  <link rel="stylesheet" href="../css/shopping.css" />
 </head>
   <body>
     <!-- 1. Header mit Hero-Bild & Navigation -->
@@ -32,11 +33,14 @@
       <p class="translation-note" id="translation-note" hidden></p>
       <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 16px 0;">
         <span data-i18n="detail.created">Erstellt am:</span> <span id="detail-date" style="color: var(--accent);">-</span>
-        <span id="detail-author" hidden> · <span data-i18n="detail.by">von</span> <span id="detail-author-name" style="color: var(--accent);"></span></span>
+        <span id="detail-author" hidden> · <span data-i18n="detail.by">von</span> <a id="detail-author-name" class="detail-author-link" style="color: var(--accent);"></a></span>
       </p>
 
       <div class="detail-badges">
         <span class="badge-pill">⏱ <span id="detail-time">-</span></span>
+        <!-- Aufrufe & Likes für alle sichtbar (recipe-detail.js) -->
+        <span class="badge-pill" id="detail-views" hidden></span>
+        <span class="badge-pill" id="detail-likes" hidden></span>
         <!-- Portionen umrechnen (js/portions.js) -->
         <div class="badge-pill portions-stepper" id="portions-stepper" role="group" aria-label="Portionen" data-i18n-aria-label="portions.label">
           <button type="button" class="portions-btn" data-portions="-1" aria-label="Weniger Portionen" data-i18n-aria-label="portions.less">−</button>
@@ -53,9 +57,20 @@
         <span data-i18n="cook.start">Jetzt kochen</span>
       </button>
 
+      <!-- Persönliche Notiz, nur für mich (js/notes.js) -->
+      <section class="note-section" id="note-box" aria-label="Meine Notiz" data-i18n-aria-label="note.title" hidden></section>
+
       <!-- 3. Zutatenliste -->
       <section class="ingredients-section">
-        <h2 class="section-title" data-i18n="detail.ingredients">Zutaten</h2>
+        <div class="steps-header">
+          <h2 class="section-title" data-i18n="detail.ingredients">Zutaten</h2>
+          <!-- Einkaufsliste (js/shopping.js): nur, was noch nicht abgehakt ist -->
+          <button type="button" class="shop-add-btn" id="shop-add-btn" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.5L21 8H6.2M10 21h.01M17 21h.01"/></svg>
+            <span id="shop-add-label" data-i18n="shop.addRecipe">Auf die Einkaufsliste</span>
+          </button>
+        </div>
+        <p class="ingr-hint" data-i18n="detail.ingrHint">Antippen, was du schon hast – auf die Liste kommt nur der Rest.</p>
         <div class="ingredients-grid" id="detail-ingredients"></div>
       </section>
 
@@ -69,6 +84,17 @@
           </div>
         </div>
         <div class="instructions-list" id="detail-instructions"></div>
+      </section>
+
+      <!-- "Ich hab's gekocht!" – Fotos von Nutzern (js/cooked.js) -->
+      <section class="cooked-section" id="cooked" aria-labelledby="cooked-title" hidden>
+        <h2 class="section-title" id="cooked-title">
+          <span data-i18n="cooked.title">Ich hab's gekocht!</span>
+          <span class="comments-count" id="cooked-count" hidden></span>
+        </h2>
+        <p class="cooked-sub" data-i18n="cooked.sub">Zeig, wie es bei dir geworden ist.</p>
+        <div class="cooked-grid" id="cooked-grid" hidden></div>
+        <div id="cooked-compose"></div>
       </section>
 
       <!-- 5. Kommentare (js/comments.js) -->
@@ -108,6 +134,8 @@
       <p class="share-status" id="share-status" role="status" hidden></p>
     </div>
 
+    <p class="shop-toast" id="shop-toast" role="status" hidden></p>
+
     <!-- 5. Navigationsleiste -->
     <div id="navbar-container"></div>
     <script src="../js/config.js"></script>
@@ -118,7 +146,10 @@
     <script src="../js/navbar.js"></script>
     <script src="../js/share.js"></script>
     <script src="../js/portions.js"></script>
+    <script src="../js/shopping.js"></script>
     <script src="../js/cook-mode.js"></script>
+    <script src="../js/notes.js"></script>
+    <script src="../js/cooked.js"></script>
     <script src="../js/recipe-detail.js"></script>
     <script src="../js/comments.js"></script>
     <script src="../js/script.js"></script>

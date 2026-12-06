@@ -1,0 +1,262 @@
+/* =========================================
+   MEINE REZEPTE (pages/my-recipes.html, js/my-recipes.js)
+   ========================================= */
+.my-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px 140px;
+  box-sizing: border-box;
+}
+
+.my-new-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.my-new-btn[hidden] { display: none; }
+
+.my-new-btn svg,
+.my-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* Summe */
+.my-totals {
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 20px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.my-totals[hidden] { display: none; }
+
+.my-total-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.my-trend { color: #34c759; }
+
+.my-total-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.my-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.my-total-num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-total-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+/* Schmal: 3 oben, 2 unten mittig */
+@media (max-width: 440px) {
+  .my-total-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 14px; }
+  .my-total { grid-column: span 2; }
+  .my-total:nth-child(4) { grid-column: 2 / span 2; }
+}
+
+/* Karten */
+.my-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.my-card {
+  padding: 14px;
+  border-radius: 20px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.my-card-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.my-thumb {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.my-thumb img,
+.my-thumb .card-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.my-card-info { min-width: 0; flex: 1; }
+
+.my-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.my-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.my-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.my-status.is-pending { background-color: rgba(255, 159, 10, 0.16); color: #c77700; }
+.my-status.is-published { background-color: rgba(52, 199, 89, 0.16); color: #1f9a45; }
+.my-status.is-rejected { background-color: var(--danger-soft); color: var(--danger); }
+html[data-theme="dark"] .my-status.is-pending { color: #ffb340; }
+html[data-theme="dark"] .my-status.is-published { color: #4cd964; }
+
+.my-new {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.my-stats {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: var(--bg-color);
+  font-size: 0.85rem;
+}
+
+.my-stats li { white-space: nowrap; }
+.my-stats strong { font-variant-numeric: tabular-nums; }
+
+.my-week {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: #34c759;
+  font-weight: 600;
+}
+
+.my-hint {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.my-hint.is-rejected {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: var(--danger-soft);
+  color: var(--text-main);
+}
+
+.my-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.my-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: none;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.my-btn.primary { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.my-btn.danger { color: var(--danger); flex: 0 0 auto; }
+.my-btn:disabled { opacity: 0.5; }
+
+.my-btn:focus-visible,
+.my-new-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.my-empty-icon { font-size: 2.6rem; }
+
+/* Link zur eigenen öffentlichen Autorenseite */
+.my-author-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}

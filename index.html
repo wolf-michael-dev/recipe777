@@ -7,6 +7,7 @@
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/navbar.css" />
+    <link rel="stylesheet" href="css/spin.css" />
   </head>
   <body>
     <main>
@@ -36,6 +37,39 @@
         </div>
       </section>
 
+      <!-- "Weiß nicht, was ich kochen soll": Rezept-Walze (js/spin.js) -->
+      <section class="spin-section" id="spin-section" aria-labelledby="spin-title">
+        <h3 id="spin-title" data-i18n="spin.title">Keine Idee, was du kochen sollst?</h3>
+        <p class="spin-sub" data-i18n="spin.sub">Dreh die Walze – sie entscheidet für dich.</p>
+        <div class="spin-chips" id="spin-time" role="group" aria-label="Zeit" data-i18n-aria-label="spin.time">
+          <button type="button" class="spin-chip" data-time="0" aria-pressed="true" data-i18n="spin.anyTime">Egal wie lange</button>
+          <button type="button" class="spin-chip" data-time="30" aria-pressed="false" data-i18n="spin.upTo30">⚡ bis 30 Min.</button>
+          <button type="button" class="spin-chip" data-time="60" aria-pressed="false" data-i18n="spin.upTo60">bis 1 Std.</button>
+        </div>
+        <div class="spin-chips" id="spin-cats" role="group" aria-label="Kategorie" data-i18n-aria-label="spin.category">
+          <button type="button" class="spin-chip" data-cat="" aria-pressed="true" data-i18n="spin.allCats">Alles</button>
+        </div>
+        <div class="spin-machine">
+          <div class="spin-window" aria-live="polite"><div class="spin-strip"></div></div>
+          <div class="spin-actions">
+            <button type="button" class="spin-btn" id="spin-btn"><span data-i18n="spin.go">Drehen!</span></button>
+            <div class="spin-result" id="spin-result" hidden>
+              <a class="spin-open" id="spin-open" href="#" data-i18n="spin.open">Zum Rezept →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rezepte aus dem, was da ist (pages/fridge.html) -->
+      <a class="fridge-link" href="pages/fridge.html">
+        <span class="fridge-link-icon" aria-hidden="true">🧊</span>
+        <span class="fridge-link-text">
+          <span class="fridge-link-title" data-i18n="home.fridgeTitle">Was ist im Kühlschrank?</span>
+          <span class="fridge-link-sub" data-i18n="home.fridgeSub">Rezepte aus dem, was du schon hast</span>
+        </span>
+        <svg class="fridge-link-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+
       <section class="categories-section">
         <h3 id="categories-title" data-i18n="home.categoriesTitle"></h3>
         <!-- Wird aus /api/categories gefüllt (js/script.js) – neue Kategorien erscheinen automatisch -->
@@ -62,5 +96,6 @@
     <script src="js/recipe-ui.js"></script>
     <script src="js/navbar.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/spin.js"></script>
   </body>
 </html>

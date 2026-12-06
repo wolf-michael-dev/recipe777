@@ -90,6 +90,24 @@ function setupStepChecklist(recipeId, container) {
   };
 }
 
+// Zutaten abhaken ("schon bereitgelegt"): gleicher Speicher wie im Kochmodus,
+// beide Ansichten bleiben über onChange im Gleichklang.
+function setupIngredientChecklist(recipeId) {
+  const key = `recipe777.ingr.${recipeId}`;
+  const done = loadStepProgress(key);
+  const listeners = new Set();
+  return {
+    isDone: (i) => done.has(i),
+    toggle(i) {
+      if (done.has(i)) done.delete(i);
+      else done.add(i);
+      saveStepProgress(key, done);
+      listeners.forEach((fn) => fn());
+    },
+    onChange: (fn) => listeners.add(fn),
+  };
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const recipeId = urlParams.get("id");
@@ -150,9 +168,34 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
+    // Aufrufe & Likes für alle. Likes zählen nur angemeldete Nutzer (Favoriten
+    // im Konto) – wer angemeldet ist, sieht das eigene Herz sofort in der Zahl.
+    function showStats(r) {
+      if (r.views === undefined) return;
+      const t = I18N.t;
+      const viewsEl = document.getElementById("detail-views");
+      const likesEl = document.getElementById("detail-likes");
+      const label = (el, icon, n, key, aria) => {
+        el.innerHTML = `<span aria-hidden="true">${icon}</span> ${RecipeUI.esc(RecipeUI.compactNum(n))}`;
+        el.title = t(key, { n });
+        el.setAttribute("aria-label", t(aria, { n }));
+        el.hidden = false;
+      };
+      label(viewsEl, "👁", r.views, "stats.views", "stats.views");
+      // Eigenes Herz der Autorin/des Autors zählt der Server nicht mit
+      const counted = () => Auth.isLoggedIn() && Auth.user()?.id !== r.authorId && Favorites.has(r.id);
+      const base = (r.likes || 0) - (counted() ? 1 : 0);
+      const renderLikes = () => label(likesEl, "❤️", Math.max(0, base + (counted() ? 1 : 0)), "stats.likes", "stats.likes");
+      renderLikes();
+      Favorites.onChange(renderLikes);
+    }
+
     // Von einem Nutzer eingereicht? Dann Namen zeigen
     if (recipe.authorName) {
-      document.getElementById("detail-author-name").textContent = recipe.authorName;
+      const authorLink = document.getElementById("detail-author-name");
+      authorLink.textContent = recipe.authorName;
+      // Autorenseite mit allen Rezepten dieser Person
+      if (recipe.authorId) authorLink.href = `author.html?id=${encodeURIComponent(recipe.authorId)}`;
       document.getElementById("detail-author").hidden = false;
     }
 
@@ -170,12 +213,57 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 4. Zutaten-Raster aufbauen
     const ingredientsContainer = document.getElementById("detail-ingredients");
+    const ingrChecklist = setupIngredientChecklist(recipe.id);
+    const paintIngredientChecks = () =>
+      ingredientsContainer.querySelectorAll(".ingredient-item").forEach((el) => {
+        const on = ingrChecklist.isDone(Number(el.dataset.ingr));
+        el.classList.toggle("done", on);
+        el.setAttribute("aria-pressed", String(on));
+      });
     const renderIngredients = (factor) => {
       if (!Array.isArray(recipe.ingredients) || !recipe.ingredients.length) return;
       ingredientsContainer.innerHTML = recipe.ingredients
-        .map((ing) => `<div class="ingredient-item">${Portions.scaleHTML(ing, factor)}</div>`)
+        .map(
+          (ing, i) => `<button type="button" class="ingredient-item" data-ingr="${i}" aria-pressed="false">
+            <span class="ingr-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="ingr-text">${Portions.scaleHTML(ing, factor)}</span>
+          </button>`
+        )
         .join("");
+      paintIngredientChecks();
     };
+    ingredientsContainer.addEventListener("click", (e) => {
+      const el = e.target.closest(".ingredient-item");
+      if (el) ingrChecklist.toggle(Number(el.dataset.ingr));
+    });
+    ingrChecklist.onChange(paintIngredientChecks);
+
+    // Einkaufsliste: alles, was nicht als "habe ich" abgehakt ist, in der gewählten Portionenzahl
+    const shopBtn = document.getElementById("shop-add-btn");
+    if (shopBtn && window.Shopping && recipe.ingredients?.length) {
+      const updateShopLabel = () => {
+        const missing = recipe.ingredients.filter((_, i) => !ingrChecklist.isDone(i)).length;
+        const all = missing === 0 || missing === recipe.ingredients.length;
+        document.getElementById("shop-add-label").textContent = all
+          ? I18N.t("shop.addRecipe")
+          : I18N.t("shop.addMissing", { n: missing });
+      };
+      shopBtn.hidden = false;
+      updateShopLabel();
+      ingrChecklist.onChange(updateShopLabel);
+      shopBtn.addEventListener("click", () => {
+        let idx = recipe.ingredients.map((_, i) => i).filter((i) => !ingrChecklist.isDone(i));
+        if (!idx.length) idx = recipe.ingredients.map((_, i) => i);
+        const added = Shopping.add(recipe, idx, Portions.state.factor, Portions.state.current);
+        const toast = document.getElementById("shop-toast");
+        toast.innerHTML = `<span>${RecipeUI.esc(
+          added ? I18N.t("shop.added", { n: added }) : I18N.t("shop.alreadyThere")
+        )}</span><a href="shopping.html">${RecipeUI.esc(I18N.t("shop.openList"))}</a>`;
+        toast.hidden = false;
+        clearTimeout(shopBtn.toastTimer);
+        shopBtn.toastTimer = setTimeout(() => (toast.hidden = true), 4000);
+      });
+    }
     // Portionen +/−: Mengen in den Zutaten werden mitgerechnet
     Portions.init(recipe, document.getElementById("portions-stepper"), renderIngredients);
 
@@ -202,8 +290,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       const checklist = setupStepChecklist(recipe.id, instructionsContainer);
 
       // Kochmodus: Vollbild, ein Schritt nach dem anderen, Timer
-      window.CookMode?.init(recipe, checklist, document.getElementById("cook-start"));
+      window.CookMode?.init(recipe, checklist, document.getElementById("cook-start"), ingrChecklist);
     }
+
+    // Aufruf zählen (für "Meine Rezepte" der Autorin/des Autors)
+    RecipeUI.countStat(recipe.id, "view");
+    showStats(recipe);
+
+    // Persönliche Notiz (nur für mich)
+    window.RecipeNotes?.init(recipe, document.getElementById("note-box"));
+    // "Ich hab's gekocht!"-Fotos
+    window.CookedPhotos?.init(recipe);
 
     // Teilen: Bild-Karte mit Foto, Titel und Kurzbeschreibung
     window.RecipeShare?.init(recipe, document.getElementById("share-btn"));

@@ -1,0 +1,330 @@
+/* =========================================
+   EINKAUFSLISTE (pages/shopping.html, js/shopping.js)
+   ========================================= */
+.shopping-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px 140px;
+  box-sizing: border-box;
+}
+
+.shop-lang-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.shop-lang-label {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.shop-langs { margin: 0; padding: 0; }
+
+.shop-status {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.shop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 20px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.shop-list:has(.shop-empty) {
+  background: none;
+  border: none;
+}
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  background: none;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shop-list li:last-child .shop-item { border-bottom: none; }
+
+.shop-item .cook-ingr-box {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.shop-item .cook-ingr-box svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.shop-item.done { color: var(--text-muted); }
+.shop-item.done .shop-item-text > span:first-child { text-decoration: line-through; }
+.shop-item.done .cook-ingr-box { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.shop-item.done .cook-ingr-box svg { visibility: visible; }
+
+.shop-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shop-item-from {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.shop-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.shop-empty-icon { font-size: 2.6rem; }
+
+/* Eigener Eintrag */
+.shop-add {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+
+.shop-add input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background-color: var(--card-bg);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 16px; /* kein Zoom auf iOS */
+}
+
+.shop-add button {
+  flex-shrink: 0;
+  width: 48px;
+  border-radius: 14px;
+  border: none;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shop-add svg,
+.shop-share svg,
+.shop-recipe-remove svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shop-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shop-actions[hidden] { display: none; }
+
+.shop-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border-radius: 16px;
+  border: none;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shop-share-row {
+  display: flex;
+  gap: 8px;
+}
+
+.shop-share-row > * { flex: 1; }
+
+.shop-actions .share-action {
+  padding: 12px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shop-link {
+  padding: 8px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shop-link.danger { color: var(--danger); }
+
+.shop-from { margin-top: 28px; }
+.shop-from[hidden] { display: none; }
+
+.shop-from h2 {
+  font-size: 1rem;
+  margin: 0 0 10px;
+}
+
+.shop-recipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shop-recipe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  font-size: 0.85rem;
+}
+
+.shop-recipe a {
+  color: var(--text-main);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shop-recipe-meta { color: var(--text-muted); }
+
+.shop-recipe-remove {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--bg-color);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.shop-recipe-remove svg { width: 14px; height: 14px; }
+
+.shop-actions button:focus-visible,
+.shop-add button:focus-visible,
+.shop-recipe-remove:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Kurze Meldung unten ("Kopiert", "3 Zutaten auf der Liste") – auch auf der Rezeptseite */
+.shop-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(110px + env(safe-area-inset-bottom));
+  z-index: 1150;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background-color: var(--text-main);
+  color: var(--bg-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.shop-toast[hidden] { display: none; }
+
+.shop-toast a {
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* Knopf "Auf die Einkaufsliste" (Rezeptseite, Kühlschrank-Suche) */
+.shop-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shop-add-btn[hidden] { display: none; }
+.shop-add-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.shop-add-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shop-add-btn:disabled { opacity: 0.7; cursor: default; }

@@ -98,13 +98,58 @@ body {
 }
 
 .ingredient-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
   background-color: var(--card-bg);
-  padding: 14px 16px;
+  padding: 14px 14px;
   border-radius: 16px;
+  font: inherit;
   font-size: 0.9rem;
+  text-align: left;
   color: var(--text-main);
   border: 1px solid var(--border-color);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s ease;
 }
+
+.ingredient-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Zutat abgehakt ("liegt bereit") */
+.ingr-box {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 6px;
+  border: 2px solid var(--text-muted);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+}
+
+.ingr-box svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.ingredient-item.done { opacity: 0.55; }
+.ingredient-item.done .ingr-text { text-decoration: line-through; text-decoration-color: var(--text-muted); }
+.ingredient-item.done .ingr-box { opacity: 1; background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ingredient-item.done .ingr-box svg { visibility: visible; }
 
 /* Zubereitungsliste */
 .instructions-list {
@@ -1279,3 +1324,282 @@ html.cook-open body {
   color: var(--accent);
   font-weight: 700;
 }
+
+.ingr-hint {
+  margin: -8px 0 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ingredients-section .steps-header {
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ingredients-section .steps-header .section-title { margin: 0; }
+.ingredients-section .ingr-hint { margin: 0 0 12px; }
+
+/* =========================================
+   PERSÖNLICHE NOTIZ (js/notes.js)
+   ========================================= */
+.note-section { margin: -16px 0 32px; }
+.note-section[hidden] { display: none; }
+
+.note-add {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--border-color);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.note-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background-color: #fff8db;
+  color: #3a3420;
+  border: 1px solid rgba(180, 150, 40, 0.25);
+}
+
+/* theme.js setzt immer data-theme="light|dark" */
+html[data-theme="dark"] .note-card {
+  background-color: #2d2814;
+  color: #f3e9c6;
+}
+
+html[data-theme="dark"] .note-textarea { background-color: rgba(0, 0, 0, 0.25); }
+
+.note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.note-label { font-weight: 700; font-size: 0.95rem; }
+
+.note-text {
+  margin: 8px 0 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.note-hint { margin: 6px 0 0; font-size: 0.78rem; opacity: 0.7; }
+.note-error { margin: 6px 0 0; font-size: 0.85rem; color: var(--danger); }
+
+.note-textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 150, 40, 0.35);
+  background-color: rgba(255, 255, 255, 0.6);
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* kein Zoom auf iOS */
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.note-btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 150, 40, 0.35);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.note-btn.small { padding: 4px 10px; font-size: 0.8rem; }
+.note-btn.primary { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.note-btn.danger { color: var(--danger); margin-right: auto; }
+.note-btn:disabled { opacity: 0.5; }
+
+.note-add:focus-visible,
+.note-btn:focus-visible,
+.note-textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* =========================================
+   "ICH HAB'S GEKOCHT!" (js/cooked.js)
+   ========================================= */
+.cooked-section { margin-top: 36px; }
+.cooked-section[hidden] { display: none; }
+
+.cooked-sub {
+  margin: -8px 0 14px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.cooked-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cooked-grid[hidden] { display: none; }
+
+.cooked-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--card-bg);
+  cursor: zoom-in;
+}
+
+.cooked-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cooked-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.cooked-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cooked-add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.cooked-status {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--accent-soft);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.cooked-form {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.cooked-preview {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.cooked-form-fields { flex: 1; min-width: 0; }
+
+.cooked-form-fields input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 16px;
+}
+
+.cooked-form .note-btn { border-color: var(--border-color); }
+.cooked-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Großansicht */
+.cooked-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+.cooked-viewer[hidden] { display: none; }
+
+.cooked-viewer-inner {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cooked-viewer img {
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+.cooked-viewer-info {
+  padding: 14px 20px;
+  color: #fff;
+}
+
+.cooked-caption { margin: 0 0 6px; font-size: 1.05rem; }
+.cooked-by { margin: 0 0 10px; font-size: 0.85rem; opacity: 0.7; }
+.cooked-viewer .note-btn.danger { border-color: rgba(255, 255, 255, 0.3); }
+
+.cooked-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+
+.cooked-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Name des Autors -> Autorenseite */
+.detail-author-link[href] { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="title.fridge">Recipe777 - Was ist im Kühlschrank?</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/category.css" />
+    <link rel="stylesheet" href="../css/spin.css" />
+    <link rel="stylesheet" href="../css/shopping.css" />
+    <link rel="stylesheet" href="../css/fridge.css" />
+  </head>
+  <body>
+    <header class="category-header page-header">
+      <a href="../index.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+        <span class="back-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <h1 class="header-title" data-i18n="fridge.title">Was ist im Kühlschrank?</h1>
+      </a>
+    </header>
+
+    <main class="fridge-page" id="fridge-page">
+      <p class="fridge-intro" data-i18n="fridge.intro">Schreib auf, was da ist – wir suchen passende Rezepte.</p>
+
+      <form class="shop-add fridge-form" id="fridge-form" autocomplete="off">
+        <input type="text" id="fridge-input" maxlength="80" placeholder="z. B. Eier, Kartoffeln" data-i18n-placeholder="fridge.placeholder" aria-label="Produkt hinzufügen" data-i18n-aria-label="fridge.add" enterkeyhint="done" />
+        <button type="submit" aria-label="Hinzufügen" data-i18n-aria-label="fridge.add">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+
+      <div class="fridge-chips" id="fridge-chips" aria-live="polite"></div>
+      <div class="spin-chips fridge-suggest" id="fridge-suggest" role="group" aria-label="Vorschläge" data-i18n-aria-label="fridge.suggestLabel"></div>
+      <button type="button" class="shop-link" id="fridge-clear" data-i18n="fridge.clear">Alles entfernen</button>
+
+      <div class="recipe-list fridge-results" id="fridge-results" aria-live="polite"></div>
+    </main>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/portions.js"></script>
+    <script src="../js/shopping.js"></script>
+    <script src="../js/fridge.js"></script>
+  </body>
+</html>

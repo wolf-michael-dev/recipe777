@@ -157,13 +157,19 @@
         submitBtn.textContent = I18N.t("login.checking");
 
         try {
-          const res = await fetch(`${API_BASE}/api/login`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password: passwordInput.value }),
-          });
-
-          const data = await res.json();
+          // Mit Bot-Nachweis (js/auth.js); abgelaufen -> einmal mit neuem
+          const send = async () =>
+            fetch(`${API_BASE}/api/login`, {
+              method: "POST",
+              headers: await Auth.botHeaders({ "Content-Type": "application/json" }),
+              body: JSON.stringify({ password: passwordInput.value }),
+            });
+          let res = await send();
+          let data = await res.json().catch(() => ({}));
+          if (res.status === 428 && data.code === "BOT_CHECK") {
+            res = await send();
+            data = await res.json().catch(() => ({}));
+          }
 
           if (res.ok && data.token) {
             localStorage.setItem("adminToken", data.token);

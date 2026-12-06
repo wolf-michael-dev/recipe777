@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="title.shopping">Recipe777 - Einkaufsliste</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/category.css" />
+    <link rel="stylesheet" href="../css/spin.css" />
+    <link rel="stylesheet" href="../css/shopping.css" />
+  </head>
+  <body>
+    <header class="category-header page-header">
+      <a href="profile.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+        <span class="back-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <h1 class="header-title" data-i18n="shop.title">Einkaufsliste</h1>
+      </a>
+    </header>
+
+    <main class="shopping-page" id="shopping-page">
+      <!-- Liste in einer anderen Sprache, z. B. für den, der einkaufen geht -->
+      <div class="shop-lang-row">
+        <span class="shop-lang-label" data-i18n="shop.langLabel">Liste auf:</span>
+        <div class="spin-chips shop-langs" id="shop-langs" role="group" aria-label="Sprache der Liste" data-i18n-aria-label="shop.langLabel"></div>
+      </div>
+
+      <p class="shop-status" id="shop-status" aria-live="polite" hidden></p>
+      <ul class="shop-list" id="shop-list">
+        <li><p class="search-status" data-i18n="category.loading">Lade Rezepte...</p></li>
+      </ul>
+
+      <form class="shop-add" id="shop-add" autocomplete="off">
+        <input type="text" id="shop-input" maxlength="120" placeholder="Etwas dazuschreiben …" data-i18n-placeholder="shop.addPlaceholder" aria-label="Eintrag hinzufügen" data-i18n-aria-label="shop.add" />
+        <button type="submit" aria-label="Hinzufügen" data-i18n-aria-label="shop.add">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+
+      <div class="shop-actions" id="shop-actions" hidden>
+        <button type="button" class="shop-share" data-shop="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>
+          <span data-i18n="shop.share">Liste senden</span>
+        </button>
+        <div class="shop-share-row">
+          <button type="button" class="share-action" data-shop="whatsapp">WhatsApp</button>
+          <button type="button" class="share-action" data-shop="telegram">Telegram</button>
+          <button type="button" class="share-action" data-shop="copy" data-i18n="share.copy">Text kopieren</button>
+        </div>
+        <div class="shop-share-row">
+          <button type="button" class="shop-link" data-shop="clear-done" data-i18n="shop.clearDone">Erledigte entfernen</button>
+          <button type="button" class="shop-link danger" data-shop="clear-all" data-i18n="shop.clearAll">Liste leeren</button>
+        </div>
+      </div>
+
+      <section class="shop-from" hidden>
+        <h2 data-i18n="shop.fromRecipes">Aus diesen Rezepten</h2>
+        <div class="shop-recipes" id="shop-recipes"></div>
+      </section>
+    </main>
+
+    <p class="shop-toast" id="shop-toast" role="status" hidden></p>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/portions.js"></script>
+    <script src="../js/shopping.js"></script>
+  </body>
+</html>

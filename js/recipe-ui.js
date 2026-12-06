@@ -248,6 +248,28 @@
   }
 
   // Rezept-Karte für Listen (Kategorie-Seite & Suchergebnisse)
+  // Aufrufe & Likes (öffentlich, vom Server). Kompakt: 1,2 Tsd. / 1.2K
+  let compactNf = null;
+  function compactNum(n) {
+    const locale = window.I18N?.locale || undefined;
+    if (!compactNf || compactNf.resolvedOptions().locale !== new Intl.NumberFormat(locale).resolvedOptions().locale) {
+      compactNf = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+    }
+    return compactNf.format(n || 0);
+  }
+
+  // "👁 158 ❤️ 2" – leer, wenn der Server (noch) keine Zahlen liefert
+  function statsHTML(recipe, cls = "recipe-stats") {
+    if (recipe.views === undefined && recipe.likes === undefined) return "";
+    const t = window.I18N ? I18N.t : (k) => k;
+    const views = recipe.views || 0;
+    const likes = recipe.likes || 0;
+    return `<span class="${cls}">
+      <span title="${esc(t("stats.views", { n: views }))}"><span aria-hidden="true">👁</span> ${esc(compactNum(views))}<span class="visually-hidden"> ${esc(t("my.views"))}</span></span>
+      <span title="${esc(t("stats.likes", { n: likes }))}"><span aria-hidden="true">❤️</span> ${esc(compactNum(likes))}<span class="visually-hidden"> ${esc(t("my.likes"))}</span></span>
+    </span>`;
+  }
+
   function listCardHTML(recipe, query, { showChip = true } = {}) {
     const t = window.I18N ? I18N.t : (k) => k;
     return `
@@ -262,6 +284,7 @@
           <div class="list-card-text">
             <h3 class="list-card-title" lang="${esc(recipe.lang || "")}">${highlight(recipe.title, query)}</h3>
             <span class="list-card-meta">⏱ ${esc(recipe.prepTime)} ${t("unit.min")} • 👤 ${esc(recipe.portions || 4)} ${t("unit.persons")}</span>
+            ${statsHTML(recipe, "recipe-stats list-card-stats")}
           </div>
           <div class="list-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
         </div>
@@ -522,7 +545,19 @@
 
   window.Favorites = Favorites;
 
+  // Zähler für "Meine Rezepte" (backend/stats.js): kind = "view" | "cooked".
+  // Mit Token, damit eigene Aufrufe der Autorin/des Autors nicht zählen. Fehler egal.
+  function countStat(recipeId, kind) {
+    try {
+      const headers = window.Auth?.isLoggedIn() ? { Authorization: `Bearer ${Auth.token()}` } : {};
+      fetch(`${API_BASE}/api/recipes/${encodeURIComponent(recipeId)}/${kind}`, { method: "POST", headers, keepalive: true }).catch(() => {});
+    } catch {
+      /* ignorieren */
+    }
+  }
+
   window.RecipeUI = {
+    countStat,
     esc,
     loadCategories,
     loadTags,
@@ -548,6 +583,8 @@
     highlight,
     listCardHTML,
     favButtonHTML,
+    statsHTML,
+    compactNum,
     syncFavButtons,
     bindSearchInput,
   };

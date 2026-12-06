@@ -103,7 +103,7 @@
   // ---------------------------------------
   // Hauptteil
   // ---------------------------------------
-  function init(recipe, checklist, startBtn) {
+  function init(recipe, checklist, startBtn, ingrChecklist) {
     const steps = (recipe.instructions || []).map((s, i) => ({
       // Automatische Titel ("Schritt 3") weglassen – die Nummer steht schon im Kreis
       title: s.title && !/^(Schritt|Step|Шаг)\s*\d+$/i.test(s.title.trim()) ? s.title : "",
@@ -112,9 +112,9 @@
     if (!steps.length || !startBtn) return;
 
     const ingredients = recipe.ingredients || [];
-    const ingrKey = `recipe777.ingr.${recipe.id}`;
     const timersKey = `recipe777.timers.${recipe.id}`;
-    const ingrDone = typeof loadStepProgress === "function" ? loadStepProgress(ingrKey) : new Set();
+    // Abgehakte Zutaten teilt sich der Kochmodus mit der Rezeptseite
+    const ingr = ingrChecklist || { isDone: () => false, toggle() {}, onChange() {} };
 
     let current = 0;
     let finished = false;
@@ -205,7 +205,8 @@
           <h2 class="cook-step-title">${esc(t("cook.doneTitle"))}</h2>
           <p class="cook-finish-text">${esc(t("cook.doneText"))}</p>
           <div class="cook-finish-actions">
-            <button type="button" class="cook-nav primary" data-cook="comment">${esc(t("cook.leaveComment"))}</button>
+            <button type="button" class="cook-nav primary" data-cook="photo">📸 ${esc(t("cook.sharePhoto"))}</button>
+            <button type="button" class="cook-nav" data-cook="comment">${esc(t("cook.leaveComment"))}</button>
             <button type="button" class="cook-nav" data-cook="close">${esc(t("cook.backToRecipe"))}</button>
           </div>
         </article>`;
@@ -243,6 +244,7 @@
         checklist?.setDone(current, true);
         if (current === steps.length - 1) {
           finished = true;
+          RecipeUI.countStat(recipe.id, "cooked"); // "So oft gekocht" für die Autorin/den Autor
           render(1);
           return;
         }
@@ -326,7 +328,7 @@
 
     function paintIngredients() {
       root.querySelectorAll(".cook-ingr").forEach((el) => {
-        const on = ingrDone.has(Number(el.dataset.ingr));
+        const on = ingr.isDone(Number(el.dataset.ingr));
         el.classList.toggle("done", on);
         el.setAttribute("aria-pressed", String(on));
       });
@@ -474,13 +476,9 @@
       const time = e.target.closest(".cook-time");
       if (time) return startTimer(Number(time.dataset.step), Number(time.dataset.part));
 
-      const ingr = e.target.closest(".cook-ingr");
-      if (ingr) {
-        const i = Number(ingr.dataset.ingr);
-        if (ingrDone.has(i)) ingrDone.delete(i);
-        else ingrDone.add(i);
-        if (typeof saveStepProgress === "function") saveStepProgress(ingrKey, ingrDone);
-        return paintIngredients();
+      const ingrBtn = e.target.closest(".cook-ingr");
+      if (ingrBtn) {
+        return ingr.toggle(Number(ingrBtn.dataset.ingr));
       }
 
       const action = e.target.closest("[data-cook]")?.dataset.cook;
@@ -488,7 +486,10 @@
       else if (action === "prev") go(-1);
       else if (action === "next") go(1);
       else if (action === "ingredients") showIngredients(ingrPanel.hidden);
-      else if (action === "comment") {
+      else if (action === "photo") {
+        close();
+        setTimeout(() => document.getElementById("cooked")?.scrollIntoView({ behavior: "smooth" }), 50);
+      } else if (action === "comment") {
         close();
         setTimeout(() => {
           document.getElementById("comments")?.scrollIntoView({ behavior: "smooth" });
@@ -547,6 +548,7 @@
     loadTimers();
     paintIngredientAmounts(window.Portions?.state.factor || 1);
     paintIngredients();
+    ingr.onChange(paintIngredients);
     if (timers.length) tick();
   }
 

@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (document.activeElement !== nameInput) nameInput.value = user.displayName;
     document.getElementById("verify-note").hidden = !!user.emailVerified;
     document.getElementById("notify-replies").checked = user.notifyReplies !== false;
+    document.getElementById("notify-recipes").checked = user.notifyRecipes !== false;
     document.getElementById("notify-hint").hidden = !!user.emailVerified;
     // Für Passwort-Manager: zu welchem Konto das Passwort gehört
     document.querySelectorAll('input[autocomplete="username"]').forEach((el) => (el.value = user.email));
@@ -66,27 +67,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Schalter speichert sofort
-  const notifyBox = document.getElementById("notify-replies");
+  // Schalter speichern sofort
   const notifyMsg = document.getElementById("notify-msg");
-  notifyBox.addEventListener("change", async () => {
-    const wanted = notifyBox.checked;
-    notifyBox.disabled = true;
-    notifyMsg.hidden = true;
-    let ok = false;
-    try {
-      const r = await Auth.api("/me", { method: "PATCH", body: { notifyReplies: wanted, lang: I18N.lang } });
-      if (r.ok) {
-        Auth.saveSession({ token: Auth.token(), user: r.data.user });
-        render(r.data.user);
-        ok = true;
-      }
-    } catch {}
-    if (!ok) notifyBox.checked = !wanted;
-    notifyMsg.textContent = t(ok ? "account.saved" : "auth.errServer");
-    notifyMsg.className = `form-msg ${ok ? "is-ok" : "is-error"}`;
-    notifyMsg.hidden = false;
-    notifyBox.disabled = false;
+  [
+    ["notify-replies", "notifyReplies"],
+    ["notify-recipes", "notifyRecipes"],
+  ].forEach(([elId, field]) => {
+    const notifyBox = document.getElementById(elId);
+    notifyBox.addEventListener("change", async () => {
+      const wanted = notifyBox.checked;
+      notifyBox.disabled = true;
+      notifyMsg.hidden = true;
+      let ok = false;
+      try {
+        const r = await Auth.api("/me", { method: "PATCH", body: { [field]: wanted, lang: I18N.lang } });
+        if (r.ok) {
+          Auth.saveSession({ token: Auth.token(), user: r.data.user });
+          render(r.data.user);
+          ok = true;
+        }
+      } catch {}
+      if (!ok) notifyBox.checked = !wanted;
+      notifyMsg.textContent = t(ok ? "account.saved" : "auth.errServer");
+      notifyMsg.className = `form-msg ${ok ? "is-ok" : "is-error"}`;
+      notifyMsg.hidden = false;
+      notifyBox.disabled = false;
+    });
   });
 
   handle("name-form", async () => {
