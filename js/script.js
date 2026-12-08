@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const card = document.createElement("a");
     card.className = "recipe-card snap-card";
-    card.href = `pages/recipe-detail.html?id=${encodeURIComponent(recipe.id)}`;
+    card.href = `pages/recipe-detail.html?id=${encodeURIComponent(recipe.id)}&lang=${I18N.lang}`;
     card.innerHTML = `
       <div class="card-media">${mediaHTML(recipe, "card-img")}${chipHTML(recipe.category)}</div>
       <div class="card-body">
@@ -228,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .slice(0, HOME_CATEGORY_COUNT)
           .map(
             (c) => `
-          <a class="category-card" href="pages/category.html?cat=${encodeURIComponent(c.id)}">
+          <a class="category-card" href="pages/category.html?cat=${encodeURIComponent(c.id)}&lang=${I18N.lang}">
             <span class="category-icon" aria-hidden="true">${esc(c.icon || "🍽️")}</span>
             <span class="category-name">${esc(I18N.catTitle(c))}</span>
           </a>`,

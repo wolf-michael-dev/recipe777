@@ -72,7 +72,7 @@
     };
 
     function render(error) {
-      const hint = loggedIn() ? t("note.private") : t("note.guestHint");
+      const hint = loggedIn() ? t("note.private") : t(window.PUBLIC_READONLY ? "note.localOnly" : "note.guestHint");
       if (editing) {
         box.innerHTML = `
           <div class="note-card editing">

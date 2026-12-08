@@ -5,7 +5,7 @@
 // Netlify-Domain aus – also per HTTPS, was WhatsApp & Co. erwarten,
 // auch solange das Backend selbst nur HTTP hat.
 
-const DEFAULT_API = "http://92.5.12.17:3000";
+const DEFAULT_API = "https://api.recipe777.com";
 
 const apiBase = () => {
   try {

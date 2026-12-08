@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /pages/admin.html
+Disallow: /pages/admin-login.html
+Disallow: /pages/admin-stats.html
+Disallow: /pages/moderation.html
+
+Sitemap: https://recipe777.com/sitemap.xml

@@ -32,9 +32,11 @@
       "error.backend": "Keine Verbindung zum Server.",
 
       // Seitentitel (Browser-Tab)
-      "title.home": "Recipe777",
-      "title.recipes": "Recipe777 - Kategorien",
+      "title.home": "Recipe777 – einfache Rezepte Schritt für Schritt",
+      "title.recipes": "Alle Rezepte nach Kategorien – Recipe777",
       "title.category": "Rezepte - Recipe777",
+      "title.categoryOf": "{cat} – Rezepte | Recipe777",
+      "title.recipeOf": "{title} – Rezept | Recipe777",
       "title.detail": "Recipe777 - Rezept",
       "title.login": "Anmelden - Recipe777",
       "title.admin": "Recipe777 - Verwaltung",
@@ -395,6 +397,7 @@
       "note.placeholder": "z. B. „Bei Oma war mehr Dill drin“ oder „nächstes Mal weniger Salz“",
       "note.private": "Nur du siehst diese Notiz – auf all deinen Geräten.",
       "note.guestHint": "Nur in diesem Browser gespeichert. Melde dich an, dann ist sie auf allen Geräten.",
+      "note.localOnly": "Nur in diesem Browser gespeichert.",
       "note.save": "Speichern",
       "note.cancel": "Abbrechen",
       "note.confirmDelete": "Notiz löschen?",
@@ -423,6 +426,7 @@
       "profile.settingsSub": "App-Optionen",
       "profile.legal": "Rechtliches",
       "profile.imprint": "Impressum",
+      "legal.germanOnly": "Rechtstexte gelten in deutscher Sprache.",
       "profile.imprintSub": "Rechtliche Informationen",
       "profile.privacy": "Datenschutz",
       "profile.privacySub": "Deine Privatsphäre",
@@ -726,9 +730,11 @@
       "unit.persons": "порц.",
       "error.backend": "Нет соединения с сервером.",
 
-      "title.home": "Recipe777",
-      "title.recipes": "Recipe777 - Категории",
+      "title.home": "Recipe777 – простые рецепты с пошаговым приготовлением",
+      "title.recipes": "Все рецепты по категориям – Recipe777",
       "title.category": "Рецепты - Recipe777",
+      "title.categoryOf": "{cat} – рецепты | Recipe777",
+      "title.recipeOf": "{title} – рецепт | Recipe777",
       "title.detail": "Recipe777 - Рецепт",
       "title.login": "Вход - Recipe777",
       "title.admin": "Recipe777 - Управление",
@@ -1083,6 +1089,7 @@
       "note.placeholder": "например, «у бабушки было больше укропа» или «в следующий раз меньше соли»",
       "note.private": "Эту заметку видишь только ты – на всех своих устройствах.",
       "note.guestHint": "Сохранено только в этом браузере. Войди в аккаунт – и заметка будет на всех устройствах.",
+      "note.localOnly": "Сохранено только в этом браузере.",
       "note.save": "Сохранить",
       "note.cancel": "Отмена",
       "note.confirmDelete": "Удалить заметку?",
@@ -1111,6 +1118,7 @@
       "profile.settingsSub": "Параметры приложения",
       "profile.legal": "Правовая информация",
       "profile.imprint": "Выходные данные",
+      "legal.germanOnly": "Юридические тексты действуют только на немецком языке.",
       "profile.imprintSub": "Юридическая информация",
       "profile.privacy": "Конфиденциальность",
       "profile.privacySub": "Твои личные данные",
@@ -1413,9 +1421,11 @@
       "unit.persons": "servings",
       "error.backend": "No connection to the server.",
 
-      "title.home": "Recipe777",
-      "title.recipes": "Recipe777 - Categories",
+      "title.home": "Recipe777 – easy step-by-step recipes",
+      "title.recipes": "All recipes by category – Recipe777",
       "title.category": "Recipes - Recipe777",
+      "title.categoryOf": "{cat} Recipes | Recipe777",
+      "title.recipeOf": "{title} – Recipe | Recipe777",
       "title.detail": "Recipe777 - Recipe",
       "title.login": "Sign in - Recipe777",
       "title.admin": "Recipe777 - Admin",
@@ -1770,6 +1780,7 @@
       "note.placeholder": "e.g. “Grandma used more dill” or “less salt next time”",
       "note.private": "Only you can see this note – on all your devices.",
       "note.guestHint": "Saved in this browser only. Sign in to have it on all your devices.",
+      "note.localOnly": "Saved in this browser only.",
       "note.save": "Save",
       "note.cancel": "Cancel",
       "note.confirmDelete": "Delete this note?",
@@ -1798,6 +1809,7 @@
       "profile.settingsSub": "App options",
       "profile.legal": "Legal",
       "profile.imprint": "Imprint",
+      "legal.germanOnly": "Legal texts are only available and binding in German.",
       "profile.imprintSub": "Legal information",
       "profile.privacy": "Privacy",
       "profile.privacySub": "Your privacy",
@@ -2111,9 +2123,29 @@
     return FALLBACK;
   }
 
-  // Gespeicherte Wahl hat Vorrang, sonst Browsersprache
-  const isFirstVisit = savedLang() === null;
-  const detectLang = () => savedLang() || browserLang();
+  // Sprache aus dem Link (?lang=ru), z. B. von Pinterest, Google oder einem
+  // geteilten Rezept: Jede Sprachversion hat so ihre eigene Adresse.
+  function urlLang() {
+    try {
+      const v = new URLSearchParams(location.search).get("lang");
+      return SUPPORTED.includes(v) ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Reihenfolge: Link > gespeicherte Wahl > Browsersprache.
+  // Erster Besuch über einen Link mit ?lang=: diese Sprache merken, kein Auswahlfenster.
+  const fromUrl = urlLang();
+  const isFirstVisit = savedLang() === null && !fromUrl;
+  if (fromUrl && savedLang() === null) {
+    try {
+      localStorage.setItem("appLang", fromUrl);
+    } catch (e) {
+      /* localStorage blockiert */
+    }
+  }
+  const detectLang = () => fromUrl || savedLang() || browserLang();
 
   let lang = detectLang();
 
@@ -2159,6 +2191,16 @@
       localStorage.setItem("appLang", newLang);
     } catch (e) {
       /* Auswahl gilt dann nur bis zum Neuladen */
+    }
+    // ?lang= in der Adresse mitziehen, sonst gewinnt beim Neuladen wieder die alte Sprache
+    try {
+      const url = new URL(location.href);
+      if (url.searchParams.has("lang") && url.searchParams.get("lang") !== newLang) {
+        url.searchParams.set("lang", newLang);
+        history.replaceState(history.state, "", url);
+      }
+    } catch (e) {
+      /* file:// o. Ä. */
     }
     apply();
     document.dispatchEvent(new CustomEvent("languagechange", { detail: { lang } }));
@@ -2255,7 +2297,12 @@
 
   function init() {
     apply();
-    if (isFirstVisit) showWelcome();
+    // Suchmaschinen kommen immer "zum ersten Mal" – ihnen kein Fenster über den Inhalt legen
+    // (Googlebot/2.1, bingbot/2.0, YandexBot/3.0, Pinterestbot/1.0 … – "bot/" statt "bot", sonst trifft es z. B. CUBOT-Handys)
+    const isCrawler = /bot\/|crawler|spider|slurp|google-inspectiontool|lighthouse|facebookexternalhit/i.test(
+      navigator.userAgent || "",
+    );
+    if (isFirstVisit && !isCrawler) showWelcome();
   }
 
   // Seite sofort übersetzen (Skript steht am Ende von <body>)

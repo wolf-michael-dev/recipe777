@@ -1118,3 +1118,20 @@ mark {
 .recipe-stats > span { white-space: nowrap; }
 .list-card-stats { margin-top: -2px; }
 .card-stats { margin-top: 8px; }
+
+/* =========================================
+   Nur-Lesen-Modus (config.js: PUBLIC_READONLY) – alles rund um Konten ausblenden
+   ========================================= */
+html.readonly #creator-card,
+html.readonly #account-card,
+html.readonly #detail-author,
+html.readonly #comments,
+html.readonly #cooked,
+html.readonly a[href*="login.html"]:not([href*="admin-login.html"]),
+html.readonly a[href*="account.html"],
+html.readonly a[href*="submit-recipe.html"],
+html.readonly a[href*="my-recipes.html"],
+html.readonly a[href*="author.html"],
+html.readonly a[href*="rules.html"] {
+  display: none !important;
+}

@@ -10,6 +10,7 @@
 
   function init(recipe) {
     const section = document.getElementById("cooked");
+    if (window.PUBLIC_READONLY) return section?.remove(); // Nur-Lesen-Modus (config.js)
     if (!section) return;
     const grid = document.getElementById("cooked-grid");
     const compose = document.getElementById("cooked-compose");

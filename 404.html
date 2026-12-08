@@ -1,0 +1,124 @@
+<!doctype html>
+<!--
+  Seite für nicht gefundene Adressen. Netlify zeigt sie automatisch (Status 404)
+  für jede Adresse, die es nicht gibt – egal wie tief der Pfad ist. Deshalb hier
+  nur absolute Pfade (/css/…), nicht ../css/…
+  Eigenständig: kein i18n.js/navbar.js, die Texte stehen unten im Skript.
+-->
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Seite nicht gefunden – Recipe777</title>
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+      .nf {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 24px;
+        text-align: center;
+        box-sizing: border-box;
+      }
+      .nf-icon {
+        width: 96px;
+        height: 96px;
+        margin-bottom: 20px;
+      }
+      .nf-code {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--accent);
+      }
+      .nf h1 {
+        margin: 8px 0 10px;
+        font-size: 1.6rem;
+        line-height: 1.25;
+      }
+      .nf p.nf-text {
+        max-width: 360px;
+        margin: 0;
+        color: var(--text-muted);
+        line-height: 1.5;
+      }
+      .nf .empty-action.primary {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="nf">
+      <img class="nf-icon" src="/favicon.svg" alt="" />
+      <p class="nf-code">404</p>
+      <h1 id="nf-title">Diese Seite gibt es nicht</h1>
+      <p class="nf-text" id="nf-text">
+        Vielleicht wurde das Rezept entfernt oder der Link ist falsch. Schau dich doch bei unseren anderen Rezepten um!
+      </p>
+      <div class="empty-actions">
+        <a class="empty-action primary" id="nf-home" href="/">Zur Startseite</a>
+        <a class="empty-action" id="nf-recipes" href="/pages/recipes.html">Alle Rezepte</a>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var TEXT = {
+          de: {
+            doc: "Seite nicht gefunden – Recipe777",
+            title: "Diese Seite gibt es nicht",
+            text: "Vielleicht wurde das Rezept entfernt oder der Link ist falsch. Schau dich doch bei unseren anderen Rezepten um!",
+            home: "Zur Startseite",
+            recipes: "Alle Rezepte",
+          },
+          ru: {
+            doc: "Страница не найдена – Recipe777",
+            title: "Такой страницы нет",
+            text: "Возможно, рецепт удалили или ссылка неверная. Загляните в другие наши рецепты!",
+            home: "На главную",
+            recipes: "Все рецепты",
+          },
+          en: {
+            doc: "Page not found – Recipe777",
+            title: "This page doesn’t exist",
+            text: "The recipe may have been removed, or the link is wrong. Have a look at our other recipes!",
+            home: "Go to homepage",
+            recipes: "All recipes",
+          },
+        };
+        // Sprache wie auf der übrigen Seite: ?lang= > gespeicherte Wahl > Browser
+        var lang = null;
+        try {
+          lang = new URLSearchParams(location.search).get("lang");
+          if (!TEXT[lang]) lang = localStorage.getItem("appLang");
+        } catch (e) {}
+        if (!TEXT[lang]) {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+          for (var i = 0; i < list.length && !TEXT[lang]; i++) lang = String(list[i]).slice(0, 2).toLowerCase();
+        }
+        if (!TEXT[lang]) lang = "en";
+
+        var t = TEXT[lang];
+        document.documentElement.lang = lang;
+        document.title = t.doc;
+        document.getElementById("nf-title").textContent = t.title;
+        document.getElementById("nf-text").textContent = t.text;
+        var home = document.getElementById("nf-home");
+        var recipes = document.getElementById("nf-recipes");
+        home.textContent = t.home;
+        recipes.textContent = t.recipes;
+        home.href = "/?lang=" + lang;
+        recipes.href = "/pages/recipes.html?lang=" + lang;
+      })();
+    </script>
+  </body>
+</html>

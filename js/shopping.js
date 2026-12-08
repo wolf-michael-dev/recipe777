@@ -204,7 +204,7 @@
         .map(
           (r) => `
           <span class="shop-recipe">
-            <a href="recipe-detail.html?id=${r.id}">${esc(ui[r.id].title)}</a>
+            <a href="recipe-detail.html?id=${r.id}&lang=${I18N.lang}">${esc(ui[r.id].title)}</a>
             <span class="shop-recipe-meta">${r.portions ? `${r.portions} ${esc(t("unit.persons"))}` : ""}</span>
             <button type="button" class="shop-recipe-remove" data-remove="${r.id}" aria-label="${esc(t("shop.removeRecipe", { title: ui[r.id].title }))}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>

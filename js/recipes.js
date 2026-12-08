@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function categoryItemHTML(cat, query) {
     return `
-      <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="list-item">
+      <a href="category.html?cat=${encodeURIComponent(cat.id)}&lang=${I18N.lang}" class="list-item">
         <div class="item-info">
           <h3 class="item-title">${highlight(I18N.catTitle(cat), query)}</h3>
           <span class="item-count" style="color: ${esc(cat.color)};">${t("recipes.viewRecipes")}</span>

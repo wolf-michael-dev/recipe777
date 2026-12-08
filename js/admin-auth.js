@@ -84,7 +84,8 @@
   const pagesPrefix = location.pathname.includes("/pages/") ? "" : "pages/";
 
   function toLogin() {
-    location.href = `${pagesPrefix}login.html`;
+    // Im Nur-Lesen-Modus gibt es nur den Admin-Passwort-Login
+    location.href = `${pagesPrefix}${window.PUBLIC_READONLY ? "admin-login.html" : "login.html"}`;
   }
 
   async function authFetch(url, options = {}) {

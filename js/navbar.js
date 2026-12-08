@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let activeId = "nav-home";
       // Profil-Seiten zuerst prüfen: "my-recipes" enthält auch "recipes"
       const profilePages = ["profile", "my-recipes", "favorites", "shopping", "settings", "login", "account",
-        "moderation", "submit-recipe", "rules", "forgot-password", "verify-email", "admin"];
+        "moderation", "submit-recipe", "rules", "forgot-password", "verify-email", "admin", "impressum", "datenschutz"];
       if (profilePages.some((p) => path.includes(p))) {
         activeId = "nav-profile";
       } else if (path.includes("recipes") || path.includes("author") || path.includes("category") || path.includes("recipe-detail")) {

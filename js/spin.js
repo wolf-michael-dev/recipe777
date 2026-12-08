@@ -101,7 +101,7 @@
         spinning = false;
         spinBtn.disabled = false;
         box.classList.add("landed");
-        openLink.href = `pages/recipe-detail.html?id=${winner.id}`;
+        openLink.href = `pages/recipe-detail.html?id=${winner.id}&lang=${I18N.lang}`;
         result.hidden = false;
         spinBtn.querySelector("span").textContent = t("spin.again");
         if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(30);

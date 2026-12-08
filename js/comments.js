@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const recipeId = new URLSearchParams(location.search).get("id");
   const section = document.getElementById("comments");
   if (!recipeId || !section) return;
+  if (window.PUBLIC_READONLY) return section.remove(); // Nur-Lesen-Modus (config.js)
 
   const t = I18N.t;
   const esc = RecipeUI.esc;

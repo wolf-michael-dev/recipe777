@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (cat) {
           titleShown = true;
           headerTitle.textContent = `${cat.icon || ""} ${I18N.catTitle(cat)}`.trim();
-          document.title = `${I18N.catTitle(cat)} - Recipe777`;
+          document.title = I18N.t("title.categoryOf", { cat: I18N.catTitle(cat) });
         }
       })
       .catch(() => {});

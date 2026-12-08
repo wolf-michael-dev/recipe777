@@ -96,7 +96,7 @@
 
   function mediaHTML(recipe, imgClass) {
     if (recipe.imageUrl) {
-      return `<img src="${esc(thumbUrl(recipe.imageUrl))}" alt="" class="${imgClass}" loading="lazy" decoding="async" />`;
+      return `<img src="${esc(thumbUrl(recipe.imageUrl))}" alt="${esc(recipe.title || "")}" class="${imgClass}" loading="lazy" decoding="async" />`;
     }
     const s = styleFor(recipe.category);
     return `<div class="card-placeholder" style="--cat-color: ${s.color}" aria-hidden="true"><span>${s.emoji}</span></div>`;
@@ -275,7 +275,7 @@
     return `
       <div class="list-card-wrap">
       ${favButtonHTML(recipe.id, "on-image")}
-      <a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="list-card">
+      <a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}&lang=${I18N.lang}" class="list-card">
         <div class="list-card-image-wrapper">
           ${mediaHTML(recipe, "list-card-img")}
           ${showChip ? chipHTML(recipe.category) : ""}

@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 1. Titel & Meta-Werte setzen
     const titleEl = document.getElementById("detail-title");
     titleEl.textContent = recipe.title;
-    document.title = `${recipe.title} - Recipe777`;
+    document.title = I18N.t("title.recipeOf", { title: recipe.title });
 
     // Übersetzung fehlt? Dann kommt das Original – Sprache markieren und Hinweis zeigen
     if (!recipe.translated) {
@@ -203,6 +203,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const imgEl = document.getElementById("detail-img");
     if (recipe.imageUrl) {
       imgEl.src = recipe.imageUrl;
+      imgEl.alt = recipe.title;
     } else {
       // Kein Foto: Platzhalter in Kategoriefarbe statt Standardbild
       imgEl.remove();
