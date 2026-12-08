@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  Ersatzseite ohne Internet. Der Service Worker (sw.js) zeigt sie, wenn eine
+  Seite offline nicht im Cache liegt. Absolute Pfade, eigenständig (Texte unten).
+-->
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Offline – Recipe777</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#f2f2f7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Recipe777" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+      .nf {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 24px;
+        text-align: center;
+        box-sizing: border-box;
+      }
+      .nf-icon {
+        width: 96px;
+        height: 96px;
+        margin-bottom: 20px;
+      }
+      .nf-code {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--accent);
+      }
+      .nf h1 {
+        margin: 8px 0 10px;
+        font-size: 1.6rem;
+        line-height: 1.25;
+      }
+      .nf p.nf-text {
+        max-width: 360px;
+        margin: 0;
+        color: var(--text-muted);
+        line-height: 1.5;
+      }
+      .nf .empty-action.primary {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="nf">
+      <img class="nf-icon" src="/favicon.svg" alt="" />
+      <p class="nf-code">OFFLINE</p>
+      <h1 id="nf-title">Keine Internetverbindung</h1>
+      <p class="nf-text" id="nf-text">
+        Diese Seite ist noch nicht auf deinem Gerät gespeichert. Rezepte, die du schon einmal geöffnet hast, kannst du auch offline ansehen.
+      </p>
+      <div class="empty-actions">
+        <button type="button" class="empty-action primary" id="nf-retry" onclick="location.reload()">Erneut versuchen</button>
+        <a class="empty-action" id="nf-home" href="/">Zur Startseite</a>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var TEXT = {
+          de: {
+            doc: "Offline – Recipe777",
+            title: "Keine Internetverbindung",
+            text: "Diese Seite ist noch nicht auf deinem Gerät gespeichert. Rezepte, die du schon einmal geöffnet hast, kannst du auch offline ansehen.",
+            retry: "Erneut versuchen",
+            home: "Zur Startseite",
+          },
+          ru: {
+            doc: "Нет сети – Recipe777",
+            title: "Нет подключения к интернету",
+            text: "Эта страница ещё не сохранена на устройстве. Рецепты, которые ты уже открывал, можно смотреть и без интернета.",
+            retry: "Попробовать снова",
+            home: "На главную",
+          },
+          en: {
+            doc: "Offline – Recipe777",
+            title: "No internet connection",
+            text: "This page isn’t saved on your device yet. Recipes you’ve opened before are available offline too.",
+            retry: "Try again",
+            home: "Go to homepage",
+          },
+        };
+        // Sprache wie auf der übrigen Seite: ?lang= > gespeicherte Wahl > Browser
+        var lang = null;
+        try {
+          lang = new URLSearchParams(location.search).get("lang");
+          if (!TEXT[lang]) lang = localStorage.getItem("appLang");
+        } catch (e) {}
+        if (!TEXT[lang]) {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+          for (var i = 0; i < list.length && !TEXT[lang]; i++) lang = String(list[i]).slice(0, 2).toLowerCase();
+        }
+        if (!TEXT[lang]) lang = "en";
+
+        var t = TEXT[lang];
+        document.documentElement.lang = lang;
+        document.title = t.doc;
+        document.getElementById("nf-title").textContent = t.title;
+        document.getElementById("nf-text").textContent = t.text;
+        var home = document.getElementById("nf-home");
+        document.getElementById("nf-retry").textContent = t.retry;
+        home.textContent = t.home;
+        home.href = "/?lang=" + lang;
+      })();
+    </script>
+  </body>
+</html>

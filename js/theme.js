@@ -25,6 +25,9 @@
     const root = document.documentElement;
     root.dataset.theme = resolved;
     root.style.colorScheme = resolved;
+    // Farbe der Statusleiste (installierte App, Android-Browser) passend zum Design
+    const bar = document.querySelector('meta[name="theme-color"]');
+    if (bar) bar.setAttribute("content", resolved === "dark" ? "#000000" : "#f2f2f7");
   }
 
   // Bei "Auto" dem System live folgen

@@ -27,6 +27,42 @@ document.addEventListener("DOMContentLoaded", async () => {
   let categoriesData = [];
 
   // =====================================
+  // TABS (Adresse: #recipes, #new, #categories, #tags)
+  // =====================================
+  const TABS = ["recipes", "new", "categories", "tags"];
+  const TAB_TITLES = {
+    recipes: "admin.tabRecipesTitle",
+    new: editId ? "admin.editTitle" : "admin.addTitle",
+    categories: "admin.manageCats",
+    tags: "admin.manageTags",
+  };
+  if (editId) {
+    const newLink = document.getElementById("tab-new-link");
+    if (newLink) newLink.textContent = I18N.t("admin.tabEdit");
+  }
+  function showTab(name) {
+    if (!TABS.includes(name)) name = editId ? "new" : "recipes";
+    TABS.forEach((t) => {
+      const panel = document.getElementById(`tab-${t}`);
+      if (panel) panel.hidden = t !== name;
+      const link = document.querySelector(`.admin-tab[data-tab="${t}"]`);
+      link?.classList.toggle("active", t === name);
+      link?.setAttribute("aria-selected", String(t === name));
+    });
+    if (headerTitle) headerTitle.textContent = I18N.t(TAB_TITLES[name]);
+    if (name === "recipes" && matchMedia("(hover: hover)").matches) document.getElementById("recipe-search")?.focus({ preventScroll: true });
+  }
+  // "+ Neu" während der Bearbeitung: leeres Formular statt des bearbeiteten Rezepts
+  document.getElementById("tab-new-link")?.addEventListener("click", (e) => {
+    if (editId && location.hash === "#new") {
+      e.preventDefault();
+      location.href = "admin.html#new";
+    }
+  });
+  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+  showTab(location.hash.slice(1));
+
+  // =====================================
   // KATEGORIEN LOGIK
   // =====================================
   async function loadAdminCategories() {
@@ -492,63 +528,146 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  // =====================================
+  // REZEPT-ÜBERSICHT (Tab "Rezepte")
+  // =====================================
+  const searchInput = document.getElementById("recipe-search");
+  const filterCat = document.getElementById("recipe-filter-cat");
+  const filterLang = document.getElementById("recipe-filter-lang");
+  const sortSelect = document.getElementById("recipe-sort");
+  const summaryEl = document.getElementById("recipe-summary");
+  const countEl = document.getElementById("recipe-count");
+  let allRecipes = [];
+
+  const catById = (id) => categoriesData.find((c) => c.id === id);
+  const missingLangs = (r) => I18N.supported.filter((l) => !(r.languages || []).includes(l));
+  const fmtNum = (n) => Number(n || 0).toLocaleString(I18N.lang);
+
+  function fillCategoryFilter() {
+    if (!filterCat) return;
+    const current = filterCat.value;
+    filterCat.innerHTML =
+      `<option value="">${esc(I18N.t("admin.filterCatAll"))}</option>` +
+      categoriesData
+        .map((c) => {
+          const n = allRecipes.filter((r) => r.category === c.id).length;
+          return `<option value="${esc(c.id)}">${esc(c.icon || "")} ${esc(I18N.catTitle(c))} (${n})</option>`;
+        })
+        .join("");
+    filterCat.value = current;
+  }
+
+  function filteredRecipes() {
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    const cat = filterCat?.value || "";
+    const extra = filterLang?.value || "";
+    const list = allRecipes.filter((r) => {
+      if (cat && r.category !== cat) return false;
+      if (extra === "missing" && missingLangs(r).length === 0) return false;
+      if (extra === "noimage" && r.imageUrl) return false;
+      if (!q) return true;
+      const hay = [r.title, ...(r.otherTitles || []), String(r.id)].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+    const by = {
+      new: (a, b) => b.id - a.id,
+      old: (a, b) => a.id - b.id,
+      az: (a, b) => String(a.title).localeCompare(String(b.title), I18N.lang),
+      views: (a, b) => (b.views || 0) - (a.views || 0),
+      likes: (a, b) => (b.likes || 0) - (a.likes || 0),
+    };
+    return list.sort(by[sortSelect?.value] || by.new);
+  }
+
+  function renderRecipeList() {
+    if (!adminRecipeList) return;
+    const list = filteredRecipes();
+    const missing = allRecipes.filter((r) => missingLangs(r).length).length;
+    const noImage = allRecipes.filter((r) => !r.imageUrl).length;
+    if (countEl) countEl.textContent = allRecipes.length ? String(allRecipes.length) : "";
+    if (summaryEl) {
+      summaryEl.textContent = I18N.t("admin.recipeSummary", {
+        shown: list.length,
+        total: allRecipes.length,
+        missing,
+        noImage,
+      });
+    }
+
+    if (allRecipes.length === 0) {
+      adminRecipeList.innerHTML = `<p class="empty-note">${esc(I18N.t("admin.noRecipes"))}</p>`;
+      return;
+    }
+    if (list.length === 0) {
+      adminRecipeList.innerHTML = `<p class="empty-note">${esc(I18N.t("admin.noMatches"))}</p>`;
+      return;
+    }
+
+    adminRecipeList.innerHTML = list
+      .map((r) => {
+        const cat = catById(r.category);
+        const thumb = r.imageUrl
+          ? `<img src="${esc(r.imageUrl)}" alt="" loading="lazy" />`
+          : `<span aria-hidden="true">${esc(cat?.icon || "🍽")}</span>`;
+        const badges = I18N.supported
+          .map((l) => `<span class="lang-badge${(r.languages || []).includes(l) ? "" : " missing"}">${l.toUpperCase()}</span>`)
+          .join("");
+        return `
+        <article class="admin-recipe-row">
+          <a class="admin-recipe-thumb" href="recipe-detail.html?id=${r.id}&lang=${I18N.lang}" tabindex="-1">${thumb}</a>
+          <div class="admin-recipe-info">
+            <a class="admin-recipe-title" href="recipe-detail.html?id=${r.id}&lang=${I18N.lang}" lang="${esc(r.lang)}">${esc(r.title)}</a>
+            <span class="admin-recipe-meta">
+              #${r.id} · ${esc(cat ? I18N.catTitle(cat) : r.category)} · ${r.prepTime} ${esc(I18N.t("unit.min"))}
+              · <span title="${esc(I18N.t("admin.statViews"))}">👁 ${fmtNum(r.views)}</span>
+              · <span title="${esc(I18N.t("admin.statLikes"))}">♥ ${fmtNum(r.likes)}</span>
+              ${r.imageUrl ? "" : `· <span class="warn">${esc(I18N.t("admin.noImage"))}</span>`}
+            </span>
+            <span class="lang-badges">${badges}</span>
+          </div>
+          <div class="admin-recipe-actions">
+            <a class="tag-btn soft" href="admin.html?edit=${r.id}#new">${esc(I18N.t("common.edit"))}</a>
+            <button type="button" class="tag-btn danger" data-delete="${r.id}" data-title="${esc(r.title)}">${esc(I18N.t("common.delete"))}</button>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
   async function loadAdminRecipes() {
     if (!adminRecipeList) return;
     try {
       const res = await fetch(`${API_BASE}/api/recipes?lang=${I18N.lang}`);
-      const recipes = await res.json();
-
-      if (recipes.length === 0) {
-        adminRecipeList.innerHTML =
-          `<p style='color: var(--text-muted);'>${I18N.t("admin.noRecipes")}</p>`;
-        return;
-      }
-
-      adminRecipeList.innerHTML = recipes
-        .map(
-          (r) => `
-        <div class="admin-cat-row" style="background: var(--card-bg); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
-          <div>
-            <strong style="font-size: 1rem; color: var(--text-main); display: block;" lang="${esc(r.lang)}">${esc(r.title)}</strong>
-            <span style="font-size: 0.8rem; color: var(--text-muted);">${r.prepTime} ${I18N.t("unit.min")} • ${esc(r.category)}</span>
-            <span class="lang-badges">${I18N.supported
-              .map((l) => `<span class="lang-badge${r.languages.includes(l) ? "" : " missing"}">${l.toUpperCase()}</span>`)
-              .join("")}</span>
-          </div>
-          <div class="admin-cat-actions" style="display: flex; gap: 8px;">
-            <a href="admin.html?edit=${r.id}" style="background: var(--accent-soft); border: 1px solid var(--accent-soft); color: var(--accent); padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
-              ${I18N.t("common.edit")}
-            </a>
-            <button onclick="deleteRecipe(${r.id})" style="background: var(--danger-soft); border: 1px solid var(--danger-soft); color: var(--danger); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">
-              ${I18N.t("common.delete")}
-            </button>
-          </div>
-        </div>
-      `
-        )
-        .join("");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      allRecipes = await res.json();
+      fillCategoryFilter();
+      renderRecipeList();
     } catch (err) {
-      adminRecipeList.innerHTML =
-        `<p style='color: var(--danger);'>${I18N.t("admin.loadRecipesError")}</p>`;
+      adminRecipeList.innerHTML = `<p style="color: var(--danger);">${esc(I18N.t("admin.loadRecipesError"))}</p>`;
     }
   }
 
-  window.deleteRecipe = async (id) => {
-    if (!confirm(I18N.t("admin.confirmDeleteRecipe")))
-      return;
+  [searchInput, filterCat, filterLang, sortSelect].forEach((el) =>
+    el?.addEventListener(el === searchInput ? "input" : "change", renderRecipeList),
+  );
 
+  adminRecipeList?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-delete]");
+    if (!btn) return;
+    const id = Number(btn.dataset.delete);
+    if (!confirm(`${btn.dataset.title}\n\n${I18N.t("admin.confirmDeleteRecipe")}`)) return;
+    btn.disabled = true;
     try {
       const res = await AdminAuth.fetch(`${API_BASE}/api/recipes/${id}`, { method: "DELETE" });
-
-      if (res.ok) {
-        loadAdminRecipes();
-      } else {
-        alert(I18N.t("admin.deleteFailed"));
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      allRecipes = allRecipes.filter((r) => r.id !== id);
+      fillCategoryFilter();
+      renderRecipeList();
     } catch (err) {
-      alert(I18N.t("admin.deleteServerError"));
+      btn.disabled = false;
+      if (err.message !== "Nicht angemeldet") alert(I18N.t("admin.deleteFailed"));
     }
-  };
+  });
 
   function resetButton() {
     submitBtn.disabled = false;
@@ -666,7 +785,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  loadAdminCategories();
+  await loadAdminCategories();
   loadAdminTags();
   loadAdminRecipes();
 });

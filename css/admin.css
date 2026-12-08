@@ -500,3 +500,178 @@ input[type="file"]::file-selector-button:hover {
 .admin-cat-row > div:first-child { min-width: 0; flex: 1 1 180px; }
 .admin-cat-actions { flex-wrap: wrap; }
 .admin-cat-actions button { min-height: 38px; }
+
+/* =========================================
+   TABS (Rezepte · Neu · Kategorien · Tags)
+   ========================================= */
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 20px;
+  background: var(--surface-2);
+  border-radius: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.admin-tab {
+  flex: 1 0 auto;
+  text-align: center;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-tab.active {
+  background: var(--card-bg);
+  color: var(--text-main);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.admin-tab-count {
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+/* =========================================
+   REZEPT-ÜBERSICHT
+   ========================================= */
+.recipe-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.recipe-toolbar input,
+.recipe-toolbar select {
+  flex: 1 1 150px;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.recipe-toolbar input {
+  flex: 2 1 220px;
+}
+
+.recipe-summary {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+
+.admin-recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-recipe-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+}
+
+.admin-recipe-thumb {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  font-size: 1.6rem;
+  text-decoration: none;
+}
+
+.admin-recipe-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-recipe-info {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-recipe-title {
+  font-weight: 700;
+  color: var(--text-main);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-recipe-title:hover {
+  text-decoration: underline;
+}
+
+.admin-recipe-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.admin-recipe-meta .warn {
+  color: var(--danger);
+}
+
+.admin-recipe-info .lang-badges {
+  margin-left: 0;
+}
+
+.admin-recipe-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.admin-recipe-actions .tag-btn {
+  text-decoration: none;
+  font-size: 0.85rem;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.empty-note {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 24px 0;
+}
+
+/* Die Überschrift steht schon oben in der Kopfzeile */
+.admin-tab-panel > h2 {
+  display: none;
+}
+
+/* Schmale Handys: alle vier Tabs passen in eine Zeile */
+@media (max-width: 420px) {
+  .admin-tab {
+    flex: 1 1 auto;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+  }
+}

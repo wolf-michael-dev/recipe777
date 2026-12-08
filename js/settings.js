@@ -99,4 +99,55 @@ document.addEventListener("DOMContentLoaded", () => {
       location.href = AdminAuth.isLoggedIn() ? "admin.html" : "admin-login.html";
     }
   });
+
+  // =====================================
+  // App installieren (PWA, siehe js/pwa.js)
+  // =====================================
+  const installBtn = document.getElementById("install-app");
+  const installSheet = document.getElementById("install-sheet");
+  const installBackdrop = document.getElementById("install-backdrop");
+  const installSteps = document.getElementById("install-steps");
+
+  function renderInstall() {
+    if (!installBtn || !window.PWA) return;
+    installBtn.hidden = PWA.mode() === "installed";
+  }
+
+  function openInstallSheet(mode) {
+    const keys = mode === "ios" ? ["pwa.ios1", "pwa.ios2", "pwa.ios3"] : ["pwa.manual1", "pwa.manual2"];
+    installSteps.innerHTML = keys.map((k) => `<li>${I18N.t(k)}</li>`).join("");
+    installSheet.hidden = false;
+    installBackdrop.hidden = false;
+    requestAnimationFrame(() => {
+      installSheet.classList.add("open");
+      installBackdrop.classList.add("open");
+    });
+  }
+
+  function closeInstallSheet() {
+    installSheet.classList.remove("open");
+    installBackdrop.classList.remove("open");
+    setTimeout(() => {
+      installSheet.hidden = true;
+      installBackdrop.hidden = true;
+    }, 250);
+    installBtn?.focus();
+  }
+
+  installBtn?.addEventListener("click", async () => {
+    const mode = PWA.mode();
+    if (mode === "prompt") {
+      await PWA.install();
+      renderInstall();
+    } else if (mode !== "installed") {
+      openInstallSheet(mode);
+    }
+  });
+  installBackdrop?.addEventListener("click", closeInstallSheet);
+  document.getElementById("install-close")?.addEventListener("click", closeInstallSheet);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && installSheet && !installSheet.hidden) closeInstallSheet();
+  });
+  window.PWA?.onChange(renderInstall);
+  renderInstall();
 });

@@ -7,8 +7,15 @@
     <link rel="icon" href="../favicon.ico" sizes="48x48" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#f2f2f7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Recipe777" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title data-i18n="title.admin">Admin Panel - Recipe777</title>
     <script src="../js/theme.js"></script>
+    <script src="../js/pwa.js" defer></script>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/admin.css" />
@@ -24,6 +31,39 @@
     </header>
 
     <main class="form-container">
+      <!-- Bereiche des Admin-Panels (admin.js schaltet um, Adresse: #recipes, #new, #categories, #tags) -->
+      <nav class="admin-tabs" role="tablist" aria-label="Admin">
+        <a href="#recipes" class="admin-tab" role="tab" data-tab="recipes"><span data-i18n="admin.tabRecipes">Rezepte</span> <span class="admin-tab-count" id="recipe-count"></span></a>
+        <a href="#new" class="admin-tab" role="tab" data-tab="new" id="tab-new-link" data-i18n="admin.tabNew">+ Neu</a>
+        <a href="#categories" class="admin-tab" role="tab" data-tab="categories" data-i18n="admin.tabCategories">Kategorien</a>
+        <a href="#tags" class="admin-tab" role="tab" data-tab="tags" data-i18n="admin.tabTags">Tags</a>
+      </nav>
+
+      <!-- Übersicht aller veröffentlichten Rezepte -->
+      <section class="admin-manage-section admin-tab-panel" id="tab-recipes" hidden>
+        <div class="recipe-toolbar">
+          <input type="search" id="recipe-search" placeholder="Suchen…" data-i18n-placeholder="admin.searchPh" aria-label="Suchen" data-i18n-aria-label="admin.searchPh" />
+          <select id="recipe-filter-cat" aria-label="Kategorie" data-i18n-aria-label="admin.fCategory"></select>
+          <select id="recipe-filter-lang" aria-label="Sprachen" data-i18n-aria-label="admin.filterLang">
+            <option value="" data-i18n="admin.filterLangAll">Alle Sprachen</option>
+            <option value="missing" data-i18n="admin.filterLangMissing">Übersetzung fehlt</option>
+            <option value="noimage" data-i18n="admin.filterNoImage">Ohne Bild</option>
+          </select>
+          <select id="recipe-sort" aria-label="Sortieren" data-i18n-aria-label="admin.sort">
+            <option value="new" data-i18n="admin.sortNew">Neueste zuerst</option>
+            <option value="old" data-i18n="admin.sortOld">Älteste zuerst</option>
+            <option value="az" data-i18n="admin.sortAz">A–Z</option>
+            <option value="views" data-i18n="admin.sortViews">Meiste Aufrufe</option>
+            <option value="likes" data-i18n="admin.sortLikes">Meiste Likes</option>
+          </select>
+        </div>
+        <p class="recipe-summary" id="recipe-summary" role="status"></p>
+        <div id="admin-recipe-list" class="admin-recipe-list">
+          <p style="color: var(--text-muted)" data-i18n="category.loading">Lade Rezepte...</p>
+        </div>
+      </section>
+
+      <div class="admin-tab-panel" id="tab-new" hidden>
       <!-- Eingereichtes Rezept eines Nutzers (admin.js) -->
       <div class="verify-note review-banner" id="review-banner" hidden>
         <span id="review-text"></span>
@@ -105,33 +145,9 @@
         <button type="submit" class="submit-btn" id="submit-btn" data-i18n="admin.save">Speichern</button>
       </form>
 
-      <!-- Trennlinie & Verwaltungsliste Rezepte -->
-      <hr
-        style="
-          border: 0;
-          border-top: 1px solid var(--border-color);
-          margin: 40px 0;
-        "
-      />
-      <section class="admin-manage-section">
-        <h2 style="font-size: 1.2rem; margin-bottom: 16px" data-i18n="admin.manageRecipes">Bestehende Rezepte verwalten</h2>
-        <div
-          id="admin-recipe-list"
-          style="display: flex; flex-direction: column; gap: 12px"
-        >
-          <p style="color: var(--text-muted)" data-i18n="category.loading">Lade Rezepte...</p>
-        </div>
-      </section>
+      </div>
 
-      <!-- Trennlinie & Verwaltungsliste Kategorien -->
-      <hr
-        style="
-          border: 0;
-          border-top: 1px solid var(--border-color);
-          margin: 40px 0;
-        "
-      />
-      <section class="admin-manage-section">
+      <section class="admin-manage-section admin-tab-panel" id="tab-categories" hidden>
         <h2 style="font-size: 1.2rem; margin-bottom: 16px" data-i18n="admin.manageCats">Kategorien verwalten (Sortieren & Löschen)</h2>
 
         <form
@@ -261,9 +277,7 @@
         ></div>
       </section>
 
-      <!-- Tags verwalten -->
-      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 40px 0" />
-      <section class="admin-manage-section">
+      <section class="admin-manage-section admin-tab-panel" id="tab-tags" hidden>
         <h2 style="font-size: 1.2rem; margin-bottom: 16px" data-i18n="admin.manageTags">Tags verwalten</h2>
         <form id="tag-form" class="tag-form">
           <input type="text" id="tag-id" placeholder="ID (z. B. vegan)" data-i18n-placeholder="admin.tagIdPh" required />
