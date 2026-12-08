@@ -65,6 +65,20 @@ const dailyVerses = [
       ref: "Псалом 45:2",
     },
   },
+  {
+    de: {
+      text: "„Was bei den Menschen unmöglich ist, das ist bei Gott möglich.“",
+      ref: "Lukas 18:27",
+    },
+    en: {
+      text: "“What is impossible with man is possible with God.”",
+      ref: "Luke 18:27",
+    },
+    ru: {
+      text: "«Невозможное человекам возможно Богу.»",
+      ref: "Луки 18:27",
+    },
+  },
 ];
 
 // 2. Aktuelle Sprache (aus i18n.js)

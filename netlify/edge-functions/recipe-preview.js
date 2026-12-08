@@ -16,14 +16,14 @@
 //
 // Backend-Adresse und Zwischenspeicher: ../shared/seo.js
 
-import { LANGS, SEO, apiBase, getJSON, injectHead, htmlResponse, langParam } from "../shared/seo.js";
+import { LANGS, SEO, apiBase, escAttr, getJSON, injectHead, htmlResponse, langParam } from "../shared/seo.js";
 
 const PAGE_PATH = "/pages/recipe-detail.html";
 
 const TEXT = {
-  de: { min: "Min.", persons: "Pers.", ingredients: "Zutaten", more: "und mehr", fallback: "Rezept auf Recipe777" },
-  ru: { min: "мин", persons: "порц.", ingredients: "Ингредиенты", more: "и другое", fallback: "Рецепт на Recipe777" },
-  en: { min: "min", persons: "servings", ingredients: "Ingredients", more: "and more", fallback: "Recipe on Recipe777" },
+  de: { min: "Min.", persons: "Pers.", ingredients: "Zutaten", instructions: "Zubereitung", step: "Schritt", more: "und mehr", fallback: "Rezept auf Recipe777" },
+  ru: { min: "мин", persons: "порц.", ingredients: "Ингредиенты", instructions: "Приготовление", step: "Шаг", more: "и другое", fallback: "Рецепт на Recipe777" },
+  en: { min: "min", persons: "servings", ingredients: "Ingredients", instructions: "Instructions", step: "Step", more: "and more", fallback: "Recipe on Recipe777" },
 };
 
 // JSON in <script>: "</script>" im Rezepttext darf das Tag nicht beenden
@@ -109,6 +109,65 @@ export function injectMeta(html, meta) {
   });
 }
 
+// Rezept schon im <body>: Titel, Bild, Zeit, Zutaten, Schritte – so sieht Google
+// (und jeder Besucher, bevor JavaScript fertig ist) das ganze Rezept. Dasselbe
+// Markup wie js/recipe-detail.js; das Skript baut danach alles neu auf
+// (Portionen, Abhaken, Sprache des Besuchers).
+export function prefillBody(html, recipe, api) {
+  const t = TEXT[recipe.lang] || TEXT.en;
+  const esc = escAttr;
+  const check = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const stepTitle = (title, i) =>
+    !title || /^(Schritt|Step|Шаг)\s*\d+$/i.test(String(title).trim()) ? `${t.step} ${i + 1}` : title;
+
+  let image = null;
+  try {
+    if (recipe.imageUrl) image = `${api}${new URL(recipe.imageUrl).pathname}`;
+  } catch {}
+
+  const ingredients = (recipe.ingredients || [])
+    .filter(Boolean)
+    .map(
+      (ing, i) => `<button type="button" class="ingredient-item" data-ingr="${i}" aria-pressed="false">
+            <span class="ingr-box" aria-hidden="true">${check}</span>
+            <span class="ingr-text">${esc(ing)}</span>
+          </button>`,
+    )
+    .join("");
+  const steps = (recipe.instructions || [])
+    .filter((step) => step && step.text)
+    .map(
+      (step, i) => `<button type="button" class="instruction-step" data-step="${i}" aria-pressed="false">
+            <span class="step-number" aria-hidden="true">
+              <span class="step-index">${i + 1}</span>
+              <svg class="step-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="step-text">
+              <strong>${esc(stepTitle(step.title, i))}</strong>
+              ${esc(step.text)}
+            </span>
+          </button>`,
+    )
+    .join("");
+
+  let out = html
+    // data-i18n weg, sonst setzt i18n.js wieder "Lade Rezept…" ein
+    .replace(/<h1([^>]*?)\sdata-i18n="detail\.loading"([^>]*)>[\s\S]*?<\/h1>/, `<h1$1$2>${esc(recipe.title || t.fallback)}</h1>`)
+    .replace(/(<span id="detail-time">)-(<\/span>)/, `$1${esc(`${recipe.prepTime} ${t.min}`)}$2`)
+    .replace(/(<span id="detail-portions">)-(<\/span>)/, `$1${esc(recipe.portions || 4)}$2`)
+    .replace(/(<h2 class="section-title" data-i18n="detail\.ingredients">)[^<]*/, `$1${esc(t.ingredients)}`)
+    .replace(/(<h2 class="section-title" data-i18n="detail\.instructions">)[^<]*/, `$1${esc(t.instructions)}`)
+    .replace(/(<div class="ingredients-grid" id="detail-ingredients">)(<\/div>)/, `$1${ingredients}$2`)
+    .replace(/(<div class="instructions-list" id="detail-instructions">)(<\/div>)/, `$1${steps}$2`);
+  if (image) {
+    out = out.replace(
+      /<img src="" alt="[^"]*" data-i18n-alt="detail\.imgAlt" id="detail-img"/,
+      `<img src="${esc(image)}" alt="${esc(recipe.title || "")}" id="detail-img" fetchpriority="high"`,
+    );
+  }
+  return out;
+}
+
 // Alles, was in den <head> kommt – getrennt vom Netlify-Teil, damit es lokal testbar ist
 export function buildMeta(recipe, { tags, categories, requestedLang, origin, api }) {
   const id = recipe.id;
@@ -161,7 +220,8 @@ export default async (request, context) => {
     ]);
 
     const meta = buildMeta(recipe, { tags, categories, requestedLang, origin: url.origin, api });
-    return htmlResponse(response, injectMeta(await response.text(), meta), meta.lang);
+    const html = prefillBody(injectMeta(await response.text(), meta), recipe, api);
+    return htmlResponse(response, html, meta.lang);
   } catch (err) {
     console.log(`Rezept-Vorschau ${id}: ${err.message}`);
     return response;
