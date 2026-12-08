@@ -14,35 +14,6 @@ body {
   padding-bottom: 120px;
 }
 
-/* Header-Leiste */
-.header-bar {
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background-color: var(--card-bg);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.back-btn {
-  background: none;
-  border: none;
-  color: var(--text-main);
-  font-size: 1.2rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  transition: background-color 0.2s ease;
-}
-
-.back-btn:active {
-  background-color: var(--border-color);
-}
-
 /* Formular-Container */
 .form-container {
   max-width: 600px;
@@ -182,23 +153,19 @@ input[type="file"]::file-selector-button:hover {
 
 
 
-.back-btn {
-  text-decoration: none;
+/* Kopfzeile: Zurück-Link wie auf allen Seiten (style.css), Abmelden rechts */
+.admin-header {
+  margin-bottom: 20px;
 }
 
-.back-btn svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.admin-header h1 {
+  font-size: 1.5rem;
 }
 
 /* Abmelden-Button rechts in der Kopfzeile */
 .logout-btn {
   margin-left: auto;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;

@@ -21,16 +21,20 @@
     <link rel="stylesheet" href="../css/admin.css" />
   </head>
   <body>
-    <header class="header-bar">
-      <a href="profile.html" class="back-btn" data-back aria-label="Zurück" data-i18n-aria-label="common.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-      <h1 style="font-size: 1.1rem; margin: 0" data-i18n="admin.addTitle">Rezept hinzufügen</h1>
-      <button type="button" class="logout-btn" id="logout-btn" title="Abmelden" data-i18n-title="admin.logout">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17l5-5-5-5M20 12H9M12 21H6a2 2 0 01-2-2V5a2 2 0 012-2h6"/></svg>
-        <span data-i18n="admin.logout">Abmelden</span>
-      </button>
-    </header>
-
     <main class="form-container">
+      <header class="page-header admin-header">
+        <a href="profile.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+          <span class="back-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </span>
+          <h1 data-i18n="admin.addTitle">Rezept hinzufügen</h1>
+        </a>
+        <button type="button" class="logout-btn" id="logout-btn" title="Abmelden" data-i18n-title="admin.logout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17l5-5-5-5M20 12H9M12 21H6a2 2 0 01-2-2V5a2 2 0 012-2h6"/></svg>
+          <span data-i18n="admin.logout">Abmelden</span>
+        </button>
+      </header>
+
       <!-- Bereiche des Admin-Panels (admin.js schaltet um, Adresse: #recipes, #new, #categories, #tags) -->
       <nav class="admin-tabs" role="tablist" aria-label="Admin">
         <a href="#recipes" class="admin-tab" role="tab" data-tab="recipes"><span data-i18n="admin.tabRecipes">Rezepte</span> <span class="admin-tab-count" id="recipe-count"></span></a>

@@ -1,15 +1,16 @@
 // =========================================
-// Gemeinsame Teile der Netlify Edge Functions (Seiten-Metadaten, Sitemap)
+// Gemeinsame Teile der Seiten-Funktionen (Seiten-Metadaten, Sitemap)
 // =========================================
-// Liegt absichtlich nicht in edge-functions/, sonst hielte Netlify die Datei
-// für eine eigene Function.
+// Ausgeführt von backend/site-server.mjs (der Ordner heißt noch "netlify", weil die
+// Funktionen ursprünglich Netlify Edge Functions waren – sie laufen weiter auch dort).
 //
-// Netlify-Umgebungsvariablen:
-//   RECIPE_API          Backend-Adresse (Standard https://api.recipe777.com)
-//   RECIPE_EDGE_SECRET  derselbe Wert wie EDGE_SECRET in backend/.env: Anfragen von
-//                       Netlify zählen dann nicht zum Anfragelimit pro IP – sonst
-//                       könnte ein Google-Crawl das Limit füllen und die Seiten
-//                       kämen ohne Metadaten.
+// Umgebungsvariablen:
+//   RECIPE_API          öffentliche Backend-Adresse für Bild-Links (Standard https://api.recipe777.com)
+//   RECIPE_API_INTERNAL Adresse, über die die Daten geholt werden (auf dem Server
+//                       http://127.0.0.1:3000 – kürzer als über das Internet)
+//   RECIPE_EDGE_SECRET  derselbe Wert wie EDGE_SECRET in backend/.env: diese Anfragen
+//                       zählen dann nicht zum Anfragelimit pro IP – sonst könnte ein
+//                       Google-Crawl das Limit füllen und die Seiten kämen ohne Metadaten.
 
 export const DEFAULT_API = "https://api.recipe777.com";
 export const LANGS = ["de", "ru", "en"];
@@ -24,6 +25,11 @@ const env = (name) => {
 };
 
 export const apiBase = () => (env("RECIPE_API") || DEFAULT_API).replace(/\/$/, "");
+export const fetchBase = () => (env("RECIPE_API_INTERNAL") || apiBase()).replace(/\/$/, "");
+export const edgeHeaders = () => {
+  const secret = env("RECIPE_EDGE_SECRET");
+  return secret ? { "X-Recipe777-Edge": secret } : {};
+};
 
 export const escAttr = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -35,13 +41,12 @@ export const langParam = (url) => (LANGS.includes(url.searchParams.get("lang")) 
 const cache = new Map();
 
 export async function getJSON(path, { ttl = 0, timeout = 2500 } = {}) {
-  const url = `${apiBase()}${path}`;
+  const url = `${fetchBase()}${path}`;
   const hit = cache.get(url);
   if (ttl && hit && hit.until > Date.now()) return hit.data;
 
-  const secret = env("RECIPE_EDGE_SECRET");
   const res = await fetch(url, {
-    headers: secret ? { "X-Recipe777-Edge": secret } : {},
+    headers: edgeHeaders(),
     signal: AbortSignal.timeout(timeout),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);

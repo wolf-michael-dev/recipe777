@@ -15,7 +15,7 @@
   // Link zur Rezeptseite ohne Zusatz-Parameter
   const recipeUrl = (recipe) => {
     const url = new URL(location.href);
-    // lang: Link-Vorschau (Netlify Edge Function) in der Sprache des Absenders
+    // lang: Link-Vorschau (backend/site-server.mjs) in der Sprache des Absenders
     url.search = `?id=${encodeURIComponent(recipe.id)}&lang=${I18N.lang}`;
     url.hash = "";
     return url.toString();

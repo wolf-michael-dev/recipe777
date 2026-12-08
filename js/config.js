@@ -6,7 +6,7 @@
 //     Backend auf demselben Rechner, Port 3000 (node server.js im Ordner backend/)
 //       auf dem Mac:             http://localhost:3000
 //       vom Handy im WLAN, z. B. http://192.168.0.12:5500  ->  http://192.168.0.12:3000
-//   - überall sonst (recipe777.com, Netlify-Vorschau): REMOTE_API (siehe backend/LAUNCH.md)
+//   - überall sonst (recipe777.com): REMOTE_API (siehe backend/LAUNCH.md)
 //
 // Zum Erzwingen: in der Browser-Konsole localStorage.setItem("apiBase", "http://...")
 // und mit localStorage.removeItem("apiBase") wieder zurücksetzen.

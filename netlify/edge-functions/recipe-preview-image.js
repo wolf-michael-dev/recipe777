@@ -1,26 +1,18 @@
 // =========================================
 // Vorschaubild für Link-Vorschauen: /preview/12.jpg
 // =========================================
-// Holt das JPEG (1200 × 630) vom Backend und liefert es über die
-// Netlify-Domain aus – also per HTTPS, was WhatsApp & Co. erwarten,
-// auch solange das Backend selbst nur HTTP hat.
+// Holt das JPEG (1200 × 630) vom Backend und liefert es über die eigene
+// Domain aus – so steht in og:image eine Adresse von recipe777.com.
 
-const DEFAULT_API = "https://api.recipe777.com";
-
-const apiBase = () => {
-  try {
-    return (globalThis.Netlify?.env.get("RECIPE_API") || DEFAULT_API).replace(/\/$/, "");
-  } catch {
-    return DEFAULT_API;
-  }
-};
+import { fetchBase, edgeHeaders } from "../shared/seo.js";
 
 export default async (request) => {
   const match = new URL(request.url).pathname.match(/^\/preview\/(\d+)\.jpg$/);
   if (!match) return new Response("Not found", { status: 404 });
 
   try {
-    const res = await fetch(`${apiBase()}/api/recipes/${match[1]}/preview.jpg`, {
+    const res = await fetch(`${fetchBase()}/api/recipes/${match[1]}/preview.jpg`, {
+      headers: edgeHeaders(),
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return new Response("Not found", { status: 404 });
