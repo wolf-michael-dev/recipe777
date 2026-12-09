@@ -1,10 +1,16 @@
-// Automatische Schritt-Titel ("Schritt 1", "Step 1", "Шаг 1") in der
-// aktuellen Sprache anzeigen; eigene Titel bleiben unverändert.
-function stepTitle(title, index) {
-  if (!title || /^(Schritt|Step|Шаг)\s*\d+$/i.test(title.trim())) {
-    return I18N.t("detail.step", { n: index + 1 });
-  }
+// Eigener Schritt-Titel ("Vorbereiten") oder leer bei automatischen ("Schritt 1", "Step 1", "Шаг 1")
+function stepTitle(title) {
+  if (!title || /^(Schritt|Step|Шаг)\s*\d+$/i.test(title.trim())) return "";
   return title;
+}
+
+// Ein Schritt: oben "Schritt 2" (mit Haken, wenn erledigt), darunter der Text.
+// Ein eigener Titel aus älteren Rezepten kommt hinter die Nummer: "Schritt 2 · Sirup".
+function stepHTML(step, index, esc) {
+  const title = stepTitle(step.title);
+  const label = I18N.t("detail.step", { n: index + 1 }) + (title ? ` · ${title}` : "");
+  return `<span class="step-label">${esc(label)}<svg class="step-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="step-text">${esc(step.text)}</span>`;
 }
 
 // =========================================
@@ -65,7 +71,10 @@ function setupStepChecklist(recipeId, container) {
     if (!el) return;
     const i = Number(el.dataset.step);
     if (done.has(i)) done.delete(i);
-    else done.add(i);
+    else {
+      done.add(i);
+      window.PWA?.suggest("cook"); // dezenter App-Hinweis, siehe pwa.js
+    }
     saveStepProgress(key, done);
     update();
   });
@@ -182,8 +191,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         el.hidden = false;
       };
       label(viewsEl, "👁", r.views, "stats.views", "stats.views");
-      // Eigenes Herz der Autorin/des Autors zählt der Server nicht mit
-      const counted = () => Auth.isLoggedIn() && Auth.user()?.id !== r.authorId && Favorites.has(r.id);
+      // Zahl springt beim Herz-Klick gleich mit. Ohne Konto zählt das Herz anonym
+      // (backend/stats.js), mit Konto zählt der Server das eigene Rezept nicht mit.
+      const counted = () => Favorites.has(r.id) && (!Auth.isLoggedIn() || Auth.user()?.id !== r.authorId);
       const base = (r.likes || 0) - (counted() ? 1 : 0);
       const renderLikes = () => label(likesEl, "❤️", Math.max(0, base + (counted() ? 1 : 0)), "stats.likes", "stats.likes");
       renderLikes();
@@ -276,14 +286,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .map(
           (step, index) => `
           <button type="button" class="instruction-step" data-step="${index}" aria-pressed="false">
-            <span class="step-number" aria-hidden="true">
-              <span class="step-index">${index + 1}</span>
-              <svg class="step-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-            </span>
-            <span class="step-text">
-              <strong>${esc(stepTitle(step.title, index))}</strong>
-              ${esc(step.text)}
-            </span>
+            ${stepHTML(step, index, esc)}
           </button>
         `
         )

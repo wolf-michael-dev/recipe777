@@ -298,6 +298,7 @@
       if (!isOpen) return;
       isOpen = false;
       root.classList.remove("open");
+      window.PWA?.suggest("cook"); // dezenter App-Hinweis, siehe pwa.js
       root.hidden = true;
       showIngredients(false);
       document.body.appendChild(timerBar);

@@ -468,7 +468,8 @@
   }
 
   async function pushFav(id, on) {
-    if (!loggedIn()) return;
+    // Ohne Konto: nur lokal gespeichert, aber als Like gezählt (backend/stats.js)
+    if (!loggedIn()) return countStat(id, on ? "like" : "unlike");
     try {
       const r = on
         ? await Auth.api("/favorites", { method: "POST", body: { ids: [Number(id)] } })
@@ -520,6 +521,7 @@
       btn.classList.remove("pop");
       void btn.offsetWidth; // Animation neu starten
       btn.classList.add("pop");
+      window.PWA?.suggest("favorite"); // dezenter App-Hinweis, siehe pwa.js
     }
   });
 

@@ -377,6 +377,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const isFilled = (d) => d.title.trim() || d.ingredients.trim() || d.instructions.trim();
 
+  // Ein Schritt pro Zeile, ohne Titel (angezeigt wird "Schritt 1", "Schritt 2" …).
+  // Hat ein älterer Schritt noch einen eigenen Titel, kommt er beim Bearbeiten
+  // vor den Text ("Vorbereiten: Wasche …"), damit nichts verloren geht.
+  const isAutoTitle = (title) => !title || /^(Schritt|Step|Шаг)\s*\d+$/i.test(title.trim());
+  const stepLine = (step) => (isAutoTitle(step.title) ? step.text : `${step.title}: ${step.text}`);
+
   function saveActive() {
     drafts[activeLang] = {
       title: titleInput.value,
@@ -424,10 +430,33 @@ document.addEventListener("DOMContentLoaded", async () => {
   const translateMsg = document.getElementById("auto-translate-msg");
   const splitLines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
+  // Stand nach dem Laden bzw. nach der letzten Übersetzung. Daran sieht man, ob
+  // der Ausgangstext seitdem geändert wurde und welche Sprachen noch unberührt sind.
+  const keyOf = (d) => [d.title, d.ingredients, d.instructions].map((v) => v.trim()).join("\u0000");
+  let synced = {};
+  const markSynced = () => (synced = Object.fromEntries(LANGS.map((l) => [l, keyOf(drafts[l])])));
+  markSynced();
+  const editedSinceSync = (l) => isFilled(drafts[l]) && keyOf(drafts[l]) !== synced[l];
+
   async function autoTranslate({ quiet = false } = {}) {
     saveActive();
-    const from = drafts[activeLang].title.trim() ? activeLang : LANGS.find((l) => drafts[l].title.trim());
-    const targets = LANGS.filter((l) => l !== from && !isFilled(drafts[l]));
+    // Ausgangssprache: die offene – außer man hat eine andere geändert und die offene nicht
+    const changedLangs = LANGS.filter(editedSinceSync);
+    let from = drafts[activeLang].title.trim() ? activeLang : LANGS.find((l) => drafts[l].title.trim());
+    if (from && !changedLangs.includes(from) && changedLangs.length === 1) from = changedLangs[0];
+    const changed = Boolean(from) && changedLangs.includes(from);
+    const others = LANGS.filter((l) => l !== from);
+    // Leere Sprachen immer; nach einer Änderung auch alle, die seitdem keiner angefasst hat
+    let targets = others.filter((l) => !isFilled(drafts[l]) || (changed && !editedSinceSync(l)));
+    if (from && !quiet) {
+      // Von Hand geänderte Übersetzungen nur nach Rückfrage überschreiben
+      const handEdited = changed ? others.filter((l) => !targets.includes(l)) : [];
+      const list = (ls) => ls.map((l) => l.toUpperCase()).join(", ");
+      if (handEdited.length && confirm(I18N.t("admin.overwriteEdited", { langs: list(handEdited) }))) {
+        targets.push(...handEdited);
+      }
+      if (!targets.length && confirm(I18N.t("admin.retranslateAll", { from: from.toUpperCase() }))) targets = others;
+    }
     if (!from || !targets.length) {
       if (!quiet) translateMsg.textContent = I18N.t(from ? "admin.translateNothing" : "admin.noLanguage");
       return;
@@ -456,6 +485,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
       }
       translateMsg.textContent = I18N.t("admin.translated", { langs: targets.map((l) => l.toUpperCase()).join(", ") });
+      markSynced();
       showLang(activeLang); // falls die offene Sprache gerade gefüllt wurde
     } catch (err) {
       if (err.message === "Nicht angemeldet") return;
@@ -487,9 +517,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           title: t.title,
           // Eine Zutat / ein Schritt pro Zeile
           ingredients: t.ingredients.join("\n"),
-          instructions: t.instructions.map((step) => step.text).join("\n"),
+          instructions: t.instructions.map(stepLine).join("\n"),
         };
       }
+      markSynced(); // gespeicherter Stand = Ausgangspunkt für "geändert?"
       // Mit der Seitensprache starten, wenn es sie gibt – sonst mit dem Original
       if (!recipe.translations[activeLang]) activeLang = recipe.sourceLang;
       (recipe.tags || []).forEach((id) => selectedTags.add(id));
@@ -716,7 +747,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         translations[lang] = {
           title: d.title.trim(),
           ingredients: lines(d.ingredients),
-          instructions: lines(d.instructions).map((text) => ({ text })),
+          instructions: lines(d.instructions),
         };
       }
     }

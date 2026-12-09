@@ -117,8 +117,14 @@ export function prefillBody(html, recipe, api) {
   const t = TEXT[recipe.lang] || TEXT.en;
   const esc = escAttr;
   const check = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
-  const stepTitle = (title, i) =>
-    !title || /^(Schritt|Step|Шаг)\s*\d+$/i.test(String(title).trim()) ? `${t.step} ${i + 1}` : title;
+  // Automatische Titel ("Schritt 1") weglassen – die Nummer steht schon im Kreis
+  const stepTitle = (title) => (!title || /^(Schritt|Step|Шаг)\s*\d+$/i.test(String(title).trim()) ? "" : title);
+  const stepHTML = (step, i) => {
+    const title = stepTitle(step.title);
+    const label = `${t.step} ${i + 1}` + (title ? ` · ${title}` : "");
+    return `<span class="step-label">${esc(label)}<svg class="step-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="step-text">${esc(step.text)}</span>`;
+  };
 
   let image = null;
   try {
@@ -138,14 +144,7 @@ export function prefillBody(html, recipe, api) {
     .filter((step) => step && step.text)
     .map(
       (step, i) => `<button type="button" class="instruction-step" data-step="${i}" aria-pressed="false">
-            <span class="step-number" aria-hidden="true">
-              <span class="step-index">${i + 1}</span>
-              <svg class="step-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-            </span>
-            <span class="step-text">
-              <strong>${esc(stepTitle(step.title, i))}</strong>
-              ${esc(step.text)}
-            </span>
+            ${stepHTML(step, i)}
           </button>`,
     )
     .join("");
