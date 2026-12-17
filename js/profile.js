@@ -94,6 +94,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const moderator = Auth.isLoggedIn() && Auth.user()?.role === "moderator";
     document.getElementById("admin-panel-card").hidden = !admin;
     document.getElementById("admin-stats-card").hidden = !admin;
+    document.getElementById("admin-feedback-card").hidden = !admin;
+    document.getElementById("admin-system-card").hidden = !admin;
+    document.getElementById("admin-leitstand-card").hidden = !admin;
     section.hidden = !admin && !moderator;
   }
 
@@ -125,4 +128,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (AdminAuth.isLoggedIn()) await AdminAuth.verify(); // meldet ab, wenn ungültig
   renderStaff();
   loadPendingCount();
+  loadFeedbackCount();
+
+  // Wie viel Feedback ist noch nicht erledigt? (nur Admin)
+  async function loadFeedbackCount() {
+    const badge = document.getElementById("feedback-badge");
+    if (!badge || !AdminAuth.isLoggedIn()) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/feedback`, { headers: { Authorization: `Bearer ${AdminAuth.token()}` } });
+      if (!res.ok) return;
+      const { open } = await res.json();
+      badge.textContent = open;
+      badge.hidden = !open;
+    } catch {}
+  }
 });

@@ -149,8 +149,10 @@
 
       const checked = new Set(d.checked);
       out.forEach((l) => (l.done = l.keys.every((k) => checked.has(k))));
-      // Offene oben, erledigte nach unten
-      return [...out.filter((l) => !l.done), ...out.filter((l) => l.done)];
+      // Offene nach Supermarkt-Abteilung (js/aisles.js), erledigte ganz nach unten
+      out.forEach((l) => (l.aisle = window.Aisles ? Aisles.aisleOf(l.parts ? l.parts.rest : l.text) : "other"));
+      const open = out.filter((l) => !l.done).sort((a, b) => (window.Aisles ? Aisles.order(a.aisle) - Aisles.order(b.aisle) : 0));
+      return [...open, ...out.filter((l) => l.done)];
     }
 
     function emptyHTML() {
@@ -177,10 +179,18 @@
       const open = lines.filter((l) => !l.done).length;
 
       listEl.setAttribute("lang", listLang);
+      // Überschrift, sobald eine neue Abteilung beginnt (erledigte: "Im Wagen")
+      const headFor = (l, n) => {
+        const prev = lines[n - 1];
+        const group = l.done ? "done" : l.aisle;
+        if (prev && (prev.done ? "done" : prev.aisle) === group) return "";
+        const icon = l.done ? "✅" : window.Aisles?.list.find((a) => a.id === l.aisle)?.icon || "🛒";
+        return `<li class="shop-aisle" role="presentation"><span aria-hidden="true">${icon}</span> ${esc(I18N.tIn(listLang, `aisle.${group}`))}</li>`;
+      };
       listEl.innerHTML = lines.length
         ? lines
             .map(
-              (l, n) => `
+              (l, n) => `${headFor(l, n)}
           <li><button type="button" class="shop-item${l.done ? " done" : ""}" data-line="${n}" aria-pressed="${l.done}">
             <span class="cook-ingr-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <span class="shop-item-text">

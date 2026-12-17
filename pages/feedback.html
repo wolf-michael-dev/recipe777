@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="../favicon.ico" sizes="48x48" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#f2f2f7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Recipe777" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="robots" content="noindex" />
+    <title data-i18n="title.feedback">Feedback - Recipe777</title>
+    <script src="../js/theme.js"></script>
+    <script src="../js/pwa.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/profile.css" />
+    <link rel="stylesheet" href="../css/account.css" />
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <a href="profile.html" class="back-link" data-back title="Zurück zum Profil" data-i18n-title="settings.backToProfile">
+          <span class="back-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </span>
+          <h1 data-i18n="feedback.title">Feedback</h1>
+        </a>
+      </header>
+
+      <!-- Anonymes Feedback (js/feedback.js, backend/feedback.js) -->
+      <form class="auth-box feedback-form" id="feedback-form" novalidate>
+        <p class="subtitle" data-i18n="feedback.intro">Was gefällt dir, was fehlt, was klappt nicht? Wir lesen alles.</p>
+
+        <div class="feedback-mood" role="radiogroup" aria-label="Wie gefällt dir Recipe777?" data-i18n-aria-label="feedback.moodLabel">
+          <button type="button" class="feedback-mood-btn" data-mood="1" role="radio" aria-checked="false">
+            <span aria-hidden="true">👍</span> <span data-i18n="feedback.good">Gefällt mir</span>
+          </button>
+          <button type="button" class="feedback-mood-btn" data-mood="-1" role="radio" aria-checked="false">
+            <span aria-hidden="true">👎</span> <span data-i18n="feedback.bad">Gefällt mir nicht</span>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="feedback-message" data-i18n="feedback.label">Dein Feedback</label>
+          <textarea id="feedback-message" rows="6" maxlength="1000" required></textarea>
+          <span class="form-hint" id="feedback-count" aria-live="polite">0 / 1000</span>
+        </div>
+
+        <!-- Honeypot: für Menschen unsichtbar, Bots füllen es aus -->
+        <div class="feedback-hp" aria-hidden="true">
+          <label for="feedback-website">Website</label>
+          <input type="text" id="feedback-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <p class="form-hint feedback-privacy" data-i18n="feedback.privacy">
+          Anonym: Wir speichern nur deinen Text – keine IP-Adresse, keine E-Mail, kein Konto. Bitte schreib keine
+          persönlichen Daten hinein.
+        </p>
+
+        <button type="submit" class="submit-btn" data-i18n="feedback.send">Absenden</button>
+        <p class="form-msg" id="feedback-msg" role="status" hidden></p>
+      </form>
+
+      <div class="auth-box feedback-thanks" id="feedback-thanks" hidden>
+        <p class="feedback-thanks-icon" aria-hidden="true">💛</p>
+        <h2 data-i18n="feedback.thanksTitle">Danke!</h2>
+        <p data-i18n="feedback.thanksText">Dein Feedback ist angekommen.</p>
+        <button type="button" class="submit-btn" id="feedback-again" data-i18n="feedback.again">Noch etwas schreiben</button>
+      </div>
+    </main>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/feedback.js"></script>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="../favicon.ico" sizes="48x48" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#f2f2f7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Recipe777" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title data-i18n="title.planner">Recipe777 - Wochenplan</title>
+    <script src="../js/theme.js"></script>
+    <script src="../js/pwa.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="stylesheet" href="../css/category.css" />
+    <link rel="stylesheet" href="../css/spin.css" />
+    <link rel="stylesheet" href="../css/shopping.css" />
+    <link rel="stylesheet" href="../css/planner.css" />
+  </head>
+  <body>
+    <header class="category-header page-header">
+      <a href="profile.html" class="back-link" data-back title="Zurück" data-i18n-title="common.back">
+        <span class="back-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <h1 class="header-title" data-i18n="plan.title">Wochenplan</h1>
+      </a>
+    </header>
+
+    <!-- Wochenplan (js/planner.js) – liegt nur in diesem Browser -->
+    <main class="planner-page" id="planner-page">
+      <div class="plan-nav">
+        <button type="button" class="plan-nav-btn" data-week="prev" aria-label="Vorherige Woche" data-i18n-aria-label="plan.prevWeek">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="plan-nav-center">
+          <span class="plan-range" id="plan-range" aria-live="polite"></span>
+          <button type="button" class="plan-this-week" id="plan-this-week" data-week="now" data-i18n="plan.thisWeek" hidden>Diese Woche</button>
+        </div>
+        <button type="button" class="plan-nav-btn" data-week="next" aria-label="Nächste Woche" data-i18n-aria-label="plan.nextWeek">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <p class="plan-empty" id="plan-empty" data-i18n="plan.emptyHint" hidden>Tippe bei einem Tag auf „Rezept hinzufügen“ – oder auf einer Rezeptseite auf „In den Wochenplan“.</p>
+
+      <div class="plan-week" id="plan-week">
+        <p class="search-status" data-i18n="category.loading">Lade Rezepte...</p>
+      </div>
+
+      <button type="button" class="shop-share plan-shop" id="plan-shop" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.5L21 8H6.2M10 21h.01M17 21h.01"/></svg>
+        <span data-i18n="plan.toShopping">Zutaten der Woche auf die Einkaufsliste</span>
+      </button>
+    </main>
+
+    <!-- Rezept für einen Tag auswählen -->
+    <div class="sheet-backdrop" id="pick-backdrop" hidden></div>
+    <div class="bottom-sheet pick-sheet" id="pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pick-title" hidden>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="share-close" id="pick-close" aria-label="Schließen" data-i18n-aria-label="share.close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h2 class="sheet-title" id="pick-title"></h2>
+      <input type="search" class="pick-input" id="pick-input" placeholder="Rezept suchen …" data-i18n-placeholder="plan.search" aria-label="Rezept suchen" data-i18n-aria-label="plan.search" autocomplete="off" />
+      <ul class="pick-list" id="pick-list"></ul>
+    </div>
+
+    <p class="shop-toast" id="shop-toast" role="status" hidden></p>
+
+    <div id="navbar-container"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/recipe-ui.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/portions.js"></script>
+    <script src="../js/shopping.js"></script>
+    <script src="../js/planner.js"></script>
+  </body>
+</html>

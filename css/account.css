@@ -587,3 +587,48 @@ a.submit-btn {
   padding: 0 3px;
   border-radius: 3px;
 }
+
+/* =========================================
+   FEEDBACK (pages/feedback.html, js/feedback.js)
+   ========================================= */
+.feedback-mood {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+
+.feedback-mood-btn {
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feedback-mood-btn[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
+
+.feedback-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.feedback-privacy {
+  display: block;
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.feedback-thanks { text-align: center; }
+.feedback-thanks-icon { font-size: 2.4rem; margin: 0; }

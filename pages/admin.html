@@ -52,6 +52,7 @@
             <option value="" data-i18n="admin.filterLangAll">Alle Sprachen</option>
             <option value="missing" data-i18n="admin.filterLangMissing">Übersetzung fehlt</option>
             <option value="noimage" data-i18n="admin.filterNoImage">Ohne Bild</option>
+            <option value="drafts" data-i18n="admin.filterDrafts">Nur Entwürfe</option>
           </select>
           <select id="recipe-sort" aria-label="Sortieren" data-i18n-aria-label="admin.sort">
             <option value="new" data-i18n="admin.sortNew">Neueste zuerst</option>
@@ -86,6 +87,17 @@
           </div>
         </div>
 
+        <!-- Nährwerte pro Portion (optional, js/nutrition.js zeigt sie an) -->
+        <fieldset class="nutrition-fields">
+          <legend data-i18n="admin.fNutrition">Nährwerte pro Portion (optional, ca.)</legend>
+          <div class="nutrition-grid">
+            <label><span data-i18n="nutrition.kcal">Kalorien</span> (kcal)<input type="number" id="nut-kcal" min="0" max="5000" step="1" inputmode="numeric" /></label>
+            <label><span data-i18n="nutrition.protein">Eiweiß</span> (g)<input type="number" id="nut-protein" min="0" max="500" step="0.1" inputmode="decimal" /></label>
+            <label><span data-i18n="nutrition.fat">Fett</span> (g)<input type="number" id="nut-fat" min="0" max="500" step="0.1" inputmode="decimal" /></label>
+            <label><span data-i18n="nutrition.carbs">Kohlenhydrate</span> (g)<input type="number" id="nut-carbs" min="0" max="1000" step="0.1" inputmode="decimal" /></label>
+          </div>
+        </fieldset>
+
         <div class="form-group">
           <label for="category" data-i18n="admin.fCategory">Kategorie</label>
           <select id="category" required></select>
@@ -96,10 +108,16 @@
           <div id="tag-picker"></div>
         </fieldset>
 
-        <div class="form-group">
-          <label for="image" data-i18n="admin.fImage">Rezeptbild hochladen</label>
-          <input type="file" id="image" accept="image/jpeg,image/png,image/webp" />
-        </div>
+        <!-- Fotos: das erste ist das Titelbild (js/admin-images.js) -->
+        <fieldset class="image-manager">
+          <legend data-i18n="admin.fImages">Fotos</legend>
+          <p class="field-hint" data-i18n="admin.imgHint">Das erste Foto ist das Titelbild. Mit den Pfeilen oder per Ziehen sortieren.</p>
+          <ul class="img-list" id="image-list"></ul>
+          <label class="img-add">
+            <span data-i18n="admin.imgAdd">+ Fotos hinzufügen</span>
+            <input type="file" id="image" accept="image/jpeg,image/png,image/webp" multiple />
+          </label>
+        </fieldset>
 
         <!-- Texte pro Sprache: gemeinsame Daten oben, hier Titel/Zutaten/Schritte -->
         <fieldset class="lang-block">
@@ -145,6 +163,15 @@
           ></textarea>
         </div>
         </fieldset>
+
+        <!-- Entwurf: öffentlich unsichtbar, nur im Admin und als Vorschau -->
+        <label class="draft-toggle" id="draft-row">
+          <input type="checkbox" id="draft" />
+          <span>
+            <strong data-i18n="admin.draftLabel">Nur für mich (Entwurf)</strong>
+            <small data-i18n="admin.draftHint">Noch nicht veröffentlichen – z. B. erst selbst kochen und ein Foto machen.</small>
+          </span>
+        </label>
 
         <button type="submit" class="submit-btn" id="submit-btn" data-i18n="admin.save">Speichern</button>
       </form>
@@ -302,6 +329,7 @@
     <script src="../js/i18n.js"></script>
     <script src="../js/admin-auth.js"></script>
     <script src="../js/navbar.js"></script>
+    <script src="../js/admin-images.js"></script>
     <script src="../js/admin.js"></script>
   </body>
 </html>

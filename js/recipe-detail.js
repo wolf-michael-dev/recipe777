@@ -117,6 +117,63 @@ function setupIngredientChecklist(recipeId) {
   };
 }
 
+// Mehrere Fotos im Kopf der Rezeptseite: wischen (scroll-snap), Pfeile, Punkte.
+// Das erste Foto ersetzt das bisherige Titelbild (#detail-img), damit es gleich bleibt.
+function setupGallery(imgEl, recipe) {
+  const esc = RecipeUI.esc;
+  const total = recipe.images.length;
+  const alt = (i) => `${recipe.title} – ${I18N.t("detail.photoN", { n: i + 1, total })}`;
+  const gallery = document.createElement("div");
+  gallery.className = "detail-gallery";
+  gallery.setAttribute("role", "region");
+  gallery.setAttribute("aria-roledescription", "carousel");
+  gallery.setAttribute("aria-label", I18N.t("detail.photos"));
+  gallery.innerHTML = `
+    <div class="gallery-track" tabindex="0">
+      ${recipe.images
+        .map(
+          (url, i) => `<img class="header-bg-img" src="${esc(url)}" alt="${esc(alt(i))}"
+            ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />`,
+        )
+        .join("")}
+    </div>
+    <button type="button" class="gallery-nav prev" data-gal="-1" aria-label="${esc(I18N.t("detail.prevPhoto"))}">‹</button>
+    <button type="button" class="gallery-nav next" data-gal="1" aria-label="${esc(I18N.t("detail.nextPhoto"))}">›</button>
+    <div class="gallery-dots" aria-hidden="true">${recipe.images.map(() => "<span></span>").join("")}</div>
+    <p class="visually-hidden" aria-live="polite"></p>`;
+  imgEl.replaceWith(gallery);
+
+  const track = gallery.querySelector(".gallery-track");
+  const dots = [...gallery.querySelectorAll(".gallery-dots span")];
+  const live = gallery.querySelector("[aria-live]");
+  let current = -1;
+  const index = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const paint = () => {
+    const i = Math.min(total - 1, Math.max(0, index()));
+    if (i === current) return;
+    current = i;
+    dots.forEach((d, n) => d.classList.toggle("on", n === i));
+    gallery.querySelector(".prev").disabled = i === 0;
+    gallery.querySelector(".next").disabled = i === total - 1;
+    live.textContent = I18N.t("detail.photoN", { n: i + 1, total });
+  };
+  const go = (dir) => {
+    const i = Math.min(total - 1, Math.max(0, index() + dir));
+    track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  track.addEventListener("scroll", () => requestAnimationFrame(paint), { passive: true });
+  gallery.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-gal]");
+    if (btn) go(Number(btn.dataset.gal));
+  });
+  track.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    go(e.key === "ArrowLeft" ? -1 : 1);
+  });
+  paint();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const recipeId = urlParams.get("id");
@@ -127,10 +184,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   try {
-    const response = await fetch(`${API_BASE}/api/recipes/${recipeId}?lang=${I18N.lang}`);
+    let response = await fetch(`${API_BASE}/api/recipes/${recipeId}?lang=${I18N.lang}`);
+    // Nicht öffentlich? Für den Admin kann es ein Entwurf ("nur für mich") sein
+    if (response.status === 404 && window.AdminAuth?.isLoggedIn()) {
+      const preview = await fetch(`${API_BASE}/api/admin/recipes/${encodeURIComponent(recipeId)}?lang=${I18N.lang}`, {
+        headers: { Authorization: `Bearer ${AdminAuth.token()}` },
+      }).catch(() => null);
+      if (preview?.ok) response = preview;
+    }
     if (!response.ok) throw new Error("Rezept konnte nicht geladen werden");
 
     const recipe = await response.json();
+    const isDraft = recipe.status === "draft";
+    if (isDraft) {
+      document
+        .querySelector(".detail-content")
+        ?.insertAdjacentHTML("afterbegin", `<p class="draft-banner" role="status">📝 ${RecipeUI.esc(I18N.t("detail.draftBanner"))}</p>`);
+      // Bewerten, Kommentare, "Gekocht"-Fotos, Teilen gehen erst nach dem Veröffentlichen
+      ["rating", "cooked", "comments"].forEach((id) => document.getElementById(id)?.remove());
+    }
 
     // 1. Titel & Meta-Werte setzen
     const titleEl = document.getElementById("detail-title");
@@ -145,6 +217,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         note.textContent = I18N.t("detail.notTranslated", { lang: I18N.names[recipe.lang] || recipe.lang });
         note.hidden = false;
       }
+    }
+    // Übersetzt? Kleiner Hinweis mit Link zum Original. Und wer z. B. über "Original
+    // ansehen" oder einen fremdsprachigen Link kommt, findet zurück zur eigenen Sprache.
+    const translatedEl = document.getElementById("detail-translated");
+    if (translatedEl) {
+      const src = recipe.sourceLang;
+      const linkTo = (l, text) =>
+        `<a href="recipe-detail.html?id=${encodeURIComponent(recipeId)}&lang=${l}" lang="${l}" hreflang="${l}">${text}</a>`;
+      const parts = [];
+      const isTranslation = recipe.translated && src && src !== recipe.lang && I18N.names[src];
+      if (isTranslation) parts.push(I18N.t(`detail.translatedFrom.${src}`), linkTo(src, I18N.t("detail.viewOriginal")));
+      const own = I18N.savedLang;
+      if (own && own !== recipe.lang && (recipe.languages || []).includes(own) && !(isTranslation && own === src)) {
+        parts.push(linkTo(own, I18N.tIn(own, "detail.readIn")));
+      }
+      translatedEl.innerHTML = parts.length ? `🌐 ${parts.join(" · ")}` : "";
+      translatedEl.hidden = !parts.length;
     }
     document.getElementById("detail-time").textContent = `${recipe.prepTime} ${I18N.t("unit.min")}`;
 
@@ -211,7 +300,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 3. Bild setzen
     const imgEl = document.getElementById("detail-img");
-    if (recipe.imageUrl) {
+    if ((recipe.images || []).length > 1) {
+      // Mehrere Fotos: zum Wischen, mit Pfeilen und Punkten
+      setupGallery(imgEl, recipe);
+    } else if (recipe.imageUrl) {
       imgEl.src = recipe.imageUrl;
       imgEl.alt = recipe.title;
     } else {
@@ -220,6 +312,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       document
         .querySelector(".detail-header")
         .insertAdjacentHTML("afterbegin", RecipeUI.mediaHTML(recipe));
+    }
+
+    // Foto antippen (oder Knopf): ganzes Bild im Vollbild ansehen
+    const photos = recipe.images?.length ? recipe.images : recipe.imageUrl ? [recipe.imageUrl] : [];
+    if (photos.length) {
+      const header = document.querySelector(".detail-header");
+      const zoomBtn = document.getElementById("zoom-btn");
+      const openAt = () => {
+        const track = header.querySelector(".gallery-track");
+        const i = track ? Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) : 0;
+        window.Lightbox?.open(photos, { index: i, title: recipe.title, returnFocus: zoomBtn });
+      };
+      header.classList.add("has-photo");
+      header.addEventListener("click", (e) => {
+        if (e.target.closest(".header-bg-img")) openAt();
+      });
+      if (zoomBtn) {
+        zoomBtn.hidden = false;
+        zoomBtn.addEventListener("click", openAt);
+      }
     }
 
     // 4. Zutaten-Raster aufbauen
@@ -298,20 +410,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Aufruf zählen (für "Meine Rezepte" der Autorin/des Autors)
-    RecipeUI.countStat(recipe.id, "view");
+    if (!isDraft) RecipeUI.countStat(recipe.id, "view");
     showStats(recipe);
 
     // Persönliche Notiz (nur für mich)
-    window.RecipeNotes?.init(recipe, document.getElementById("note-box"));
+    if (!isDraft) window.RecipeNotes?.init(recipe, document.getElementById("note-box"));
+    // Sterne-Bewertung
+    if (!isDraft) window.RecipeRating?.init(recipe);
+    // Nährwerte pro Portion
+    window.Nutrition?.init(recipe, document.getElementById("nutrition"));
+    // Drucken / PDF mit QR-Code
+    window.RecipePrint?.init(recipe, document.getElementById("print-btn"));
+    // Wochenplan: "In den Wochenplan"
+    window.Planner?.initRecipe(recipe, document.getElementById("plan-btn"));
+    // Ähnliche Rezepte
+    window.SimilarRecipes?.init(recipe, document.getElementById("similar"));
     // "Ich hab's gekocht!"-Fotos
-    window.CookedPhotos?.init(recipe);
+    if (!isDraft) window.CookedPhotos?.init(recipe);
 
     // Teilen: Bild-Karte mit Foto, Titel und Kurzbeschreibung
-    window.RecipeShare?.init(recipe, document.getElementById("share-btn"));
+    if (!isDraft) window.RecipeShare?.init(recipe, document.getElementById("share-btn"));
 
     // Herz: Rezept in den Favoriten merken
     const favBtn = document.getElementById("fav-btn");
-    if (favBtn) {
+    if (favBtn && !isDraft) {
       favBtn.dataset.favId = recipe.id;
       favBtn.hidden = false;
       RecipeUI.syncFavButtons();

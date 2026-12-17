@@ -70,6 +70,14 @@
             Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO). Rechtsgrundlage ist unser
             berechtigtes Interesse an einer sicheren und funktionierenden Website (Art. 6 Abs. 1 lit. f DSGVO).
           </p>
+          <p>
+            Oracle gehört zum US-Konzern Oracle Corporation. Die Daten werden in Frankfurt am Main verarbeitet; ein
+            Zugriff aus den USA (z. B. für Support oder aufgrund behördlicher Anordnungen) kann aber nicht vollständig
+            ausgeschlossen werden. Für solche Übermittlungen ist Oracle America, Inc. nach dem EU-US Data Privacy
+            Framework zertifiziert (Angemessenheitsbeschluss der EU-Kommission, Art. 45 DSGVO); zusätzlich gelten die
+            Standardvertragsklauseln der EU-Kommission (Art. 46 DSGVO). Weitere Informationen:
+            <a href="https://www.oracle.com/legal/privacy/services-privacy-policy/" target="_blank" rel="noopener">Oracle Services Privacy Policy</a>.
+          </p>
         </section>
 
         <section>
@@ -79,10 +87,19 @@
             IP-Adresse wird dafür nur im Arbeitsspeicher gehalten und nach höchstens 15 Minuten verworfen.
           </p>
           <p>
-            Wir zählen, wie oft Rezepte und die Website aufgerufen und wie oft Rezepte mit dem Herz gespeichert werden. Gespeichert werden dabei nur Zahlen pro Tag,
-            keine IP-Adressen und nichts auf deinem Gerät. Damit ein Besucher pro Tag nur einmal zählt, wird aus der
-            IP-Adresse ein verschlüsselter Prüfwert gebildet, der nur im Arbeitsspeicher liegt und täglich gelöscht
-            wird. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
+            Wir zählen, wie oft Rezepte und die Website aufgerufen und wie oft Rezepte mit dem Herz gespeichert werden.
+            Gibst du einem Rezept Sterne, speichern wir nur, wie viele Bewertungen mit wie vielen Sternen es für dieses
+            Rezept gibt – nicht, wer sie abgegeben hat. Außerdem zählen wir, über welche Art von Seite Besucher zu
+            uns kommen (z. B. Telegram, Pinterest, Google-Suche oder direkt) und ob vom Handy oder Computer, außerdem in welcher Sprache die Seite angezeigt wird und welche Sprache in deinem
+            Browser eingestellt ist (nur das Sprachkürzel, z. B. „de“). Dafür übermittelt dein Browser beim ersten Aufruf nur
+            diese groben Angaben, nie die Adresse der Seite, von der du kommst; auf deinem Gerät wird dafür nichts gespeichert. Gespeichert werden dabei nur Zahlen pro Tag,
+            keine IP-Adressen. Weil diese Zahlen keiner Person zugeordnet werden können, bewahren wir sie dauerhaft auf.
+            Damit ein Besucher pro Tag nur einmal zählt, wird aus der
+            IP-Adresse und der Browser-Kennung (z. B. „Safari auf iPhone“, sendet jeder Browser mit) ein
+            verschlüsselter Prüfwert gebildet, der nur im Arbeitsspeicher liegt und täglich gelöscht
+            wird. Nur wenn der Server neu gestartet wird (z. B. bei einem Update), werden diese Prüfwerte für die
+            Dauer des Neustarts in einer Datei auf dem Server abgelegt und beim Start sofort wieder gelöscht.
+            Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
           </p>
         </section>
 
@@ -90,8 +107,9 @@
           <h2>4. Speicherung auf deinem Gerät</h2>
           <p>
             Wir setzen keine Cookies. Einige Funktionen speichern Daten nur lokal in deinem Browser (Local Storage):
-            Favoriten, Einkaufsliste, Kühlschrank-Zutaten, persönliche Notizen zu Rezepten sowie Sprache und
-            Darstellung. Diese Daten werden nicht an uns übertragen. Die Speicherung ist für die von dir gewünschten
+            Favoriten, Einkaufsliste, Wochenplan, Kühlschrank-Zutaten, persönliche Notizen zu Rezepten, deine eigenen
+            Sterne-Bewertungen (damit du sie ändern kannst), ob du der Sprachsteuerung zugestimmt hast sowie Sprache
+            und Darstellung. Diese Daten werden nicht an uns übertragen. Die Speicherung ist für die von dir gewünschten
             Funktionen unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die
             Browser-Einstellungen löschen.
           </p>
@@ -106,27 +124,96 @@
           </p>
         </section>
 
-        <section>
-          <h2>6. Kontakt per E-Mail</h2>
+        <section id="sprachsteuerung">
+          <h2>6. Sprachsteuerung im Kochmodus</h2>
           <p>
-            Wenn du uns eine E-Mail schreibst, verwenden wir deine Angaben nur, um deine Anfrage zu beantworten, und
-            löschen sie, wenn sie nicht mehr gebraucht werden (Art. 6 Abs. 1 lit. f DSGVO).
+            Im Kochmodus kannst du die Schritte freiwillig per Sprache steuern („weiter“, „zurück“, „Timer“ …). Die
+            Sprachsteuerung ist ausgeschaltet, bis du auf das Mikrofon tippst und dem Hinweis zustimmst. Sie läuft nur,
+            solange der Kochmodus geöffnet ist, und du kannst sie jederzeit mit einem Tipp wieder ausschalten.
+          </p>
+          <p>
+            Die Spracherkennung übernimmt nicht Recipe777, sondern dein Browser (Web Speech API). Je nach Browser wird
+            die Aufnahme dafür an den Hersteller übertragen und dort ausgewertet – bei Google Chrome an Google, bei
+            Safari an Apple; einige Browser erkennen die Sprache direkt auf dem Gerät. Für diese Verarbeitung gelten die
+            Datenschutzbestimmungen des jeweiligen Browser-Herstellers. Dabei können Daten auch in die USA übertragen
+            werden. Recipe777 erhält keine Aufnahmen und keinen erkannten Text; auf unserem Server wird dazu nichts
+            gespeichert.
+          </p>
+          <p>
+            Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Du kannst sie
+            jederzeit mit Wirkung für die Zukunft widerrufen: unter „Einstellungen → Datenschutz → Sprachsteuerung im
+            Kochmodus“ mit einem Tipp. Zusätzlich kannst du den Mikrofonzugriff in den Website-Einstellungen deines
+            Browsers entziehen.
           </p>
         </section>
 
         <section>
-          <h2>7. Deine Rechte</h2>
+          <h2>7. Kontakt per E-Mail und Feedback-Formular</h2>
+          <p>
+            Wenn du uns eine E-Mail schreibst, verwenden wir deine Angaben nur, um deine Anfrage zu beantworten, und
+            löschen sie, wenn sie nicht mehr gebraucht werden (Art. 6 Abs. 1 lit. f DSGVO). Unser E-Mail-Postfach wird
+            von GMX (1&amp;1 Mail &amp; Media GmbH, Brauerstraße 48, 76135 Karlsruhe) bereitgestellt; deine E-Mail wird
+            dort gespeichert.
+          </p>
+          <p>
+            Über das Feedback-Formular kannst du uns anonym eine Rückmeldung schicken. Wir speichern dabei nur deinen
+            Text, ob du „Gefällt mir“ oder „Gefällt mir nicht“ gewählt hast, von welcher Seite du kamst, die Sprache der
+            Seite und das Datum (ohne Uhrzeit) – keine IP-Adresse, keine E-Mail-Adresse und kein Konto. Bitte schreib
+            keine persönlichen Daten in das Feld. Zum Schutz vor Missbrauch gilt die in Abschnitt 3 beschriebene
+            Begrenzung pro IP-Adresse (nur im Arbeitsspeicher). Feedback wird spätestens nach 12 Monaten gelöscht.
+            Rechtsgrundlage ist unser berechtigtes Interesse, die Website zu verbessern (Art. 6 Abs. 1 lit. f DSGVO).
+          </p>
+        </section>
+
+        <section>
+          <h2>8. Unser Profil bei Pinterest</h2>
+          <p>
+            Recipe777 hat ein Profil bei Pinterest. Anbieter ist die Pinterest Europe Limited, Palmerston House, Fenian
+            Street, Dublin 2, Irland. Wenn du unser Profil auf Pinterest besuchst oder mit unseren Pins interagierst,
+            verarbeitet Pinterest deine Daten nach eigenen Bestimmungen, u. a. für Werbung und Statistiken; dabei können
+            Daten auch in die USA übertragen werden. Wir sehen nur, was du dort öffentlich teilst (z. B. Kommentare) und
+            zusammengefasste Statistiken.
+          </p>
+          <p>
+            Wir betreiben das Profil, um unsere Rezepte bekannt zu machen (berechtigtes Interesse, Art. 6 Abs. 1 lit. f
+            DSGVO). Deine Rechte kannst du am wirksamsten direkt bei Pinterest geltend machen; du kannst dich aber auch an
+            uns wenden. Datenschutzerklärung von Pinterest:
+            <a href="https://policy.pinterest.com/de/privacy-policy" target="_blank" rel="noopener">policy.pinterest.com/de/privacy-policy</a>.
+            Auf unserer Website selbst ist kein Pinterest-Dienst eingebunden.
+          </p>
+        </section>
+
+        <section>
+          <h2>9. Deine Rechte</h2>
           <p>Du hast das Recht auf:</p>
           <ul>
             <li>Auskunft über deine gespeicherten Daten (Art. 15 DSGVO)</li>
             <li>Berichtigung (Art. 16 DSGVO) und Löschung (Art. 17 DSGVO)</li>
             <li>Einschränkung der Verarbeitung (Art. 18 DSGVO) und Datenübertragbarkeit (Art. 20 DSGVO)</li>
             <li>Widerspruch gegen die Verarbeitung auf Grundlage berechtigter Interessen (Art. 21 DSGVO)</li>
+            <li>Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
           </ul>
           <p>
             Wende dich dafür an die oben genannte E-Mail-Adresse. Außerdem kannst du dich bei einer
             Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), z. B. bei
             dem Bayerischen Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.
+          </p>
+        </section>
+
+        <section>
+          <h2>10. Speicherdauer, keine Pflicht zur Angabe, Änderungen</h2>
+          <p>
+            Wir speichern Daten nur so lange, wie es für den jeweiligen Zweck nötig ist; die konkreten Fristen stehen in
+            den Abschnitten oben. Gesetzliche Aufbewahrungspflichten bleiben unberührt.
+          </p>
+          <p>
+            Du bist nicht verpflichtet, uns Daten zu geben. Ohne die technisch nötigen Daten (Abschnitt 2) kann die
+            Website allerdings nicht angezeigt werden. Eine automatisierte Entscheidungsfindung oder ein Profiling
+            findet nicht statt.
+          </p>
+          <p>
+            Wir passen diese Datenschutzerklärung an, sobald sich unsere Website oder die Rechtslage ändert – insbesondere
+            bevor neue Funktionen wie Benutzerkonten, Kommentare oder Werbung eingeschaltet werden.
           </p>
         </section>
 

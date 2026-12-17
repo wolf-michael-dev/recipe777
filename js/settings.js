@@ -56,6 +56,34 @@ document.addEventListener("DOMContentLoaded", () => {
     return render;
   }
 
+  // =====================================
+  // Sprachsteuerung: Einwilligung zurücknehmen (siehe js/voice.js)
+  // =====================================
+  // Widerruf muss so einfach sein wie die Zustimmung (Art. 7 Abs. 3 DSGVO).
+  // Danach fragt der Kochmodus beim nächsten Einschalten wieder nach.
+  const voiceBtn = document.getElementById("voice-consent");
+  const voiceStatus = document.getElementById("voice-consent-status");
+  let voiceJustRevoked = false;
+
+  function renderVoice() {
+    if (!voiceBtn || !voiceStatus) return;
+    const voice = window.CookVoice;
+    let key;
+    if (!voice || !voice.supported) key = "settings.voiceUnsupported";
+    else if (voice.hasConsent()) key = "settings.voiceOn";
+    else key = voiceJustRevoked ? "settings.voiceRevoked" : "settings.voiceOff";
+    voiceStatus.textContent = I18N.t(key);
+    // Nur klickbar, solange eine Zustimmung gespeichert ist
+    voiceBtn.disabled = !(voice && voice.supported && voice.hasConsent());
+  }
+
+  voiceBtn?.addEventListener("click", () => {
+    if (!window.CookVoice?.hasConsent()) return;
+    CookVoice.revokeConsent();
+    voiceJustRevoked = true;
+    renderVoice();
+  });
+
   const renderLang = setupSheet({
     openBtnId: "open-lang-sheet",
     sheetId: "lang-sheet",
@@ -82,6 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderAll() {
     renderLang();
     renderTheme();
+    renderVoice();
   }
 
   renderAll();

@@ -328,3 +328,15 @@
 }
 
 .shop-add-btn:disabled { opacity: 0.7; cursor: default; }
+
+/* Abteilungs-Überschriften (js/aisles.js) – Zwischenzeilen in der Listenkarte */
+.shop-aisle {
+  padding: 12px 16px 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background-color: var(--surface-2);
+  border-bottom: 1px solid var(--border-color);
+}

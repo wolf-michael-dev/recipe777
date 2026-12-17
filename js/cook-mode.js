@@ -65,6 +65,7 @@
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>',
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg>',
   };
 
   // ---------------------------------------
@@ -137,8 +138,13 @@
             <div class="cook-recipe-title">${esc(recipe.title)}</div>
             <div class="cook-step-label" id="cook-step-label"></div>
           </div>
-          <button type="button" class="cook-icon-btn" data-cook="ingredients" aria-expanded="false" aria-controls="cook-ingredients" aria-label="${esc(t("detail.ingredients"))}" ${ingredients.length ? "" : "hidden"}>${ICON.list}</button>
+          <div class="cook-top-actions">
+            <!-- Sprachsteuerung (js/voice.js), nur wo der Browser sie kann -->
+            <button type="button" class="cook-icon-btn cook-voice-btn" data-cook-voice aria-pressed="false" hidden>${ICON.mic}</button>
+            <button type="button" class="cook-icon-btn" data-cook="ingredients" aria-expanded="false" aria-controls="cook-ingredients" aria-label="${esc(t("detail.ingredients"))}" ${ingredients.length ? "" : "hidden"}>${ICON.list}</button>
+          </div>
         </div>
+        <div class="cook-voice-panel" aria-live="polite" hidden></div>
         <div class="cook-progress" aria-hidden="true">${steps.map(() => "<span></span>").join("")}</div>
         <div class="cook-timers-slot"></div>
         <div class="cook-stage" aria-live="polite"></div>
@@ -172,6 +178,21 @@
     const ingrToggle = root.querySelector('.cook-top [data-cook="ingredients"]');
     const timersSlot = root.querySelector(".cook-timers-slot");
 
+    // Sprachsteuerung: dieselben Aktionen wie die Knöpfe
+    const voice = window.CookVoice
+      ? CookVoice.setup({
+          button: root.querySelector("[data-cook-voice]"),
+          panel: root.querySelector(".cook-voice-panel"),
+          onCommand(cmd) {
+            if (cmd === "next") go(1);
+            else if (cmd === "prev") go(-1);
+            else if (cmd === "ingredients") showIngredients(ingrPanel.hidden);
+            else if (cmd === "timer") stage.querySelector(".cook-time")?.click();
+            else if (cmd === "stop") timerBar.querySelector(".cook-timer-main[data-timer-stop]")?.click();
+          },
+        })
+      : null;
+
     // Timer-Leiste: im Kochmodus oben, sonst schwebend über der Navigation
     const timerBar = document.createElement("div");
     timerBar.className = "cook-timers";
@@ -204,16 +225,29 @@
           <div class="cook-finish-emoji" aria-hidden="true">🎉</div>
           <h2 class="cook-step-title">${esc(t("cook.doneTitle"))}</h2>
           <p class="cook-finish-text">${esc(t("cook.doneText"))}</p>
+          ${window.RecipeRating ? `<div class="rating-widget cook-rating" data-rating-widget></div>` : ""}
           <div class="cook-finish-actions">
-            <button type="button" class="cook-nav primary" data-cook="photo">📸 ${esc(t("cook.sharePhoto"))}</button>
-            <button type="button" class="cook-nav" data-cook="comment">${esc(t("cook.leaveComment"))}</button>
-            <button type="button" class="cook-nav" data-cook="close">${esc(t("cook.backToRecipe"))}</button>
+            ${
+              // "Ich hab's gekocht"-Fotos nur, wenn es den Bereich gibt (wie bei den Kommentaren)
+              document.getElementById("cooked")
+                ? `<button type="button" class="cook-nav primary" data-cook="photo">📸 ${esc(t("cook.sharePhoto"))}</button>`
+                : ""
+            }
+            ${
+              // Nur, wenn es Kommentare gibt (nicht im Nur-Lesen-Modus, nicht bei Entwürfen) –
+              // kommen sie zurück, ist der Knopf automatisch wieder da
+              document.getElementById("comments")
+                ? `<button type="button" class="cook-nav" data-cook="comment">${esc(t("cook.leaveComment"))}</button>`
+                : ""
+            }
+            <button type="button" class="cook-nav${document.getElementById("cooked") ? "" : " primary"}" data-cook="close">${esc(t("cook.backToRecipe"))}</button>
           </div>
         </article>`;
     }
 
     function render(dir) {
       stage.innerHTML = finished ? finishHTML() : stepHTML(current);
+      if (finished) window.RecipeRating?.render(); // Sterne im Abschluss füllen
       const card = stage.firstElementChild;
       if (dir) card.classList.add(dir > 0 ? "from-right" : "from-left");
 
@@ -245,6 +279,7 @@
         if (current === steps.length - 1) {
           finished = true;
           RecipeUI.countStat(recipe.id, "cooked"); // "So oft gekocht" für die Autorin/den Autor
+          window.RecipeRating?.cookedNow?.(); // Bewerten danach ohne Nachfrage
           render(1);
           return;
         }
@@ -297,6 +332,7 @@
     function close(fromHistory) {
       if (!isOpen) return;
       isOpen = false;
+      voice?.stop(); // Mikrofon aus, sobald der Kochmodus zu ist
       root.classList.remove("open");
       window.PWA?.suggest("cook"); // dezenter App-Hinweis, siehe pwa.js
       root.hidden = true;

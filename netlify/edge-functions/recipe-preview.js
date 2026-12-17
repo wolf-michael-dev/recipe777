@@ -12,13 +12,21 @@
 //     /pages/recipe-detail.html?id=12&lang=de|ru|en
 //     Nur Sprachen mit echter Übersetzung werden angeboten. Fehlt die Übersetzung
 //     (die Seite zeigt dann das Original), zeigt canonical auf das Original.
-// Klappt etwas nicht (Backend weg, falsche ID), kommt einfach die normale Seite.
+// Gibt es das Rezept nicht (mehr), kommt die normale Seite mit Status 404.
+// Klappt sonst etwas nicht (Backend weg), kommt einfach die normale Seite.
 //
 // Backend-Adresse und Zwischenspeicher: ../shared/seo.js
 
 import { LANGS, SEO, apiBase, escAttr, getJSON, injectHead, htmlResponse, langParam } from "../shared/seo.js";
 
 const PAGE_PATH = "/pages/recipe-detail.html";
+
+// "Übersetzt aus …" (wie detail.translatedFrom.* in i18n.js)
+const TRANSLATED_FROM = {
+  de: { ru: "Aus dem Russischen übersetzt", en: "Aus dem Englischen übersetzt", de: "Aus dem Deutschen übersetzt", original: "Original ansehen" },
+  ru: { de: "Переведено с немецкого", en: "Переведено с английского", ru: "Переведено с русского", original: "Посмотреть оригинал" },
+  en: { de: "Translated from German", ru: "Translated from Russian", en: "Translated from English", original: "View original" },
+};
 
 const TEXT = {
   de: { min: "Min.", persons: "Pers.", ingredients: "Zutaten", instructions: "Zubereitung", step: "Schritt", more: "und mehr", fallback: "Rezept auf Recipe777" },
@@ -96,6 +104,22 @@ export function recipeJsonLd(recipe, { tags = [], categories = [], description, 
     recipeInstructions: (recipe.instructions || [])
       .filter((step) => step && step.text)
       .map((step) => ({ "@type": "HowToStep", ...(step.title ? { name: step.title } : {}), text: step.text })),
+    // Nährwerte pro Portion (vom Admin eingetragen)
+    nutrition: recipe.nutrition?.kcal != null
+      ? {
+          "@type": "NutritionInformation",
+          servingSize: "1",
+          calories: `${recipe.nutrition.kcal} kcal`,
+          proteinContent: recipe.nutrition.protein != null ? `${recipe.nutrition.protein} g` : undefined,
+          fatContent: recipe.nutrition.fat != null ? `${recipe.nutrition.fat} g` : undefined,
+          carbohydrateContent: recipe.nutrition.carbs != null ? `${recipe.nutrition.carbs} g` : undefined,
+        }
+      : undefined,
+    // Sterne in der Google-Suche – nur mit echten Bewertungen (backend/ratings.js)
+    aggregateRating:
+      recipe.ratingCount > 0 && recipe.ratingAvg
+        ? { "@type": "AggregateRating", ratingValue: recipe.ratingAvg, ratingCount: recipe.ratingCount, bestRating: 5, worstRating: 1 }
+        : undefined,
   };
   return JSON.parse(JSON.stringify(data)); // undefined-Felder entfernen
 }
@@ -158,6 +182,14 @@ export function prefillBody(html, recipe, api) {
     .replace(/(<h2 class="section-title" data-i18n="detail\.instructions">)[^<]*/, `$1${esc(t.instructions)}`)
     .replace(/(<div class="ingredients-grid" id="detail-ingredients">)(<\/div>)/, `$1${ingredients}$2`)
     .replace(/(<div class="instructions-list" id="detail-instructions">)(<\/div>)/, `$1${steps}$2`);
+  const from = TRANSLATED_FROM[recipe.lang]?.[recipe.sourceLang];
+  if (recipe.translated && recipe.sourceLang !== recipe.lang && from) {
+    const link = `recipe-detail.html?id=${encodeURIComponent(recipe.id)}&lang=${recipe.sourceLang}`;
+    out = out.replace(
+      /<span class="translated-from" id="detail-translated" hidden><\/span>/,
+      `<span class="translated-from" id="detail-translated">🌐 ${esc(from)} · <a href="${esc(link)}" lang="${recipe.sourceLang}" hreflang="${recipe.sourceLang}">${esc(TRANSLATED_FROM[recipe.lang].original)}</a></span>`,
+    );
+  }
   if (image) {
     out = out.replace(
       /<img src="" alt="[^"]*" data-i18n-alt="detail\.imgAlt" id="detail-img"/,
@@ -195,7 +227,8 @@ export function buildMeta(recipe, { tags, categories, requestedLang, origin, api
       description,
       url,
       origin,
-      images: [full, preview].filter(Boolean),
+      // Alle Fotos (Titelbild zuerst), dazu das Vorschaubild im Querformat
+      images: [full, ...(recipe.images || []).slice(1).map((u) => imageUrl({ imageUrl: u }, api)), preview].filter(Boolean),
     }),
   };
 }
@@ -222,6 +255,14 @@ export default async (request, context) => {
     const html = prefillBody(injectMeta(await response.text(), meta), recipe, api);
     return htmlResponse(response, html, meta.lang);
   } catch (err) {
+    // Rezept gelöscht oder nicht veröffentlicht: Status 404, damit Google die
+    // Adresse aus der Suche nimmt (sonst "Soft 404"). Besucher sehen dieselbe
+    // Seite wie bisher ("Rezept nicht gefunden" aus recipe-detail.js).
+    if (err.message === "HTTP 404") {
+      const headers = new Headers(response.headers);
+      headers.delete("content-length");
+      return new Response(await response.text(), { status: 404, headers });
+    }
     console.log(`Rezept-Vorschau ${id}: ${err.message}`);
     return response;
   }

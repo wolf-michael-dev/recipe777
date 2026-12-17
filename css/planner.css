@@ -1,0 +1,236 @@
+/* =========================================
+   WOCHENPLAN (js/planner.js) – Seite planner.html + Knopf/Blatt auf der Rezeptseite
+   ========================================= */
+
+/* ---------- Rezeptseite ---------- */
+.plan-open-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: -20px 0 28px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 18px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.plan-open-btn[hidden] { display: none; }
+.plan-open-btn svg,
+.plan-add svg,
+.plan-nav-btn svg,
+.plan-remove svg,
+.planner-page .share-close svg,
+.plan-sheet .share-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plan-sheet,
+.pick-sheet { max-height: 85vh; display: flex; flex-direction: column; box-sizing: border-box; }
+.plan-sheet[hidden],
+.pick-sheet[hidden] { display: none; }
+
+.plan-days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+}
+.plan-day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.plan-day-btn:first-child { grid-column: 1 / -1; background: var(--accent-soft); }
+.plan-day-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plan-day-main { font-weight: 700; font-size: 1rem; }
+.plan-day-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+/* Schließen-Knopf (Stil wie im Teilen-Blatt) */
+.planner-page ~ .bottom-sheet .share-close,
+.plan-sheet .share-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-main);
+  cursor: pointer;
+}
+.pick-sheet .share-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+/* ---------- Seite planner.html ---------- */
+.planner-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px 120px;
+  box-sizing: border-box;
+}
+
+.plan-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.plan-nav-center { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.plan-range { font-weight: 700; font-size: 1.05rem; }
+.plan-this-week {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.plan-this-week[hidden] { display: none; }
+.plan-nav-btn {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--card-bg);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.plan-empty {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.plan-empty[hidden] { display: none; }
+
+.plan-week { display: flex; flex-direction: column; gap: 12px; }
+
+.plan-day {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+.plan-day.is-today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.plan-day.is-past { opacity: 0.6; }
+.plan-day-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.plan-day.is-today .plan-day-main { color: var(--accent); }
+
+.plan-items { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plan-item { display: flex; align-items: center; gap: 8px; }
+.plan-item-link,
+.pick-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-main);
+  text-decoration: none;
+}
+.plan-thumb {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.plan-thumb-img,
+.plan-thumb .card-placeholder { width: 100%; height: 100%; object-fit: cover; display: block; }
+.plan-thumb .card-placeholder { display: grid; place-items: center; font-size: 1.5rem; }
+.plan-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-item-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-item-meta { font-size: 0.8rem; color: var(--text-muted); }
+.plan-remove {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.plan-remove svg { width: 16px; height: 16px; stroke-width: 2.4; }
+
+.plan-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.plan-add svg { width: 18px; height: 18px; stroke-width: 2.4; }
+
+.plan-shop { width: 100%; margin-top: 18px; }
+.plan-shop[hidden] { display: none; }
+.plan-shop svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Rezept auswählen */
+.pick-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: none;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 16px; /* kein Zoom auf iOS */
+}
+.pick-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 120px; }
+.pick-item {
+  width: 100%;
+  padding: 8px 4px;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pick-empty { padding: 20px; text-align: center; color: var(--text-muted); }

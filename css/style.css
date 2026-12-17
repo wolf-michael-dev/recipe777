@@ -13,6 +13,7 @@
   --accent-soft: rgba(0, 122, 255, 0.12); /* Hintergrund für Akzent-Flächen */
   --on-accent: #ffffff; /* Schrift auf --accent */
   --danger: #ff3b30; /* Fehler, Löschen, Favoriten-Herz */
+  --star: #ff9500; /* Sterne-Bewertung (js/ratings.js) */
   --danger-soft: rgba(255, 59, 48, 0.12);
   --surface-2: rgba(120, 120, 128, 0.12); /* Eingabefelder, Chips, Skeletons */
 }
@@ -29,6 +30,7 @@
   --accent-soft: rgba(10, 132, 255, 0.16);
   --on-accent: #ffffff;
   --danger: #ff453a;
+  --star: #ff9f0a;
   --danger-soft: rgba(255, 69, 58, 0.16);
   --surface-2: rgba(120, 120, 128, 0.2);
 }
@@ -235,6 +237,12 @@ main {
 .snap-card {
   flex: 0 0 min(82%, 300px);
   scroll-snap-align: start;
+}
+/* Desktop: drei Karten ganz sichtbar, weitere per Pfeil/Wischen */
+@media (min-width: 768px) {
+  .snap-card {
+    flex-basis: calc((100% - 32px) / 3);
+  }
 }
 
 .recipe-card {
@@ -1271,6 +1279,7 @@ mark {
 }
 
 .recipe-stats > span { white-space: nowrap; }
+.recipe-stats .stat-star { color: var(--star); }
 .list-card-stats { margin-top: -2px; }
 .card-stats { margin-top: 8px; }
 
@@ -1289,4 +1298,11 @@ html.readonly a[href*="my-recipes.html"],
 html.readonly a[href*="author.html"],
 html.readonly a[href*="rules.html"] {
   display: none !important;
+}
+
+/* Kein Vergrößern durch Doppeltippen (z. B. beim schnellen Tippen auf +/− bei den
+   Portionen). Mit zwei Fingern zoomen geht weiter – wichtig für alle, die schlecht
+   sehen. touch-action gilt für alles darunter. */
+html {
+  touch-action: manipulation;
 }

@@ -10,7 +10,7 @@
 // Bei grundlegenden Änderungen VERSION erhöhen – alte Caches werden dann gelöscht.
 // Normale Änderungen an CSS/JS kommen auch ohne neue Version an (beim
 // übernächsten Öffnen), Seiten sofort.
-const VERSION = "v1";
+const VERSION = "v16"; // v16: mehr Empfehlungen auf dem Desktop
 const STATIC = `recipe777-static-${VERSION}`;
 const PAGES = `recipe777-pages-${VERSION}`;
 const API = `recipe777-api-${VERSION}`;

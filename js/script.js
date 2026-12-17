@@ -144,6 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let loadedRecipeIds = [];
   let isLoading = false;
+  let exhausted = false; // alle Rezepte geladen (oder Fehler) – nicht weiter nachladen
   let observer;
 
   function buildCard(recipe) {
@@ -180,19 +181,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadRandomRecipes() {
-    if (isLoading || !carousel) return;
+    if (isLoading || exhausted || !carousel) return;
     isLoading = true;
 
     try {
       const excludeParam =
         loadedRecipeIds.length > 0 ? `&exclude=${loadedRecipeIds.join(",")}` : "";
-      const response = await fetch(`${API_BASE}/api/recipes/random?limit=3&lang=${lang}${excludeParam}`);
+      // Desktop: gleich mehr laden (3 Karten sind sofort sichtbar), Handy: wenige, der Rest beim Wischen
+      const wide = matchMedia("(min-width: 768px)").matches;
+      const limit = loadedRecipeIds.length ? 6 : wide ? 9 : 4;
+      const response = await fetch(`${API_BASE}/api/recipes/random?limit=${limit}&lang=${lang}${excludeParam}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const recipes = await response.json();
 
       clearSkeletons();
 
       if (recipes.length === 0) {
+        exhausted = true;
         if (observer) observer.disconnect();
         return;
       }
@@ -203,6 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } catch (err) {
       console.error("Fehler beim Laden der Empfehlungen:", err);
+      exhausted = true; // kein Dauer-Nachladen bei Fehlern
       // Nur beim ersten Laden eine Meldung zeigen, sonst bleiben die vorhandenen Karten
       if (loadedRecipeIds.length === 0) {
         clearSkeletons();
@@ -220,7 +226,15 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } finally {
       isLoading = false;
-      requestAnimationFrame(updateArrows);
+      requestAnimationFrame(() => {
+        updateArrows();
+        // Füllt das Geladene das Karussell nicht ganz (breiter Bildschirm)? Dann gleich
+        // mehr holen – sonst gäbe es nichts zum Weiterblättern und nichts lädt nach
+        const room = carousel.scrollWidth - carousel.clientWidth;
+        if (loadedRecipeIds.length && room < 300 && !exhausted) {
+          loadRandomRecipes();
+        }
+      });
     }
   }
 

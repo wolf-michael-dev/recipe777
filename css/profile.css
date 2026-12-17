@@ -78,6 +78,10 @@
   color: var(--danger);
   background: var(--danger-soft);
 }
+.icon-plan {
+  color: #ff9500;
+  background: rgba(255, 149, 0, 0.14);
+}
 .icon-shop {
   color: #34c759;
   background: rgba(52, 199, 89, 0.14);
@@ -144,6 +148,29 @@ button.menu-card {
 .icon-accent {
   color: var(--accent);
   background: var(--accent-soft);
+}
+
+/* Ausgegrauter Eintrag (z. B. Sprachsteuerung ohne gespeicherte Zustimmung) */
+button.menu-card:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+button.menu-card:disabled:hover {
+  background-color: var(--card-bg);
+}
+button.menu-card:disabled:active {
+  transform: none;
+}
+
+/* Kleiner Hinweistext unter einer Einstellungsgruppe */
+.section-hint {
+  margin: 10px 4px 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.section-hint a {
+  color: var(--accent);
 }
 
 /* =========================================

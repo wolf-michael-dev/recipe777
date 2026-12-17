@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leitstand">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- EINE Datei für beide Leitstände:
+     - Mac: dashboard/server.mjs liefert sie unter http://localhost:7777 aus und setzt LEITSTAND_LOCAL auf true
+     - recipe777.com/pages/admin-leitstand.html: nur ansehen (Admin-Anmeldung), Daten von
+       GET /api/admin/leitstand/* (backend/adminleitstand.js) – keine Aktionen, keine Einstellungen -->
+<script>window.LEITSTAND_LOCAL = /*LOCAL*/false;</script>
+<script>if (!window.LEITSTAND_LOCAL) document.write('<script src="../js/config.js"><\/script><script src="../js/auth.js"><\/script><script src="../js/admin-auth.js"><\/script>');</script>
+<title>Recipe777 · Leitstand</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2334d399'/></svg>" id="favicon">
+<style>
+  /* ---------- Farben: hell (Standard) und dunkel – folgt dem Erscheinungsbild des Mac ---------- */
+  :root {
+    --bg: #f3f5f8; --panel: #ffffff; --panel2: #eef1f5; --line: #dfe4eb; --text: #18202b; --muted: #5f6b7b;
+    --ok: #16a34a; --warn: #c27c0e; --error: #dc2626; --info: #2563eb; --off: #9aa4b2; --accent: #c26a05;
+    --accent-bg: #fff4e0; --accent-line: #f0c27a; --danger-bg: #fdecec; --danger-line: #f1b4b4; --danger-text: #b42323;
+    --console-bg: #f7f8fa; --console-text: #26303c; --shadow: 0 1px 2px rgba(16,24,40,.05);
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; /* Kurven: geprüfte Palette (hell) */
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1014; --panel: #151a21; --panel2: #1b222b; --line: #263040; --text: #e6ebf2; --muted: #8b97a8;
+      --ok: #34d399; --warn: #fbbf24; --error: #f87171; --info: #60a5fa; --off: #5b6676; --accent: #f59e0b;
+      --accent-bg: #2a2111; --accent-line: #6b4a10; --danger-bg: #2a1517; --danger-line: #6b2a2f; --danger-text: #fca5a5;
+      --console-bg: #0a0c0f; --console-text: #cfd8e3; --shadow: none;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; /* Kurven: geprüfte Palette (dunkel) */
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  a { color: inherit; }
+  header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; white-space: nowrap; }
+  header h1 span { color: var(--accent); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; background: var(--panel); border: 1px solid var(--line); white-space: nowrap; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; white-space: nowrap; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  button, select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent-bg); border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+  button.danger { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger-text); }
+  main { padding: 18px 24px 60px; max-width: 1600px; margin: 0 auto; display: grid; gap: 16px; }
+
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--off); }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.error { background: var(--error); animation: pulse 1.4s infinite; }
+  .dot.info { background: var(--info); }
+  .dot.unknown { background: transparent; border: 2px solid var(--off); }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--error) 15%, transparent); } }
+
+  .issues { border-radius: 12px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+  .issues.bad { border-color: var(--danger-line); background: var(--danger-bg); }
+  .issues.warnonly { border-color: var(--accent-line); background: var(--accent-bg); }
+  .issues h2 { margin: 0 0 6px; font-size: 14px; }
+  .issues ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .issues li { display: flex; gap: 10px; align-items: baseline; }
+  .issues li > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .issues .ackbtn { flex: none; padding: 2px 10px; font-size: 12px; border-radius: 999px; white-space: nowrap; }
+  .acked { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .acked summary { cursor: pointer; }
+  .acked ul { margin-top: 6px; }
+  .acked li { opacity: .8; }
+  .dot.ack { background: transparent; border: 2px solid var(--ok); }
+  .row .ackmark { color: var(--ok); font-size: 11.5px; margin-left: 6px; }
+
+  /* ---------- Systemkarte ---------- */
+  .map { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .map h3 { margin: 0 0 18px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); display: flex; gap: 8px; align-items: center; position: relative; z-index: 1; }
+  .map-row { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 5fr) minmax(120px, 1fr); gap: 36px; align-items: center; }
+  .map-box { position: relative; border: 1.5px dashed var(--line); border-radius: 14px; padding: 26px 18px 16px; }
+  .map-box-label { position: absolute; top: -10px; left: 14px; right: 14px; background: none; font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .map-box-label span:last-child { background: var(--panel); padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .map-box-label .dot { box-shadow: 0 0 0 4px var(--panel); }
+  .map-inner { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 18px 32px; }
+  .node { position: relative; background: var(--panel2); border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 11px; cursor: pointer; min-width: 0; transition: border-color .2s, transform .15s; }
+  .node:hover { transform: translateY(-1px); }
+  .node .t { display: flex; gap: 7px; align-items: center; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node .m { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .node.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+  .node.warn { border-color: var(--warn); }
+  .node.error { border-color: var(--error); background: var(--danger-bg); }
+  .node.caddy { grid-row: 1 / 3; align-self: center; }
+  .map-mac { display: flex; justify-content: center; margin-top: 30px; position: relative; z-index: 1; }
+  .map-mac .node { width: 240px; }
+  #mapSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #mapSvg path { fill: none; stroke-width: 2; }
+  #mapSvg path.flow { stroke-dasharray: 6 6; animation: flow 1.2s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -12; } }
+  @media (prefers-reduced-motion: reduce) { #mapSvg path.flow { animation: none; } .dot.error { animation: none; } }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow); }
+  .kpi .v { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+  .kpi .l { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .kpi .d { font-size: 12px; color: var(--muted); }
+  .up { color: var(--ok); } .down { color: var(--error); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .card > h3 { margin: 0; padding: 10px 16px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .card > h3::before { content: "▾"; font-size: 11px; transition: transform .15s; width: 10px; }
+  .card.collapsed > h3::before { transform: rotate(-90deg); }
+  .card.collapsed > h3 { border-bottom: 0; }
+  .card.collapsed > :not(h3) { display: none !important; }
+  .card > h3 .right { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .rows { display: grid; }
+  .row { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; padding: 7px 16px; align-items: baseline; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .row:first-child { border-top: 0; }
+  .row .val { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .row .det { grid-column: 2 / 4; color: var(--muted); font-size: 12px; margin-top: -2px; word-break: break-word; }
+  .row.error .val { color: var(--error); font-weight: 600; } .row.warn .val { color: var(--warn); font-weight: 600; } .row.off .val { color: var(--off); }
+  .pad { padding: 12px 16px; }
+  .wide { grid-column: 1 / -1; }
+
+  .meters { display: grid; gap: 9px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .meter { display: grid; grid-template-columns: 110px 1fr 54px; gap: 10px; align-items: center; font-size: 12px; }
+  .bar { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; transition: width .4s; }
+
+  .spark { width: 100%; height: 90px; display: block; }
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list li { padding: 6px 16px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); display: flex; gap: 10px; }
+  .list li:first-child { border-top: 0; }
+  .list .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .files { font-family: var(--mono); font-size: 12px; color: var(--muted); max-height: 160px; overflow: auto; padding: 0 16px 10px; margin: 0; white-space: pre-wrap; }
+
+  .actions { padding: 12px 16px; display: grid; gap: 12px; }
+  .actions .grp { display: grid; gap: 6px; }
+  .actions .grp b { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  pre.console { margin: 0; background: var(--console-bg); border-top: 1px solid var(--line); font: 12px/1.5 var(--mono); padding: 12px 16px; max-height: 360px; min-height: 110px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: var(--console-text); }
+  .jobhead { display: flex; gap: 8px; align-items: center; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 12px; }
+  .tabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+  .tabs button { padding: 4px 10px; font-size: 12px; }
+  .tabs button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .tabs .sep { width: 12px; }
+  .events { max-height: 460px; overflow: auto; }
+  .events li { font-size: 12.5px; align-items: baseline; }
+  .events time { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; width: 44px; }
+  .events li.day { position: sticky; top: 0; background: var(--panel2); color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; padding: 5px 16px; z-index: 1; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; }
+  .links a { text-decoration: none; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); font-size: 13px; }
+  .links a:hover { border-color: var(--accent); }
+
+  /* ---------- Verlauf ---------- */
+  .avail { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; padding: 12px 16px 4px; }
+  .avail > div { background: var(--panel2); border-radius: 10px; padding: 8px 12px; }
+  .avail b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .avail span { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 8px 28px; padding: 8px 16px 14px; }
+  .chart h4 { margin: 8px 0 4px; font-size: 13px; font-weight: 600; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .legend { display: inline-flex; gap: 12px; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; border-radius: 1px; }
+  .chart .plot { position: relative; }
+  .chart svg { display: block; width: 100%; height: 170px; overflow: visible; }
+  .chart svg text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart svg .grid line { stroke: var(--line); stroke-width: 1; }
+  .chart svg .series path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart svg .hair { stroke: var(--muted); stroke-width: 1; }
+  .chart svg .hover circle { stroke: var(--panel); stroke-width: 2; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 5; }
+  .tip .tt { color: var(--muted); margin-bottom: 2px; }
+  .tip .tv { display: flex; gap: 8px; align-items: center; }
+  .tip .tv strong { font-variant-numeric: tabular-nums; }
+  .tip i { width: 10px; height: 2px; display: inline-block; }
+  .empty { padding: 26px 16px; text-align: center; color: var(--muted); }
+  details.table { padding: 0 16px 12px; font-size: 12px; }
+  details.table summary { cursor: pointer; color: var(--muted); }
+  details.table table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+  details.table td, details.table th { text-align: right; padding: 2px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  details.table td:first-child, details.table th:first-child { text-align: left; }
+  .tablewrap { max-height: 220px; overflow: auto; }
+
+  /* ---------- Benachrichtigungen ---------- */
+  .settings { padding: 12px 16px; display: grid; gap: 10px; }
+  .settings label { display: flex; gap: 10px; align-items: center; }
+  .settings input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+  .settings select { padding: 3px 6px; }
+  .note { font-size: 12px; color: var(--muted); }
+
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; max-width: 460px; padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h4 { margin: 0 0 8px; }
+  dialog .btns { justify-content: flex-end; margin-top: 16px; }
+  .offline { display: none; background: var(--danger-bg); color: var(--danger-text); padding: 8px 24px; text-align: center; }
+  body.disconnected .offline { display: block; }
+  .testbar { background: var(--accent-bg); color: var(--accent); text-align: center; font-size: 12px; padding: 4px; display: none; }
+  body.testmode .testbar { display: block; }
+  @media (max-width: 900px) {
+    .map-row { grid-template-columns: 1fr; gap: 26px; }
+    .map-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .node.caddy { grid-row: auto; }
+  }
+  /* ---------- Nur-Ansehen-Modus (recipe777.com) ---------- */
+  .mirror-only, .mirrorbar { display: none; }
+  body.mirror .mirror-only { display: inline-flex; }
+  body.mirror .mirrorbar { display: block; }
+  body.mirror #refreshBtn, body.mirror #jobSelect, body.mirror .local-link, body.mirror .mac-act, body.mirror .grp.mac-act { display: none !important; }
+  .mirrorbar { padding: 7px 24px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel2); }
+  .mirrorbar b { color: var(--text); font-weight: 600; }
+  header .back { align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: -6px; border-radius: 8px; text-decoration: none; font-size: 22px; line-height: 1; color: var(--accent); }
+  .row.stale { opacity: .62; }
+  .stalemark { margin-left: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  @supports (padding: env(safe-area-inset-top)) { header { padding-top: max(10px, env(safe-area-inset-top)); } }
+  @media (max-width: 520px) {
+    .map { padding: 14px 12px 16px; }
+    .map-box { padding: 24px 10px 12px; }
+    .map-inner { gap: 14px 12px; }
+    .node { padding: 8px 9px; }
+    .node .t, .node .m { white-space: normal; overflow-wrap: anywhere; }
+    .node .t { align-items: baseline; font-size: 12.5px; }
+    .node .t .dot { flex: none; transform: translateY(1px); }
+    .map-box-label span:last-child { white-space: normal; line-height: 1.3; }
+    .map-mac .node { width: 100%; }
+  }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } header { flex-wrap: wrap; } main { padding: 12px; } .charts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="back mirror-only" href="profile.html" title="Zurück zum Profil" aria-label="Zurück">‹</a>
+  <h1>Recipe<span>777</span> · Leitstand</h1>
+  <span class="pill" id="overall"><span class="dot unknown"></span><span>Prüfe …</span></span>
+  <span class="spacer"></span>
+  <span class="muted small" id="updated"></span>
+  <span class="seg" role="group" aria-label="Karten">
+    <button id="expandAll" title="Alle Karten aufklappen">▾ Alle auf</button><button id="collapseAll" title="Alle Karten einklappen">▸ Alle zu</button>
+  </span>
+  <button id="refreshBtn" title="Alle Prüfungen sofort ausführen">↻ Jetzt prüfen</button>
+</header>
+<div class="testbar">Testmodus – ohne Server-Verbindung, Mitteilungen und Telegram werden nicht verschickt</div>
+<div class="offline" id="offlineBar">Keine Verbindung zum Leitstand-Server – im Dock auf „Recipe777 Leitstand“ klicken, um ihn zu starten.</div>
+<div class="mirrorbar" id="mirrorBar"></div>
+
+<main>
+  <section class="issues" id="issues"></section>
+
+  <section class="map" id="map">
+    <svg id="mapSvg" aria-hidden="true"></svg>
+    <h3>Systemkarte <span class="muted small" style="text-transform:none;letter-spacing:0">· Klick auf eine Station öffnet die Details</span></h3>
+    <div class="map-row">
+      <div class="node" data-node="visitors"></div>
+      <div class="map-box" id="mapServer">
+        <div class="map-box-label"><span class="dot" id="mapServerDot"></span><span id="mapServerLabel">Oracle-Server</span></div>
+        <div class="map-inner">
+          <div class="node caddy" data-node="caddy"></div>
+          <div class="node" data-node="site"></div>
+          <div class="node" data-node="security"></div>
+          <div class="node" data-node="logs"></div>
+          <div class="node" data-node="backend"></div>
+          <div class="node" data-node="db"></div>
+          <div class="node" data-node="srvbak"></div>
+        </div>
+      </div>
+      <div class="node" data-node="icloud"></div>
+    </div>
+    <div class="map-mac"><div class="node" data-node="mac"></div></div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card" id="card-web"><h3><span class="dot"></span>Website &amp; API<span class="right small muted" data-run="public"></span></h3><div class="rows"></div></div>
+
+    <div class="card" id="card-server"><h3><span class="dot"></span>Oracle-Server<span class="right small muted" data-run="server"></span></h3>
+      <div class="meters" id="meters"></div><div class="rows"></div></div>
+
+    <div class="card wide" id="card-history"><h3>Verlauf &amp; Verfügbarkeit<span class="right small muted" id="histNote"></span></h3>
+      <div class="tabs" id="histTabs">
+        <button data-range="24h" class="on">24 Std.</button><button data-range="7d">7 Tage</button><button data-range="30d">30 Tage</button><button data-range="90d">90 Tage</button>
+      </div>
+      <div id="histBody"></div>
+    </div>
+
+    <div class="card" id="card-visits"><h3>Besuche (30 Tage)<span class="right small muted" id="visitsNote"></span></h3>
+      <div class="pad"><svg class="spark" id="spark" viewBox="0 0 600 90" preserveAspectRatio="none"></svg></div>
+      <ul class="list" id="topRecipes"></ul></div>
+
+    <div class="card" id="card-content"><h3><span class="dot"></span>Inhalte &amp; Aufgaben</h3><div class="rows"></div>
+      <ul class="list" id="feedbackList"></ul></div>
+
+    <div class="card" id="card-backup"><h3><span class="dot"></span>Sicherungen</h3><div class="rows"></div></div>
+
+    <div class="card" id="card-security"><h3><span class="dot"></span>Domain &amp; Sicherheit<span class="right small muted" data-run="security"></span></h3><div class="rows"></div></div>
+
+    <div class="card" id="card-integr"><h3><span class="dot"></span>Integrationen &amp; Einstellungen</h3><div class="rows"></div></div>
+
+    <div class="card" id="card-notify"><h3><span class="dot" id="notifyDot"></span>Benachrichtigungen</h3>
+      <div class="settings">
+        <div class="row" style="padding:0;border:0"><span class="dot" id="tgDot"></span><span>Telegram</span><span class="val" id="tgVal"></span><span class="det" id="tgDet"></span></div>
+        <label><input type="checkbox" id="setAlerts"> Alarm per Telegram, wenn ein Fehler länger als 1 Minute besteht (und Entwarnung)</label>
+        <label><input type="checkbox" id="setReport"> Tagesbericht per Telegram ab <select id="setHour"></select> Uhr</label>
+        <div class="note" id="watchNote"></div>
+        <div class="note">Auf dem Mac kommt bei Fehlern, neuem Feedback und eingereichten Rezepten immer eine Mitteilung. Neues Feedback meldet das Backend selbst per Telegram – deshalb hier nicht doppelt. Der Tagesbericht enthält nur Zahlen, keine Texte von Besuchern.</div>
+        <div class="btns"><button data-act="notify-test">Test-Nachricht senden</button><button data-act="report-now" data-confirm="Den Tagesbericht jetzt per Telegram an deinen Admin-Chat senden.">Tagesbericht jetzt senden</button></div>
+      </div>
+    </div>
+
+    <div class="card" id="card-deploy"><h3><span class="dot"></span>Veröffentlichung (Mac → Server)<span class="right small muted" data-run="drift"></span></h3><div class="rows"></div>
+      <div id="driftFiles"></div></div>
+
+    <div class="card" id="card-local"><h3><span class="dot"></span>Mac (lokale Entwicklung)<span class="right small muted" data-run="local"></span></h3><div class="rows"></div></div>
+
+    <div class="card wide" id="card-actions"><h3>Verwalten<span class="right small muted mirror-only">hier nur harmlose Aktionen · Hochladen und Neustarts im Leitstand auf dem Mac</span></h3>
+      <div class="actions">
+        <div class="grp"><b>Veröffentlichen</b><div class="btns">
+          <button data-act="deploy-backend-dry">Backend: Probelauf</button>
+          <button data-act="deploy-backend" class="primary" data-confirm="Backend-Code auf den Server hochladen und die Dienste recipe777 + recipe777-site neu starten. Datenbank, Bilder und .env bleiben unangetastet.">Backend hochladen</button>
+          <button data-act="deploy-site" class="primary" data-confirm="Den Ordner recipe777/ auf den Server hochladen (rsync --delete nach ~/site). Dateien, die es lokal nicht gibt, werden dort gelöscht.">Website hochladen</button>
+        </div></div>
+        <div class="grp"><b>Sicherung</b><div class="btns">
+          <button data-act="backup" data-confirm="Frische Sicherung auf dem Server anlegen und alles nach iCloud Drive/Recipe777-Backups holen.">Sicherung jetzt (Server → iCloud)</button>
+          <button data-act="server-backup">Nur Server-Sicherung</button>
+        </div></div>
+        <div class="grp"><b>Dienste auf dem Server</b><div class="btns">
+          <button data-act="restart-backend" class="danger" data-confirm="Den Backend-Dienst recipe777 neu starten. Die API ist dabei einige Sekunden nicht erreichbar.">Backend neu starten</button>
+          <button data-act="restart-site" class="danger" data-confirm="Den Website-Dienst recipe777-site neu starten. Die Seite ist dabei kurz nicht erreichbar.">Website-Dienst neu starten</button>
+          <button data-act="reload-caddy" data-confirm="Caddy-Konfiguration neu laden (ohne Unterbrechung).">Caddy neu laden</button>
+          <button data-act="server-disk">Speicher anzeigen</button>
+        </div></div>
+        <div class="grp"><b>Integrationen</b><div class="btns">
+          <button data-act="telegram-status">Telegram-Kanal: Status</button>
+          <button data-act="telegram-check">Telegram: Bot prüfen</button>
+          <button data-act="pinterest-status">Pinterest: Status</button>
+        </div></div>
+        <div class="grp"><b>Mac</b><div class="btns">
+          <button data-act="local-backend-start">Lokales Backend starten</button>
+          <button data-act="local-backend-stop">Lokales Backend stoppen</button>
+        </div></div>
+      </div>
+      <div class="jobhead"><span class="dot" id="jobDot"></span><b id="jobTitle">Ausgabe</b><span class="muted" id="jobMeta"></span><span class="spacer"></span><select id="jobSelect"></select></div>
+      <pre class="console" id="console">Hier erscheint die Ausgabe der Aktionen.</pre>
+    </div>
+
+    <div class="card wide" id="card-logs"><h3>Protokolle<span class="right small muted" id="logsNote"></span></h3>
+      <div class="tabs" id="logTabs">
+        <button data-log="errors" class="on">Fehler (24 h)</button>
+        <button data-log="recipe777">Backend</button>
+        <button data-log="recipe777-site">Website-Dienst</button>
+        <button data-log="caddy">Caddy</button>
+        <button data-log="backup">Sicherung (Mac)</button>
+      </div>
+      <pre class="console" id="logView">…</pre>
+    </div>
+
+    <div class="card wide" id="card-events"><h3>Ereignisse<span class="right small muted" id="eventsNote"></span></h3>
+      <div class="tabs evbar">
+        <span class="muted small">Zeitraum</span>
+        <button data-days="1">24 Std.</button><button data-days="7" class="on">7 Tage</button><button data-days="30">30 Tage</button><button data-days="0">Alles</button>
+        <span class="sep"></span>
+        <span class="muted small">Zeigen</span>
+        <button data-filter="all" class="on">Alle</button><button data-filter="problems">Nur Probleme</button><button data-filter="actions">Nur Aktionen</button>
+      </div>
+      <ul class="list events" id="events"></ul></div>
+
+    <div class="card" id="card-links"><h3>Schnellzugriff</h3>
+      <div class="links">
+        <a href="https://recipe777.com/" target="_blank">recipe777.com</a>
+        <a href="https://recipe777.com/pages/admin-login.html" target="_blank">Admin-Login</a>
+        <a href="https://recipe777.com/pages/admin.html" target="_blank">Admin: Rezepte</a>
+        <a href="https://recipe777.com/pages/admin-system.html" target="_blank">System (online)</a>
+        <a href="https://recipe777.com/pages/admin-stats.html" target="_blank">Statistik</a>
+        <a href="https://recipe777.com/pages/admin-feedback.html" target="_blank">Feedback</a>
+        <a href="https://recipe777.com/pages/moderation.html" target="_blank">Moderation</a>
+        <a href="https://api.recipe777.com/api/categories" target="_blank">API</a>
+        <a class="local-link" href="http://localhost:5500/recipe777/" target="_blank">Lokal :5500</a>
+        <a class="local-link" href="http://localhost:3000/api/categories" target="_blank">Lokales Backend</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirm">
+  <h4 id="cTitle"></h4>
+  <div id="cText" class="muted"></div>
+  <div class="btns"><button value="no" id="cNo">Abbrechen</button><button class="primary" id="cYes">Ausführen</button></div>
+</dialog>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const nf = new Intl.NumberFormat("de-DE");
+const num = (n) => (n == null ? "–" : nf.format(n));
+const rank = { error: 4, warn: 3, unknown: 2, info: 1, ok: 0, off: 0 };
+const GROUPS = { web: "card-web", server: "card-server", content: "card-content", backup: "card-backup", integr: "card-integr", deploy: "card-deploy", local: "card-local", security: "card-security" };
+const GROUP_NAMES = { web: "Website & API", server: "Server", content: "Inhalte", backup: "Sicherung", integr: "Integration", deploy: "Veröffentlichung", local: "Mac", security: "Sicherheit" };
+const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? `vor ${s} s` : s < 3600 ? `vor ${Math.round(s / 60)} min` : s < 172800 ? `vor ${Math.round(s / 3600)} h` : `vor ${Math.round(s / 86400)} Tagen`; };
+let state = null, currentJob = null, currentLog = "errors";
+let evDays = 7, evFilter = "all", evNewest = -1;
+let histRange = "24h", hist = null;
+
+// Mac: eigener Leitstand-Server. recipe777.com: nur lesend über die Admin-API (Anmeldung nötig)
+const MIRROR = !window.LEITSTAND_LOCAL;
+document.body.classList.toggle("mirror", MIRROR);
+async function api(path, opts) {
+  if (!MIRROR) { const r = await fetch(path, opts); return r.json(); }
+  const post = opts?.method && opts.method !== "GET";
+  const r = await AdminAuth.fetch(`${window.API_BASE}/api/admin/leitstand/${path.replace(/^\/api\//, "")}`,
+    post ? { method: "POST", headers: { "Content-Type": "application/json" }, body: opts.body || "{}" } : {});
+  if (post) return r.json().catch(() => ({ error: `Fehler (HTTP ${r.status})` }));
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+// quittierte Hinweise ("zur Kenntnis genommen") zählen als grün
+const eff = (c) => (c?.ack ? "ok" : c?.status);
+const worst = (list) => list.reduce((w, c) => (rank[eff(c)] > rank[w] ? eff(c) : w), "ok");
+const chk = (id) => state?.checks.find((c) => c.id === id);
+
+// ---------- Karten einklappen (merkt sich der Browser) ----------
+const COLLAPSED_KEY = "r777.collapsed";
+const collapsed = new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) || "[]"));
+const saveCollapsed = () => localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed]));
+document.querySelectorAll(".card").forEach((card) => {
+  if (collapsed.has(card.id)) card.classList.add("collapsed");
+  $("h3", card).addEventListener("click", (e) => {
+    if (e.target.closest("button, select, a, input")) return;
+    card.classList.toggle("collapsed");
+    card.classList.contains("collapsed") ? collapsed.add(card.id) : collapsed.delete(card.id);
+    saveCollapsed();
+    if (card.id === "card-history" && !card.classList.contains("collapsed")) renderHistory();
+  });
+});
+function setAllCards(collapse) {
+  document.querySelectorAll(".card").forEach((card) => {
+    card.classList.toggle("collapsed", collapse);
+    collapse ? collapsed.add(card.id) : collapsed.delete(card.id);
+  });
+  saveCollapsed();
+  if (!collapse) renderHistory();
+}
+$("#expandAll").addEventListener("click", () => setAllCards(false));
+$("#collapseAll").addEventListener("click", () => setAllCards(true));
+function openCard(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  if (card.classList.contains("collapsed")) { card.classList.remove("collapsed"); collapsed.delete(id); saveCollapsed(); }
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------- Systemkarte ----------
+const NODES = {
+  visitors: { title: "Besucher", ids: ["web.www", "sec.domain"], card: "card-visits", m: () => state.data.db ? `${num(state.data.db.today?.visitors || 0)} heute` : "Internet" },
+  caddy: { title: "Caddy · HTTPS", ids: ["srv.unit.caddy", "cert.recipe777.com", "cert.api.recipe777.com"], card: "card-web", m: () => chk("cert.recipe777.com") ? `Zertifikat ${chk("cert.recipe777.com").value}` : "" },
+  site: { title: "Website-Dienst", ids: ["srv.unit.recipe777-site", "web.home", "web.pages"], card: "card-web", m: () => chk("web.home")?.value || "" },
+  backend: { title: "Backend · API", ids: ["srv.unit.recipe777", "web.api", "web.recipes", "web.readonly"], card: "card-web", m: () => chk("web.api")?.value || "" },
+  db: { title: "Datenbank", ids: ["srv.db", "cnt.reports"], card: "card-content", m: () => chk("srv.db")?.value || "" },
+  srvbak: { title: "Sicherung Server", ids: ["bak.server"], card: "card-backup", m: () => chk("bak.server")?.value || "" },
+  security: { title: "Sicherheit", ids: ["sec.domain", "sec.ports", "sec.hdr.site", "sec.hdr.api", "sec.sshpw", "sec.root", "sec.updates", "sec.reboot"], card: "card-security", m: () => chk("sec.ports")?.value || "" },
+  logs: { title: "Protokoll & Last", ids: ["srv.errors", "srv.disk", "srv.mem", "srv.load"], card: "card-server", m: () => chk("srv.errors") ? `Fehler-Log: ${chk("srv.errors").value}` : "" },
+  icloud: { title: "iCloud (Mac)", ids: ["bak.icloud", "bak.agent", "bak.log"], card: "card-backup", m: () => chk("bak.icloud")?.value || "" },
+  mac: { title: "Leitstand · Mac", ids: ["srv.ssh", "dep.backend", "dep.site"], card: "card-deploy", m: () => { const d = state.data.drift; const n = d ? d.backend.length + d.site.length : null; return n == null ? (chk("srv.ssh")?.value ? `SSH: ${chk("srv.ssh").value}` : "SSH") : n ? `${n} Datei(en) nicht hochgeladen` : "alles hochgeladen"; } },
+};
+const EDGES = [["visitors", "caddy"], ["caddy", "site"], ["caddy", "backend"], ["backend", "db"], ["db", "srvbak"], ["srvbak", "icloud"], ["mac", "mapServer", "ssh"]];
+function nodeStatus(key) {
+  const list = NODES[key].ids.map(chk).filter(Boolean);
+  return list.length ? worst(list) : "unknown";
+}
+function renderMap() {
+  for (const [key, n] of Object.entries(NODES)) {
+    const el = document.querySelector(`[data-node="${key}"]`);
+    const st = nodeStatus(key);
+    el.className = `node ${st}${key === "caddy" ? " caddy" : ""}`;
+    el.innerHTML = `<div class="t"><span class="dot ${st}"></span>${esc(n.title)}</div><div class="m">${esc(n.m() || "–")}</div>`;
+    el.title = n.ids.map(chk).filter(Boolean).map((c) => `${c.label}: ${c.value}`).join("\n");
+  }
+  const sv = state.data.server;
+  const srvSt = worst(["srv.ssh", "srv.disk", "srv.mem", "srv.load"].map(chk).filter(Boolean));
+  $("#mapServerDot").className = `dot ${sv ? srvSt : "unknown"}`;
+  $("#mapServerLabel").textContent = sv ? `Oracle-Server · CPU ${sv.loadPct.toFixed(0)} % · RAM ${sv.memPct.toFixed(0)} % · Platte ${sv.diskPct.toFixed(0)} % · läuft seit ${sv.uptime}` : "Oracle-Server";
+  drawEdges();
+}
+function drawEdges() {
+  const map = $("#map"), svg = $("#mapSvg");
+  const box = map.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  const rect = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }; };
+  const color = { ok: "var(--ok)", warn: "var(--warn)", error: "var(--error)", info: "var(--info)", unknown: "var(--off)", off: "var(--off)" };
+  svg.innerHTML = EDGES.map(([a, b, kind]) => {
+    const ea = document.querySelector(`[data-node="${a}"]`);
+    const eb = kind === "ssh" ? document.getElementById(b) : document.querySelector(`[data-node="${b}"]`);
+    if (!ea || !eb || !state) return "";
+    const A = rect(ea), B = rect(eb);
+    const st = kind === "ssh" ? (chk("srv.ssh")?.status || "unknown") : worst([{ status: nodeStatus(a) }, { status: nodeStatus(b) }]);
+    const vertical = kind === "ssh" || B.y > A.y + A.h - 2 || A.y > B.y + B.h - 2;
+    let d;
+    if (vertical) {
+      const up = B.y < A.y;
+      const x1 = A.x + A.w / 2, y1 = up ? A.y : A.y + A.h, x2 = kind === "ssh" ? x1 : B.x + B.w / 2, y2 = up ? B.y + B.h : B.y;
+      const my = (y1 + y2) / 2;
+      d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
+    } else {
+      const ltr = B.x >= A.x;
+      const x1 = ltr ? A.x + A.w : A.x, y1 = A.y + A.h / 2, x2 = ltr ? B.x : B.x + B.w, y2 = B.y + B.h / 2;
+      const mx = (x1 + x2) / 2;
+      d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+    }
+    return `<path class="${st === "ok" ? "flow" : ""}" d="${d}" stroke="${color[st] || color.unknown}"${st === "error" ? ' stroke-width="2.5"' : ""}${st !== "ok" && st !== "error" ? ' stroke-dasharray="4 5"' : ""}/>`;
+  }).join("");
+}
+document.querySelectorAll("[data-node]").forEach((el) => el.addEventListener("click", () => openCard(NODES[el.dataset.node].card)));
+let resizeT;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (state) drawEdges(); renderHistory(); }, 100); });
+
+// ---------- Hauptanzeige ----------
+function render() {
+  const s = state;
+  const checks = s.checks;
+  document.body.classList.toggle("testmode", !!s.testMode);
+  const bad = checks.filter((c) => eff(c) === "error").sort((a, b) => a.group.localeCompare(b.group));
+  const warn = checks.filter((c) => eff(c) === "warn");
+  const acked = checks.filter((c) => c.ack);
+  const st = s.offline ? "unknown" : bad.length ? "error" : warn.length ? "warn" : checks.length ? "ok" : "unknown";
+  const head = s.offline ? "Mac offline" : bad.length ? `${bad.length} Fehler` : warn.length ? `${warn.length} Hinweis${warn.length > 1 ? "e" : ""}` : checks.length ? "Alles in Ordnung" : "Prüfe …";
+  $("#overall").innerHTML = `<span class="dot ${st}"></span><span>${head}${bad.length && warn.length ? ` · ${warn.length} Hinweis${warn.length > 1 ? "e" : ""}` : ""}</span>`;
+  document.title = `${bad.length ? "🔴" : warn.length ? "🟡" : "🟢"} Recipe777 · Leitstand`;
+  $("#favicon").href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='${encodeURIComponent(bad.length ? "#ef4444" : warn.length ? "#f59e0b" : "#22c55e")}'/></svg>`;
+  if (MIRROR) {
+    const m = s.mac;
+    $("#mirrorBar").innerHTML = `<b>Admin-Bereich</b> · Server-Werte live${s.serverLive ? "" : " (gerade nicht lesbar)"} · ` +
+      (!m ? "der Mac hat noch keinen Stand geschickt" : m.fresh ? "Mac-Leitstand läuft, Mac-Werte aktuell" : `Mac-Werte (Entwicklung, iCloud, Veröffentlichung) Stand ${ago(m.at)}`) +
+      " · Hochladen und Neustarts nur im Leitstand auf dem Mac";
+  }
+  $("#updated").textContent = `aktualisiert ${new Date(s.now).toLocaleTimeString("de-DE")}${s.running.length ? " · prüft …" : ""}`;
+
+  const iss = $("#issues");
+  const items = [...bad, ...warn];
+  iss.className = "issues" + (bad.length ? " bad" : warn.length ? " warnonly" : "");
+  const ackedHTML = acked.length
+    ? `<details class="acked"${ackedOpen ? " open" : ""}><summary>${acked.length} zur Kenntnis genommen</summary><ul>${acked.map((c) =>
+        `<li><span class="dot ack"></span><span><b>${esc(c.label)}</b>: ${esc(c.value)} <span class="muted">– abgehakt ${ago(c.ack)}</span></span><button class="ackbtn" data-unack="${esc(c.id)}" title="Wieder als Hinweis anzeigen">wieder anzeigen</button></li>`).join("")}</ul></details>`
+    : "";
+  iss.innerHTML = (items.length
+    ? `<h2>${bad.length ? "Braucht Aufmerksamkeit" : "Hinweise"}</h2><ul>${items.map((c) => `<li><span class="dot ${c.status}"></span><span><b>${esc(c.label)}</b> <span class="muted">(${GROUP_NAMES[c.group] || c.group})</span>: ${esc(c.value)}${c.detail ? ` <span class="muted">– ${esc(c.detail)}</span>` : ""}${c.stale ? ` <span class="stalemark">Stand vom Mac ${ago(c.stale)}</span>` : ""}</span><button class="ackbtn" data-ack="${esc(c.id)}" title="Ich weiß Bescheid – grün anzeigen, bis sich daran etwas ändert">✓ Zur Kenntnis genommen</button></li>`).join("")}</ul>`
+    : `<h2 style="margin:0">${checks.length ? "✓ Keine Probleme gefunden" : "Erste Prüfung läuft …"}</h2>`) + ackedHTML;
+
+  for (const [g, id] of Object.entries(GROUPS)) {
+    const card = document.getElementById(id);
+    const list = checks.filter((c) => c.group === g);
+    $(".rows", card).innerHTML = list.map((c) => `<div class="row ${eff(c)}${c.stale ? " stale" : ""}" title="geprüft ${new Date(c.at).toLocaleString("de-DE")}"><span class="dot ${c.ack ? "ack" : c.status}"></span><span>${esc(c.label)}${c.ack ? `<span class="ackmark">✓ zur Kenntnis genommen</span>` : ""}${c.stale ? `<span class="stalemark">Stand vom Mac ${ago(c.stale)}</span>` : ""}</span><span class="val">${esc(c.value)}</span>${c.detail ? `<span class="det">${esc(c.detail)}</span>` : ""}</div>`).join("") || `<div class="pad muted">wird geprüft …</div>`;
+    const hd = $("h3 > .dot", card);
+    if (hd) hd.className = `dot ${list.length ? worst(list) : "unknown"}`;
+  }
+  document.querySelectorAll("[data-run]").forEach((el) => {
+    const k = el.dataset.run;
+    el.textContent = s.running.includes(k) ? "prüft …" : s.lastRun[k] ? ago(s.lastRun[k]) : "";
+  });
+
+  const sv = s.data.server;
+  $("#meters").innerHTML = sv
+    ? [["CPU-Last", sv.loadPct, sv.load[0].toFixed(2)], ["Arbeitsspeicher", sv.memPct], ["Festplatte", sv.diskPct]].map(([l, p, t]) => {
+        const c = p > 90 ? "var(--error)" : p > 75 ? "var(--warn)" : "var(--ok)";
+        return `<div class="meter"><span class="muted">${l}</span><div class="bar"><i style="width:${Math.min(100, p).toFixed(0)}%;background:${c}"></i></div><span style="text-align:right">${t || p.toFixed(0) + " %"}</span></div>`;
+      }).join("") + `<div class="meter"><span class="muted">Läuft seit</span><span>${esc(sv.uptime)}</span><span></span></div><div class="meter"><span class="muted">Bilder</span><span>${num(sv.uploads.files)} Dateien · ${(sv.uploads.bytes / 1048576).toFixed(0)} MB</span><span></span></div>`
+    : `<div class="muted small">keine Serverdaten</div>`;
+
+  const db = s.data.db;
+  const trend = (a, b) => { if (!b) return ""; const d = Math.round(((a - b) / b) * 100); return `<span class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d)} %</span> ggü. Vorwoche`; };
+  const av = hist?.availability?.home?.pct;
+  const RANGE_NAMES = { "24h": "24 Std.", "7d": "7 Tage", "30d": "30 Tage", "90d": "90 Tage" };
+  const k = [
+    ...(db ? [
+      ["Besucher heute", num(db.today?.visitors || 0), `${num(db.today?.pageviews || 0)} Seitenaufrufe · gestern ${num(db.yesterday?.visitors || 0)}`],
+      ["Besucher 7 Tage", num(db.last7?.visitors || 0), trend(db.last7?.visitors || 0, db.prev7?.visitors || 0)],
+      ["Rezeptaufrufe 7 Tage", num(db.views7?.views || 0), `${num(db.views7?.cooks || 0)}× gekocht`],
+      ["Rezepte online", num(db.recipes?.published), `${num(db.recipes?.drafts || 0)} Entwürfe · ${num(db.recipes?.pending || 0)} warten`],
+      ["Offenes Feedback", num(db.feedback?.open || 0), `${num(db.feedback?.total || 0)} insgesamt`],
+    ] : [["Live-Daten", "–", s.testMode ? "Testmodus: keine Serverdaten" : "warte auf Server …"]]),
+    ["Website erreichbar", fmtPct(av), measuredSpan() || `letzte ${RANGE_NAMES[histRange]}`],
+  ];
+  $("#kpis").innerHTML = k.map(([l, v, d]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+
+  const series = db?.series || [];
+  const days = [];
+  for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push(series.find((x) => x.day === d) || { day: d, visitors: 0, pageviews: 0 }); }
+  const max = Math.max(1, ...days.map((d) => d.pageviews));
+  const bw = 600 / days.length;
+  $("#spark").innerHTML = days.map((d, i) => {
+    const hp = (d.pageviews / max) * 84, hv = (d.visitors / max) * 84;
+    return `<g><title>${d.day}: ${d.visitors} Besucher, ${d.pageviews} Aufrufe</title><rect x="${i * bw + 1}" y="${88 - hp}" width="${bw - 2}" height="${hp}" fill="var(--line)" rx="2"/><rect x="${i * bw + 1}" y="${88 - hv}" width="${bw - 2}" height="${hv}" fill="var(--s1)" rx="2"/></g>`;
+  }).join("");
+  $("#visitsNote").innerHTML = `<span style="color:var(--s1)">■</span> Besucher &nbsp;<span style="color:var(--line)">■</span> Aufrufe`;
+  const SRC = { telegram: "Telegram", pinterest: "Pinterest", google: "Google", yandex: "Yandex", bing: "Bing", duckduckgo: "DuckDuckGo", ecosia: "Ecosia", search: "andere Suche", ai: "KI (ChatGPT & Co.)", instagram: "Instagram", facebook: "Facebook", vk: "VK", ok: "OK.ru", whatsapp: "WhatsApp", youtube: "YouTube", tiktok: "TikTok", social: "andere Netzwerke", direct: "direkt", other: "andere Seiten" };
+  const src7 = db?.sources7 || [];
+  const srcTotal = src7.reduce((n, r) => n + r.n, 0);
+  const mob = (db?.devices7 || []).find((r) => r.device === "mobile")?.n || 0;
+  const srcHTML = srcTotal
+    ? `<li class="muted small">Herkunft (7 Tage, ${num(srcTotal)} Einstiege · ${Math.round((mob / srcTotal) * 100)} % Handy)</li>` +
+      src7.map((r) => `<li><span>${esc(SRC[r.source] || r.source)}</span><span class="n">${num(r.n)} · ${Math.round((r.n / srcTotal) * 100)} %</span></li>`).join("")
+    : db ? `<li class="muted small">Herkunft: noch keine Einstiege gezählt</li>` : "";
+  $("#topRecipes").innerHTML = srcHTML + ((db?.top || []).length
+    ? `<li class="muted small">Meistgesehen (7 Tage)</li>` + db.top.map((r) => `<li><a href="https://recipe777.com/pages/recipe-detail.html?id=${r.id}" target="_blank">${esc(r.title || `Rezept ${r.id}`)}</a><span class="n">${num(r.views)}</span></li>`).join("")
+    : "");
+
+  const fb = db?.feedbackLatest || [];
+  $("#feedbackList").innerHTML = fb.length
+    ? `<li class="muted small">Neuestes offenes Feedback · <a href="https://recipe777.com/pages/admin-feedback.html" target="_blank" style="color:var(--accent)">bearbeiten</a></li>` + fb.map((f) => `<li><span>${f.mood === 1 ? "👍" : f.mood === -1 ? "👎" : "😐"}</span><span>${esc(f.message)}<br><span class="muted small">${esc(f.day)}${f.page ? ` · ${esc(f.page)}` : ""}</span></span></li>`).join("")
+    : "";
+
+  const dr = s.data.drift;
+  $("#driftFiles").innerHTML = dr && (dr.backend.length || dr.site.length)
+    ? `${dr.backend.length ? `<div class="pad small muted" style="padding-bottom:4px">backend/</div><pre class="files">${esc(dr.backend.join("\n"))}</pre>` : ""}${dr.site.length ? `<div class="pad small muted" style="padding-bottom:4px">recipe777/</div><pre class="files">${esc(dr.site.join("\n"))}</pre>` : ""}`
+    : "";
+
+  renderNotify();
+  renderMap();
+
+  const newest = s.events[0]?.at || 0;
+  if (newest !== evNewest) { evNewest = newest; loadEvents(); }
+
+  if (MIRROR) {
+    document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("mac-act", !(b.dataset.act in (s.actions || {}))));
+    document.querySelectorAll("#card-actions .grp").forEach((g) => g.classList.toggle("mac-act", !g.querySelector("[data-act]:not(.mac-act)")));
+  }
+  const runningActs = new Set(s.jobs.filter((j) => j.end == null).map((j) => j.action));
+  document.querySelectorAll("[data-act]").forEach((b) => (b.disabled = runningActs.has(b.dataset.act)));
+  const sel = $("#jobSelect");
+  const opts = s.jobs.map((j) => `<option value="${j.id}">${new Date(j.start).toLocaleTimeString("de-DE")} · ${esc(j.label)}${j.end == null ? " (läuft)" : j.code === 0 ? " ✓" : " ✗"}</option>`).join("");
+  if (sel.dataset.html !== opts) { sel.innerHTML = opts || `<option>keine Aktionen</option>`; sel.dataset.html = opts; if (currentJob) sel.value = currentJob; }
+
+  if (currentLog === "errors") showErrors();
+}
+
+// ---------- Hinweise abhaken ----------
+let ackedOpen = false;
+$("#issues").addEventListener("toggle", (e) => { if (e.target.matches(".acked")) ackedOpen = e.target.open; }, true);
+$("#issues").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-ack], [data-unack]");
+  if (!b) return;
+  b.disabled = true;
+  const on = b.hasAttribute("data-ack");
+  await api("/api/ack", { method: "POST", headers: { "X-R777": "1", "Content-Type": "application/json" }, body: JSON.stringify({ id: on ? b.dataset.ack : b.dataset.unack, on }) });
+  tick();
+});
+
+// ---------- Benachrichtigungen ----------
+let settingsTouched = 0;
+function renderNotify() {
+  const st = state.settings;
+  const tg = state.telegram || (MIRROR ? { configured: !!state.watch?.installed, source: "Server-.env (Server-Wächter)", last: {} } : null);
+  if (!tg || !st) return;
+  const last = tg.last;
+  const tgSt = !tg.configured ? "warn" : last.ok === false ? "error" : "ok";
+  $("#tgDot").className = `dot ${tgSt}`;
+  $("#notifyDot").className = `dot ${tgSt}`;
+  $("#tgVal").textContent = !tg.configured ? "nicht eingerichtet" : last.ok === false ? "Fehler" : "bereit";
+  $("#tgDet").textContent = !tg.configured
+    ? "TELEGRAM_BOT_TOKEN und TELEGRAM_ADMIN_CHAT_ID fehlen in der Server-.env (iCloud-Sicherung) – oder in dashboard/.env eintragen"
+    : `Zugang aus: ${tg.source}${last.at ? ` · zuletzt ${last.ok ? "gesendet" : "fehlgeschlagen"} ${ago(last.at)}${last.error ? ` (${last.error})` : ""}` : ""}${st.lastReportDay ? ` · letzter Tagesbericht ${st.lastReportDay}` : ""}`;
+  const w = state.watch || {};
+  $("#watchNote").innerHTML = w.active
+    ? `<b style="color:var(--ok)">● Server-Wächter aktiv</b> – Telegram-Alarme, Rezept-Hinweise und Tagesbericht kommen vom Server, rund um die Uhr, auch wenn der Mac schläft. Die Schalter gelten für ihn mit.`
+    : w.installed === false
+      ? `Telegram kommt nur, solange der Mac wach ist. Für rund um die Uhr: <code>./backend/install-monitor.sh</code> (Server-Wächter einrichten).`
+      : w.installed ? `<b style="color:var(--warn)">● Server-Wächter meldet sich nicht</b> – bis dahin sendet der Mac.` : "";
+  if (Date.now() - settingsTouched > 3000) {
+    $("#setAlerts").checked = st.telegramAlerts;
+    $("#setReport").checked = st.dailyReport;
+    $("#setHour").value = String(st.reportHour);
+  }
+}
+$("#setHour").innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${String(h).padStart(2, "0")}:00</option>`).join("");
+async function saveSettings() {
+  settingsTouched = Date.now();
+  await api("/api/settings", { method: "POST", headers: { "X-R777": "1", "Content-Type": "application/json" }, body: JSON.stringify({ telegramAlerts: $("#setAlerts").checked, dailyReport: $("#setReport").checked, reportHour: Number($("#setHour").value) }) });
+  tick();
+}
+["#setAlerts", "#setReport", "#setHour"].forEach((s) => $(s).addEventListener("change", saveSettings));
+
+// ---------- Verlauf & Verfügbarkeit ----------
+// Wie lange wird im gewählten Zeitraum schon gemessen? (z. B. "seit 11:35 gemessen")
+function measuredSpan() {
+  if (!hist?.firstSample) return "";
+  const since = hist.now - hist.span;
+  if (hist.firstSample <= since + 15 * 60e3) return "";
+  const d = new Date(hist.firstSample);
+  const mins = Math.round((hist.now - hist.firstSample) / 60e3);
+  const dur = mins < 90 ? `${mins} min` : mins < 48 * 60 ? `${Math.round(mins / 60)} Std.` : `${Math.round(mins / 1440)} Tagen`;
+  const when = new Date().toDateString() === d.toDateString() ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
+  return `erst seit ${when} gemessen (${dur})`;
+}
+const fmtPct = (p) => (p == null ? "–" : `${p >= 99.995 ? "100" : p.toFixed(2).replace(".", ",")} %`);
+const AVAIL = [["home", "Website"], ["api", "API"], ["backend", "Backend-Dienst"], ["site", "Website-Dienst"], ["caddy", "Caddy"]];
+const CHARTS = [
+  { title: "Antwortzeit", unit: "ms", series: [["home", "Website", "--s1"], ["api", "API", "--s2"]] },
+  { title: "Server-Auslastung", unit: "%", max: 100, series: [["cpu", "CPU", "--s1"], ["mem", "Arbeitsspeicher", "--s2"], ["disk", "Festplatte", "--s3"]] },
+];
+async function loadHistory() {
+  try { hist = await api(`/api/metrics?range=${histRange}`); renderHistory(); if (state) render(); } catch {}
+}
+function timeLabel(t, long) {
+  const d = new Date(t);
+  if (long) return d.toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  return histRange === "24h" ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
+}
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function renderHistory() {
+  const body = $("#histBody");
+  if (!hist || $("#card-history").classList.contains("collapsed")) return;
+  const pts = hist.points;
+  const fmtWhen = (t) => new Date(t).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  $("#histNote").textContent = hist.source === "server"
+    ? `gemessen vom Server-Wächter (rund um die Uhr) seit ${fmtWhen(hist.watchSince)}${hist.firstSample < hist.watchSince ? `, davor vom Mac` : ""} · 90 Tage gespeichert`
+    : hist.firstSample ? `gemessen vom Mac (nur wenn er wach ist) seit ${fmtWhen(hist.firstSample)} · 90 Tage gespeichert` : "";
+  const span = measuredSpan();
+  const avail = AVAIL.map(([k, label]) => {
+    const a = hist.availability[k];
+    const st = a?.pct == null ? "unknown" : a.pct >= 99.9 ? "ok" : a.pct >= 99 ? "warn" : "error";
+    const down = a ? a.total - a.up : 0;
+    return `<div title="${a ? `${a.up} von ${a.total} Prüfungen erfolgreich` : "noch keine Messung"}"><span><i class="dot ${st}"></i>${label}</span><b>${fmtPct(a?.pct)}</b><span>${a ? (down ? `${down} von ${a.total} Prüfungen gescheitert` : "keine Ausfälle") : "noch keine Daten"}</span></div>`;
+  }).join("") + (span ? `<div class="note" style="grid-column:1/-1;background:none;padding:0 2px">Hinweis: ${span} – wenige Messungen, daher zählt ein kurzer Ausfall (z. B. ein Neustart) hier stark.</div>` : "");
+  if (pts.length < 2) {
+    body.innerHTML = `<div class="avail">${avail}</div><div class="empty">Noch zu wenig Messpunkte – der Verlauf füllt sich alle 5 Minuten, solange der Leitstand läuft.</div>`;
+    return;
+  }
+  body.innerHTML = `<div class="avail">${avail}</div><div class="charts">${CHARTS.map((c, i) => `
+    <div class="chart" data-chart="${i}">
+      <h4>${c.title} <span class="legend">${c.series.map(([, l, v]) => `<span><i style="background:var(${v})"></i>${l}</span>`).join("")}</span></h4>
+      <div class="plot"><svg></svg><div class="tip" hidden></div></div>
+    </div>`).join("")}</div>
+    <details class="table"><summary>Als Tabelle anzeigen</summary><div class="tablewrap"><table><thead><tr><th>Zeit</th><th>Website ms</th><th>API ms</th><th>CPU %</th><th>RAM %</th><th>Platte %</th></tr></thead><tbody>
+      ${pts.slice().reverse().map((p) => `<tr><td>${esc(timeLabel(p.t, true))}</td>${["home", "api", "cpu", "mem", "disk"].map((k) => `<td>${p[k] == null ? "–" : nf.format(p[k])}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div></details>`;
+  body.querySelectorAll("[data-chart]").forEach((el) => drawChart(el, CHARTS[el.dataset.chart], pts));
+}
+function drawChart(el, cfg, pts) {
+  const svg = $("svg", el), tip = $(".tip", el);
+  const W = Math.max(280, svg.clientWidth || 600), H = 170, L = 46, R = 14, T = 10, B = 22;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const t0 = hist.now - hist.span, t1 = hist.now;
+  const x = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
+  const vals = pts.flatMap((p) => cfg.series.map(([k]) => p[k])).filter((v) => v != null);
+  const ymax = cfg.max || niceMax(Math.max(1, ...vals) * 1.1);
+  const y = (v) => T + (1 - v / ymax) * (H - T - B);
+  const grid = [0, 0.5, 1].map((f) => { const v = ymax * f; return `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${nf.format(Math.round(v))}${cfg.unit === "%" ? " %" : " ms"}</text>`; }).join("");
+  const xl = [t0, (t0 + t1) / 2, t1].map((t, i) => `<text x="${x(t)}" y="${H - 5}" text-anchor="${["start", "middle", "end"][i]}">${esc(i === 2 ? "jetzt" : timeLabel(t))}</text>`).join("");
+  const gap = hist.step * 2.5;
+  const lines = cfg.series.map(([k, , v]) => {
+    let d = "", prev = null;
+    for (const p of pts) {
+      if (p[k] == null) { prev = null; continue; }
+      d += `${prev == null || p.t - prev > gap ? "M" : "L"}${x(p.t).toFixed(1)},${y(Math.min(p[k], ymax)).toFixed(1)} `;
+      prev = p.t;
+    }
+    return `<path d="${d}" style="stroke:var(${v})"/>`;
+  }).join("");
+  svg.innerHTML = `<g class="grid">${grid}</g>${xl}<g class="series">${lines}</g><g class="hover" visibility="hidden"><line class="hair" y1="${T}" y2="${H - B}"/>${cfg.series.map(([, , v]) => `<circle r="4" style="fill:var(${v})"/>`).join("")}</g><rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/>`;
+  const hover = $(".hover", svg);
+  svg.addEventListener("pointermove", (ev) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / r.width) * W;
+    let best = null;
+    for (const p of pts) if (!best || Math.abs(x(p.t) - px) < Math.abs(x(best.t) - px)) best = p;
+    if (!best) return;
+    const bx = x(best.t);
+    hover.setAttribute("visibility", "visible");
+    $("line", hover).setAttribute("x1", bx); $("line", hover).setAttribute("x2", bx);
+    hover.querySelectorAll("circle").forEach((c, i) => { const v = best[cfg.series[i][0]]; c.setAttribute("cx", bx); c.setAttribute("cy", v == null ? -99 : y(Math.min(v, ymax))); });
+    tip.hidden = false;
+    tip.replaceChildren();
+    const tt = document.createElement("div"); tt.className = "tt"; tt.textContent = timeLabel(best.t, true); tip.append(tt);
+    for (const [k, label, v] of cfg.series) {
+      const row = document.createElement("div"); row.className = "tv";
+      const sw = document.createElement("i"); sw.style.background = `var(${v})`;
+      const strong = document.createElement("strong"); strong.textContent = best[k] == null ? "–" : `${nf.format(best[k])} ${cfg.unit}`;
+      row.append(sw, strong, document.createTextNode(label)); tip.append(row);
+    }
+    const left = (bx / W) * r.width;
+    tip.style.left = `${left + 12 + tip.offsetWidth > r.width ? left - tip.offsetWidth - 12 : left + 12}px`;
+    tip.style.top = "4px";
+  });
+  svg.addEventListener("pointerleave", () => { hover.setAttribute("visibility", "hidden"); tip.hidden = true; });
+}
+$("#histTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-range]");
+  if (!b) return;
+  histRange = b.dataset.range;
+  document.querySelectorAll("#histTabs button").forEach((x) => x.classList.toggle("on", x === b));
+  loadHistory();
+});
+
+// ---------- Ereignisse ----------
+async function loadEvents() {
+  try {
+    const r = await api(`/api/events?days=${evDays}&filter=${evFilter}`);
+    const ul = $("#events");
+    const keepScroll = ul.scrollTop;
+    let lastDay = "";
+    const today = new Date().toDateString(), yesterday = new Date(Date.now() - 864e5).toDateString();
+    ul.innerHTML = r.events.map((e) => {
+      const d = new Date(e.at), day = d.toDateString();
+      let head = "";
+      if (day !== lastDay) {
+        lastDay = day;
+        head = `<li class="day">${day === today ? "Heute" : day === yesterday ? "Gestern" : d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</li>`;
+      }
+      return `${head}<li><time>${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</time><span class="dot ${e.level}" style="transform:translateY(1px)"></span><span>${esc(e.text)}</span></li>`;
+    }).join("") || `<li class="muted">Keine Ereignisse in diesem Zeitraum.</li>`;
+    ul.scrollTop = keepScroll;
+    $("#eventsNote").textContent = `${r.total} Ereignis${r.total === 1 ? "" : "se"}${r.total > r.events.length ? ` (neueste ${r.events.length})` : ""} · gespeichert ${r.keepDays} Tage`;
+  } catch {}
+}
+$(".evbar").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.days != null) { evDays = Number(b.dataset.days); document.querySelectorAll(".evbar [data-days]").forEach((x) => x.classList.toggle("on", x === b)); }
+  if (b.dataset.filter) { evFilter = b.dataset.filter; document.querySelectorAll(".evbar [data-filter]").forEach((x) => x.classList.toggle("on", x === b)); }
+  $("#events").scrollTop = 0;
+  loadEvents();
+});
+
+// ---------- Protokolle, Aktionen ----------
+function showErrors() {
+  const e = state?.data.errors || [];
+  $("#logView").textContent = !state?.data.server ? "Noch keine Daten vom Server (SSH)." : e.length ? e.join("\n") : "Keine Fehler oder Warnungen in den letzten 24 Stunden (recipe777, recipe777-site, caddy).";
+  $("#logsNote").textContent = "neueste zuerst · IP-Adressen ausgeblendet";
+}
+async function tick() {
+  try {
+    state = await api("/api/state");
+    document.body.classList.remove("disconnected");
+    render();
+  } catch { document.body.classList.add("disconnected"); }
+}
+async function pollJob() {
+  if (!currentJob) return;
+  try {
+    const j = await api(`/api/jobs/${currentJob}`);
+    if (j.error) { currentJob = null; return; }
+    const c = $("#console");
+    const atBottom = c.scrollHeight - c.scrollTop - c.clientHeight < 40;
+    c.textContent = j.out || "(noch keine Ausgabe)";
+    if (atBottom) c.scrollTop = c.scrollHeight;
+    $("#jobTitle").textContent = j.label;
+    $("#jobDot").className = `dot ${j.end == null ? "info" : j.code === 0 ? "ok" : "error"}`;
+    $("#jobMeta").textContent = j.end == null ? `läuft seit ${Math.round((Date.now() - j.start) / 1000)} s …` : `${j.code === 0 ? "fertig" : `Fehler (Code ${j.code})`} nach ${Math.round((j.end - j.start) / 1000)} s`;
+  } catch {}
+}
+function confirmDialog(title, text) {
+  return new Promise((resolve) => {
+    const d = $("#confirm");
+    $("#cTitle").textContent = title;
+    $("#cText").textContent = text;
+    const done = (v) => { d.close(); resolve(v); };
+    $("#cYes").onclick = () => done(true);
+    $("#cNo").onclick = () => done(false);
+    d.oncancel = () => resolve(false);
+    d.showModal();
+  });
+}
+async function runAction(name, btn) {
+  if (btn?.dataset.confirm && !(await confirmDialog(btn.textContent.trim() + "?", btn.dataset.confirm))) return;
+  if (MIRROR) {
+    openCard("card-actions");
+    const c = $("#console");
+    $("#jobTitle").textContent = btn?.textContent.trim() || name;
+    $("#jobDot").className = "dot info";
+    $("#jobMeta").textContent = "läuft …";
+    c.textContent = "startet …";
+    if (btn) btn.disabled = true;
+    try {
+      const r = await api(`/api/action/${name}`, { method: "POST" });
+      if (r.error) { $("#jobDot").className = "dot error"; $("#jobMeta").textContent = ""; c.textContent = r.error; return; }
+      $("#jobTitle").textContent = r.label;
+      $("#jobDot").className = `dot ${r.code === 0 ? "ok" : "error"}`;
+      $("#jobMeta").textContent = `${r.code === 0 ? "fertig" : `Fehler (Code ${r.code})`} nach ${Math.round((r.end - r.start) / 1000)} s`;
+      c.textContent = r.out;
+    } catch { $("#jobDot").className = "dot error"; c.textContent = "Keine Verbindung zum Server."; }
+    finally { if (btn) btn.disabled = false; tick(); }
+    return;
+  }
+  const r = await api(`/api/action/${name}`, { method: "POST", headers: { "X-R777": "1" } });
+  if (r.error) { alert(r.error); return; }
+  currentJob = r.id;
+  $("#console").textContent = "startet …";
+  if (name !== "refresh") openCard("card-actions");
+  tick();
+}
+document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => runAction(b.dataset.act, b)));
+$("#refreshBtn").addEventListener("click", () => { runAction("refresh"); setTimeout(loadHistory, 4000); });
+$("#jobSelect").addEventListener("change", (e) => { currentJob = e.target.value; pollJob(); });
+$("#logTabs").addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  document.querySelectorAll("#logTabs button").forEach((x) => x.classList.toggle("on", x === b));
+  currentLog = b.dataset.log;
+  if (currentLog === "errors") return showErrors();
+  $("#logView").textContent = "lädt …";
+  $("#logsNote").textContent = "";
+  const r = await api(`/api/logs?unit=${encodeURIComponent(currentLog)}&n=200`);
+  $("#logView").textContent = r.text || r.error || "(leer)";
+  $("#logsNote").textContent = `letzte 200 Zeilen · ${new Date().toLocaleTimeString("de-DE")}`;
+  const v = $("#logView"); v.scrollTop = v.scrollHeight;
+});
+
+if (MIRROR) {
+  $("#offlineBar").textContent = "Keine Verbindung zum Server – wird gleich erneut versucht.";
+  $("#refreshBtn").remove();
+  if (!window.AdminAuth?.isLoggedIn()) AdminAuth.toLogin();
+}
+tick();
+loadHistory();
+setInterval(tick, MIRROR ? 15000 : 4000);
+setInterval(pollJob, 1000);
+setInterval(loadHistory, 60e3);
+</script>
+</body>
+</html>

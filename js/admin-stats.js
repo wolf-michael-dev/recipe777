@@ -73,6 +73,22 @@
         </table>`;
     }
 
+    // Dieses Gerät mitzählen? (auth.js: eigene Geräte zählen nicht)
+    function renderDevice() {
+      const box = document.getElementById("astats-device");
+      if (!box || !window.Auth?.countsVisits) return;
+      const counted = Auth.countsVisits();
+      box.innerHTML = `${counted ? "📱" : "🚫"} ${esc(t(counted ? "astats.deviceCounted" : "astats.deviceNotCounted"))}
+        <button type="button" class="astats-device-btn" data-count-device="${counted ? "0" : "1"}">${esc(t(counted ? "astats.deviceExclude" : "astats.deviceInclude"))}</button>`;
+    }
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-count-device]");
+      if (!btn) return;
+      Auth.setCountsVisits(btn.dataset.countDevice === "1");
+      renderDevice();
+      document.querySelector("[data-count-device]")?.focus();
+    });
+
     function render(d) {
       const { visits: v, accounts: a, content: c } = d;
       unit = d.series.unit;
@@ -88,7 +104,11 @@
           </div>
           ${chartHTML(d.series.points)}
           <p class="astats-note">${esc(t("astats.visitorsNote"))} ${esc(since)}</p>
+          <p class="astats-device" id="astats-device"></p>
         </section>
+
+        ${sourcesHTML(d.sources)}
+        ${langsHTML(d.langs)}
 
         <section class="astats-card">
           <h2>🔑 ${esc(t("astats.accountsTitle"))}</h2>
@@ -129,6 +149,88 @@
           }
         </section>`;
       bindChart(d.series.points);
+      renderDevice();
+    }
+
+    // Herkunft der Besucher: Tabelle heute / gestern / 7 / 30 Tage, Balken = Anteil in 7 Tagen
+    function sourcesHTML(src) {
+      if (!src) return "";
+      const ORDER = ["telegram", "pinterest", "google", "yandex", "bing", "duckduckgo", "ecosia", "search", "ai", "instagram", "facebook", "vk", "ok", "whatsapp", "youtube", "tiktok", "social", "direct", "other"];
+      const all = src.total || src.last30;
+      const p = [src.today, src.yesterday, src.last7, src.last30, all];
+      const rows = ORDER.filter((k) => all.by[k]);
+      const body = rows.length
+        ? `<div class="astats-table-wrap"><table class="astats-src">
+            <thead><tr><th scope="col">${esc(t("astats.srcCol"))}</th>
+              <th scope="col">${esc(t("astats.srcToday"))}</th><th scope="col">${esc(t("astats.srcYesterday"))}</th>
+              <th scope="col">${esc(t("astats.src7"))}</th><th scope="col">${esc(t("astats.src30"))}</th>
+              <th scope="col">${esc(t("astats.srcAll"))}</th></tr></thead>
+            <tbody>${rows
+              .map((k) => {
+                const share = src.last7.total ? Math.round(((src.last7.by[k] || 0) / src.last7.total) * 100) : 0;
+                return `<tr><th scope="row"><span class="astats-src-name">${esc(t(`astats.src.${k}`))}</span>
+                  <span class="astats-src-bar" aria-hidden="true"><i style="width:${share}%"></i></span></th>
+                  ${p.map((x) => `<td>${esc(num(x.by[k] || 0))}</td>`).join("")}</tr>`;
+              })
+              .join("")}</tbody>
+            <tbody class="astats-src-dev">
+              <tr><th scope="rowgroup" colspan="6">${esc(t("astats.srcDeviceTitle"))}</th></tr>
+              ${["mobile", "desktop"]
+                .map((k) => {
+                  const share = all.total ? Math.round(((all[k] || 0) / all.total) * 100) : 0;
+                  return `<tr><th scope="row"><span class="astats-src-name">${k === "mobile" ? "📱" : "💻"} ${esc(t(`astats.dev.${k}`))} <span class="astats-src-pct">${share} %</span></span>
+                    <span class="astats-src-bar" aria-hidden="true"><i style="width:${share}%"></i></span></th>
+                    ${p.map((x) => `<td>${esc(num(x[k] || 0))}</td>`).join("")}</tr>`;
+                })
+                .join("")}
+            </tbody></table></div>`
+        : `<p class="astats-note">${esc(t("astats.srcEmpty"))}</p>`;
+      const since = src.since ? ` ${t("astats.srcSince", { date: dayLabel(src.since, { day: "numeric", month: "long", year: "numeric" }) })}` : "";
+      return `<section class="astats-card">
+          <h2>🧭 ${esc(t("astats.sourcesTitle"))}</h2>
+          ${body}
+          <p class="astats-note">${esc(t("astats.srcNote") + since)}</p>
+        </section>`;
+    }
+
+    // Sprachen: angezeigte Sprache und Browsersprache, gleiche Spalten wie die Herkunft
+    function langsHTML(L) {
+      if (!L) return "";
+      const all = L.total;
+      const p = [L.today, L.yesterday, L.last7, L.last30, all];
+      const group = (kind, order, title) => {
+        const keys = [...order.filter((k) => all[kind][k]), ...Object.keys(all[kind]).filter((k) => !order.includes(k)).sort()];
+        if (!keys.length) return "";
+        const tot = all[`${kind}Total`];
+        return `<tbody class="astats-src-dev">
+            <tr><th scope="rowgroup" colspan="6">${esc(title)}</th></tr>
+            ${keys
+              .sort((a, b) => (a === "other") - (b === "other") || (all[kind][b] || 0) - (all[kind][a] || 0))
+              .map((k) => {
+                const share = tot ? Math.round(((all[kind][k] || 0) / tot) * 100) : 0;
+                return `<tr><th scope="row"><span class="astats-src-name">${esc(t(`astats.lang.${k}`) === `astats.lang.${k}` ? k.toUpperCase() : t(`astats.lang.${k}`))} <span class="astats-src-pct">${share} %</span></span>
+                  <span class="astats-src-bar" aria-hidden="true"><i style="width:${share}%"></i></span></th>
+                  ${p.map((x) => `<td>${esc(num(x[kind][k] || 0))}</td>`).join("")}</tr>`;
+              })
+              .join("")}
+          </tbody>`;
+      };
+      const ui = group("ui", ["de", "ru", "en"], t("astats.langUi"));
+      const br = group("browser", ["de", "ru", "uk", "en"], t("astats.langBrowser"));
+      const body = ui || br
+        ? `<div class="astats-table-wrap"><table class="astats-src">
+            <thead><tr><th scope="col">${esc(t("astats.langCol"))}</th>
+              <th scope="col">${esc(t("astats.srcToday"))}</th><th scope="col">${esc(t("astats.srcYesterday"))}</th>
+              <th scope="col">${esc(t("astats.src7"))}</th><th scope="col">${esc(t("astats.src30"))}</th>
+              <th scope="col">${esc(t("astats.srcAll"))}</th></tr></thead>
+            ${ui}${br}</table></div>`
+        : `<p class="astats-note">${esc(t("astats.srcEmpty"))}</p>`;
+      const since = L.since ? ` ${t("astats.srcSince", { date: dayLabel(L.since, { day: "numeric", month: "long", year: "numeric" }) })}` : "";
+      return `<section class="astats-card">
+          <h2>🌐 ${esc(t("astats.langsTitle"))}</h2>
+          ${body}
+          <p class="astats-note">${esc(t("astats.langNote") + since)}</p>
+        </section>`;
     }
 
     function bindChart(points) {

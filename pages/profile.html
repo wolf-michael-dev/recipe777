@@ -81,6 +81,17 @@
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
 
+          <a href="planner.html" class="menu-card">
+            <span class="menu-icon icon-plan" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10zM7 12h5v5H7z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="plan.title">Wochenplan</span>
+              <span class="menu-sub" data-i18n="plan.profileSub">Was kochst du diese Woche?</span>
+            </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
           <a href="settings.html" class="menu-card">
             <span class="menu-icon icon-settings" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7.03 7.03 0 00-1.62-.94l-.36-2.54A.48.48 0 0013.92 2h-3.84a.48.48 0 00-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.72 8.47a.48.48 0 00.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 00-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg>
@@ -88,6 +99,17 @@
             <span class="menu-text">
               <span class="menu-title" data-i18n="profile.settings">Einstellungen</span>
               <span class="menu-sub" data-i18n="profile.settingsSub">App-Optionen</span>
+            </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+          <!-- Anonymes Feedback (feedback.html) – für alle, auch im Nur-Lesen-Modus -->
+          <a href="feedback.html?from=profile" class="menu-card">
+            <span class="menu-icon icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="feedback.title">Feedback</span>
+              <span class="menu-sub" data-i18n="feedback.menuSub">Sag uns anonym deine Meinung</span>
             </span>
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
@@ -117,6 +139,40 @@
               <span class="menu-title" data-i18n="astats.title">Statistik</span>
               <span class="menu-sub" data-i18n="astats.menuSub">Besucher und Konten</span>
             </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <a href="admin-system.html" class="menu-card" id="admin-system-card">
+            <span class="menu-icon icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1zm0 10h16a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4a1 1 0 011-1zm2-8v2h2V6H6zm0 10v2h2v-2H6z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="asys.title">System</span>
+              <span class="menu-sub" data-i18n="asys.menuSub">Läuft alles auf dem Server?</span>
+            </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <a href="admin-leitstand.html" class="menu-card" id="admin-leitstand-card">
+            <span class="menu-icon icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 011 1v11a1 1 0 01-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 01-1-1V5a1 1 0 011-1zm1 2v9h16V6H4zm2 7l3-4 2 2 3-4 4 6H6z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="aleit.title">Leitstand</span>
+              <span class="menu-sub" data-i18n="aleit.menuSub">Alles im Blick, wie auf dem Mac</span>
+            </span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <a href="admin-feedback.html" class="menu-card" id="admin-feedback-card">
+            <span class="menu-icon icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+            </span>
+            <span class="menu-text">
+              <span class="menu-title" data-i18n="afb.title">Feedback</span>
+              <span class="menu-sub" data-i18n="afb.menuSub">Rückmeldungen der Besucher</span>
+            </span>
+            <span class="menu-badge" id="feedback-badge" hidden></span>
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
 

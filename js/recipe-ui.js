@@ -267,7 +267,19 @@
     return `<span class="${cls}">
       <span title="${esc(t("stats.views", { n: views }))}"><span aria-hidden="true">👁</span> ${esc(compactNum(views))}<span class="visually-hidden"> ${esc(t("my.views"))}</span></span>
       <span title="${esc(t("stats.likes", { n: likes }))}"><span aria-hidden="true">❤️</span> ${esc(compactNum(likes))}<span class="visually-hidden"> ${esc(t("my.likes"))}</span></span>
+      ${ratingStatHTML(recipe)}
     </span>`;
+  }
+
+  // "★ 4,3" – nur, wenn es schon Bewertungen gibt (backend/ratings.js)
+  function formatRating(avg) {
+    return new Intl.NumberFormat(window.I18N?.locale || undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(avg || 0);
+  }
+  function ratingStatHTML(recipe) {
+    if (!recipe.ratingCount) return "";
+    const t = window.I18N ? I18N.t : (k) => k;
+    const label = t("stats.rating", { avg: formatRating(recipe.ratingAvg), n: recipe.ratingCount });
+    return `<span title="${esc(label)}"><span class="stat-star" aria-hidden="true">★</span> ${esc(formatRating(recipe.ratingAvg))}<span class="visually-hidden"> ${esc(label)}</span></span>`;
   }
 
   function listCardHTML(recipe, query, { showChip = true } = {}) {
@@ -550,6 +562,8 @@
   // Zähler für "Meine Rezepte" (backend/stats.js): kind = "view" | "cooked".
   // Mit Token, damit eigene Aufrufe der Autorin/des Autors nicht zählen. Fehler egal.
   function countStat(recipeId, kind) {
+    // Eigene Geräte (Admin) zählen nicht – Aufrufe, "Gekocht" und Likes (auth.js)
+    if (window.Auth?.countsVisits && !Auth.countsVisits()) return;
     try {
       const headers = window.Auth?.isLoggedIn() ? { Authorization: `Bearer ${Auth.token()}` } : {};
       fetch(`${API_BASE}/api/recipes/${encodeURIComponent(recipeId)}/${kind}`, { method: "POST", headers, keepalive: true }).catch(() => {});
@@ -586,6 +600,7 @@
     listCardHTML,
     favButtonHTML,
     statsHTML,
+    formatRating,
     compactNum,
     syncFavButtons,
     bindSearchInput,

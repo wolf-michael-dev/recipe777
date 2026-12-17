@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google darf große Vorschaubilder zeigen (Suche, Discover) -->
+  <meta name="robots" content="max-image-preview:large" />
   <link rel="icon" href="../favicon.ico" sizes="48x48" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
@@ -17,13 +19,18 @@
   <script src="../js/pwa.js" defer></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/category.css" />
   <link rel="stylesheet" href="../css/recipe-detail.css" />
   <link rel="stylesheet" href="../css/shopping.css" />
+  <link rel="stylesheet" href="../css/planner.css" />
 </head>
   <body>
     <!-- 1. Header mit Hero-Bild & Navigation -->
     <header class="detail-header">
       <img src="" alt="Rezeptbild" data-i18n-alt="detail.imgAlt" id="detail-img" class="header-bg-img" />
+
+<!-- Foto im Vollbild (js/lightbox.js) -->
+      <button type="button" class="nav-btn zoom-btn" id="zoom-btn" aria-label="Foto vergrößern" data-i18n-aria-label="detail.enlarge" title="Foto vergrößern" data-i18n-title="detail.enlarge" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
 
 <div class="top-nav-overlay">
         <a href="recipes.html" class="nav-btn nav-back" data-back aria-label="Zurück" data-i18n-aria-label="common.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
@@ -32,6 +39,7 @@
           <a class="nav-btn" id="edit-btn" style="display: none; text-decoration: none;" aria-label="Bearbeiten" data-i18n-aria-label="common.edit">✏️</a>
           <button class="nav-btn" id="delete-btn" style="display: none;" type="button" aria-label="Löschen" data-i18n-aria-label="common.delete">🗑️</button>
           <button class="nav-btn fav-btn" id="fav-btn" type="button" aria-label="Favorit" data-i18n-aria-label="detail.favorite" aria-pressed="false" hidden><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C5.6 14.7 2.5 11.9 2.5 8.4 2.5 5.6 4.7 3.5 7.4 3.5c1.6 0 3.1.7 4.1 1.9 1-1.2 2.5-1.9 4.1-1.9 2.8 0 4.9 2.1 4.9 4.9 0 3.5-3.1 6.3-8.2 10.9L12 20.5z"/></svg></button>
+          <button class="nav-btn" id="print-btn" type="button" aria-label="Drucken / PDF" data-i18n-aria-label="print.button" title="Drucken / PDF" data-i18n-title="print.button" hidden><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z"/></svg></button>
           <button class="nav-btn" id="share-btn" type="button" aria-label="Teilen" data-i18n-aria-label="detail.share" aria-haspopup="dialog" hidden><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg></button>
         </div>
       </div>
@@ -44,6 +52,7 @@
       <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 16px 0;">
         <span data-i18n="detail.created">Erstellt am:</span> <span id="detail-date" style="color: var(--accent);">-</span>
         <span id="detail-author" hidden> · <span data-i18n="detail.by">von</span> <a id="detail-author-name" class="detail-author-link" style="color: var(--accent);"></a></span>
+        <span class="translated-from" id="detail-translated" hidden></span>
       </p>
 
       <div class="detail-badges">
@@ -51,6 +60,8 @@
         <!-- Aufrufe & Likes für alle sichtbar (recipe-detail.js) -->
         <span class="badge-pill" id="detail-views" hidden></span>
         <span class="badge-pill" id="detail-likes" hidden></span>
+        <!-- Sterne: Ø und Anzahl, Tippen springt zur Bewertung (js/ratings.js) -->
+        <a class="badge-pill rating-badge" id="detail-rating" href="#rating" hidden></a>
         <!-- Portionen umrechnen (js/portions.js) -->
         <div class="badge-pill portions-stepper" id="portions-stepper" role="group" aria-label="Portionen" data-i18n-aria-label="portions.label">
           <button type="button" class="portions-btn" data-portions="-1" aria-label="Weniger Portionen" data-i18n-aria-label="portions.less">−</button>
@@ -65,6 +76,12 @@
       <button type="button" class="cook-start" id="cook-start" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
         <span data-i18n="cook.start">Jetzt kochen</span>
+      </button>
+
+      <!-- Wochenplan (js/planner.js) -->
+      <button type="button" class="plan-open-btn" id="plan-btn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <span data-i18n="plan.addToPlan">In den Wochenplan</span>
       </button>
 
       <!-- Persönliche Notiz, nur für mich (js/notes.js) -->
@@ -84,6 +101,16 @@
         <div class="ingredients-grid" id="detail-ingredients"></div>
       </section>
 
+      <!-- Nährwerte pro Portion (js/nutrition.js) -->
+      <section class="nutrition-section" id="nutrition" aria-labelledby="nutrition-title" hidden>
+        <div class="steps-header">
+          <h2 class="section-title" id="nutrition-title" data-i18n="nutrition.title">Nährwerte pro Portion</h2>
+          <span class="nut-approx" data-i18n="nutrition.approx">ca.-Angaben</span>
+        </div>
+        <div class="nut-grid"></div>
+        <p class="nut-total" aria-live="polite"></p>
+      </section>
+
       <!-- 4. Zubereitungsschritte -->
       <section class="instructions-section">
         <div class="steps-header">
@@ -94,6 +121,18 @@
           </div>
         </div>
         <div class="instructions-list" id="detail-instructions"></div>
+      </section>
+
+      <!-- Sterne-Bewertung (js/ratings.js) -->
+      <section class="rating-section" id="rating" aria-labelledby="rating-title" hidden>
+        <h2 class="section-title" id="rating-title" data-i18n="rating.title">Wie hat's dir geschmeckt?</h2>
+        <div class="rating-widget" data-rating-widget></div>
+      </section>
+
+      <!-- Ähnliche Rezepte (js/similar.js) -->
+      <section class="similar-section" id="similar" aria-labelledby="similar-title" hidden>
+        <h2 class="section-title" id="similar-title" data-i18n="similar.title">Das könnte dir auch schmecken</h2>
+        <div class="similar-list"></div>
       </section>
 
       <!-- "Ich hab's gekocht!" – Fotos von Nutzern (js/cooked.js) -->
@@ -144,6 +183,17 @@
       <p class="share-status" id="share-status" role="status" hidden></p>
     </div>
 
+    <!-- Wochenplan: Tag auswählen (js/planner.js) -->
+    <div class="sheet-backdrop" id="plan-backdrop" hidden></div>
+    <div class="bottom-sheet plan-sheet" id="plan-sheet" role="dialog" aria-modal="true" aria-labelledby="plan-sheet-title" hidden>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="share-close" id="plan-close" aria-label="Schließen" data-i18n-aria-label="share.close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h2 class="sheet-title" id="plan-sheet-title" data-i18n="plan.whichDay">Wann kochst du es?</h2>
+      <div class="plan-days" id="plan-days"></div>
+    </div>
+
     <p class="shop-toast" id="shop-toast" role="status" hidden></p>
 
     <!-- 5. Navigationsleiste -->
@@ -157,9 +207,17 @@
     <script src="../js/share.js"></script>
     <script src="../js/portions.js"></script>
     <script src="../js/shopping.js"></script>
+    <script src="../js/voice.js"></script>
     <script src="../js/cook-mode.js"></script>
     <script src="../js/notes.js"></script>
     <script src="../js/cooked.js"></script>
+    <script src="../js/ratings.js"></script>
+    <script src="../js/similar.js"></script>
+    <script src="../js/planner.js"></script>
+    <script src="../js/nutrition.js"></script>
+    <script src="../js/qr.js"></script>
+    <script src="../js/print.js"></script>
+    <script src="../js/lightbox.js"></script>
     <script src="../js/recipe-detail.js"></script>
     <script src="../js/comments.js"></script>
     <script src="../js/script.js"></script>

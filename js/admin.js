@@ -26,6 +26,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   let reviewStatus = null; // pending/rejected = eingereichtes Nutzer-Rezept
   let categoriesData = [];
 
+  // Fotos (js/admin-images.js) und Entwurf-Schalter
+  const images = AdminImages.init({
+    list: document.getElementById("image-list"),
+    input: document.getElementById("image"),
+  });
+  const draftBox = document.getElementById("draft");
+  let wasDraft = false; // beim Laden ein Entwurf?
+  function submitLabel() {
+    if (reviewStatus === "pending" || reviewStatus === "rejected") return "admin.saveAndPublish";
+    if (draftBox?.checked) return "admin.saveDraft";
+    if (wasDraft) return "admin.publishNow";
+    return editId ? "admin.saveChanges" : "admin.save";
+  }
+  draftBox?.addEventListener("change", () => {
+    if (!submitBtn.disabled) submitBtn.textContent = I18N.t(submitLabel());
+  });
+
   // =====================================
   // TABS (Adresse: #recipes, #new, #categories, #tags)
   // =====================================
@@ -374,6 +391,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const tabs = document.querySelectorAll("#lang-tabs .lang-tab");
   const drafts = Object.fromEntries(LANGS.map((l) => [l, { title: "", ingredients: "", instructions: "" }]));
   let activeLang = I18N.lang;
+  // Sprache, in der das Rezept geschrieben wurde (für den Hinweis "Übersetzt aus …").
+  // Nicht einfach der beim Speichern offene Tab: Wer die russische Übersetzung
+  // korrigiert, hat das Rezept trotzdem auf Deutsch geschrieben.
+  let sourceLang = null;
 
   const isFilled = (d) => d.title.trim() || d.ingredients.trim() || d.instructions.trim();
 
@@ -465,6 +486,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const ings = splitLines(src.ingredients);
     const steps = splitLines(src.instructions);
     const texts = [src.title.trim(), ...ings, ...steps];
+    // Hintergrund für DeepL (Parameter "context"): wird nur mitgelesen, nicht übersetzt
+    // und nicht berechnet. Das ganze Rezept hilft bei kurzen Zeilen (Titel, Zutaten).
+    // Englisch zuerst übersetzen und als Kontext für die anderen Sprachen mitgeben –
+    // daran erkennt DeepL z. B., dass "Limonade" das Getränk "лимонад" ist.
+    const category = categorySelect?.selectedOptions?.[0]?.textContent?.trim();
+    const recipeText = (d) =>
+      [d.title.trim(), splitLines(d.ingredients).join("; "), splitLines(d.instructions).join(" ")].filter(Boolean).join(". ");
+    let english = from === "en" || (isFilled(drafts.en) && !targets.includes("en")) ? drafts.en : null;
+    const contextFor = () =>
+      [
+        "Cooking recipe on a recipe website.",
+        category ? `Category: ${category}.` : "",
+        english ? `English version: ${recipeText(english)}.` : "",
+        `Original: ${recipeText(src)}.`,
+      ].filter(Boolean).join(" ").slice(0, 4000);
+    targets.sort((a, b) => (b === "en") - (a === "en"));
 
     translateBtn.disabled = true;
     translateMsg.textContent = I18N.t("admin.translating");
@@ -473,7 +510,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const res = await AdminAuth.fetch(`${API_BASE}/api/translate`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ texts, target }),
+          body: JSON.stringify({ texts, target, context: contextFor() }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw Object.assign(new Error(data.error), { code: data.code });
@@ -483,7 +520,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           ingredients: out.slice(1, 1 + ings.length).join("\n"),
           instructions: out.slice(1 + ings.length).join("\n"),
         };
+        if (target === "en") english = drafts.en;
       }
+      sourceLang = from; // aus dieser Sprache wurde übersetzt = Original
       translateMsg.textContent = I18N.t("admin.translated", { langs: targets.map((l) => l.toUpperCase()).join(", ") });
       markSynced();
       showLang(activeLang); // falls die offene Sprache gerade gefüllt wurde
@@ -507,6 +546,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       document.getElementById("prepTime").value = recipe.prepTime;
       document.getElementById("portions").value = recipe.portions || 4;
+      for (const key of ["kcal", "protein", "fat", "carbs"]) {
+        document.getElementById(`nut-${key}`).value = recipe.nutrition?.[key] ?? "";
+      }
       setTimeout(() => {
         categorySelect.value = recipe.category;
       }, 100);
@@ -522,10 +564,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       markSynced(); // gespeicherter Stand = Ausgangspunkt für "geändert?"
       // Mit der Seitensprache starten, wenn es sie gibt – sonst mit dem Original
+      sourceLang = recipe.sourceLang || null;
       if (!recipe.translations[activeLang]) activeLang = recipe.sourceLang;
       (recipe.tags || []).forEach((id) => selectedTags.add(id));
       renderTagPicker();
       reviewStatus = recipe.status;
+      images.set(recipe.images || []);
+      wasDraft = recipe.status === "draft";
+      if (draftBox) draftBox.checked = wasDraft;
+      // Eingereichte Rezepte laufen über Freigabe/Ablehnen, nicht über Entwurf
+      document.getElementById("draft-row").hidden = reviewStatus === "pending" || reviewStatus === "rejected";
+      submitBtn.textContent = I18N.t(submitLabel());
       if (reviewStatus === "pending" || reviewStatus === "rejected") {
         document.getElementById("review-text").textContent = I18N.t(
           reviewStatus === "pending" ? "admin.reviewPending" : "admin.reviewRejected",
@@ -596,6 +645,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (cat && r.category !== cat) return false;
       if (extra === "missing" && missingLangs(r).length === 0) return false;
       if (extra === "noimage" && r.imageUrl) return false;
+      if (extra === "drafts" && r.status !== "draft") return false;
       if (!q) return true;
       const hay = [r.title, ...(r.otherTitles || []), String(r.id)].join(" ").toLowerCase();
       return hay.includes(q);
@@ -615,6 +665,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const list = filteredRecipes();
     const missing = allRecipes.filter((r) => missingLangs(r).length).length;
     const noImage = allRecipes.filter((r) => !r.imageUrl).length;
+    const drafts = allRecipes.filter((r) => r.status === "draft").length;
     if (countEl) countEl.textContent = allRecipes.length ? String(allRecipes.length) : "";
     if (summaryEl) {
       summaryEl.textContent = I18N.t("admin.recipeSummary", {
@@ -622,7 +673,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         total: allRecipes.length,
         missing,
         noImage,
-      });
+      }) + (drafts ? ` · ${I18N.t("admin.draftCount", { n: drafts })}` : "");
     }
 
     if (allRecipes.length === 0) {
@@ -644,15 +695,17 @@ document.addEventListener("DOMContentLoaded", async () => {
           .map((l) => `<span class="lang-badge${(r.languages || []).includes(l) ? "" : " missing"}">${l.toUpperCase()}</span>`)
           .join("");
         return `
-        <article class="admin-recipe-row">
+        <article class="admin-recipe-row${r.status === "draft" ? " is-draft" : ""}">
           <a class="admin-recipe-thumb" href="recipe-detail.html?id=${r.id}&lang=${I18N.lang}" tabindex="-1">${thumb}</a>
           <div class="admin-recipe-info">
             <a class="admin-recipe-title" href="recipe-detail.html?id=${r.id}&lang=${I18N.lang}" lang="${esc(r.lang)}">${esc(r.title)}</a>
+            ${r.status === "draft" ? `<span class="draft-badge">${esc(I18N.t("admin.draftBadge"))}</span>` : ""}
             <span class="admin-recipe-meta">
               #${r.id} · ${esc(cat ? I18N.catTitle(cat) : r.category)} · ${r.prepTime} ${esc(I18N.t("unit.min"))}
               · <span title="${esc(I18N.t("admin.statViews"))}">👁 ${fmtNum(r.views)}</span>
               · <span title="${esc(I18N.t("admin.statLikes"))}">♥ ${fmtNum(r.likes)}</span>
               ${r.imageUrl ? "" : `· <span class="warn">${esc(I18N.t("admin.noImage"))}</span>`}
+              ${(r.images || []).length > 1 ? `· <span title="${esc(I18N.t("admin.fImages"))}">📷 ${r.images.length}</span>` : ""}
             </span>
             <span class="lang-badges">${badges}</span>
           </div>
@@ -668,9 +721,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function loadAdminRecipes() {
     if (!adminRecipeList) return;
     try {
-      const res = await fetch(`${API_BASE}/api/recipes?lang=${I18N.lang}`);
+      const [res, draftRes] = await Promise.all([
+        fetch(`${API_BASE}/api/recipes?lang=${I18N.lang}`),
+        AdminAuth.fetch(`${API_BASE}/api/admin/recipes/drafts?lang=${I18N.lang}`).catch(() => null),
+      ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      allRecipes = await res.json();
+      const drafts = draftRes?.ok ? await draftRes.json() : [];
+      allRecipes = [...drafts, ...(await res.json())];
       fillCategoryFilter();
       renderRecipeList();
     } catch (err) {
@@ -702,9 +759,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function resetButton() {
     submitBtn.disabled = false;
-    submitBtn.textContent = I18N.t(
-      reviewStatus === "pending" || reviewStatus === "rejected" ? "admin.saveAndPublish" : editId ? "admin.saveChanges" : "admin.save",
-    );
+    submitBtn.textContent = I18N.t(submitLabel());
   }
 
   form.addEventListener("submit", async (e) => {
@@ -716,19 +771,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const prepTime = document.getElementById("prepTime").value;
     const portions = document.getElementById("portions").value;
     const category = categorySelect.value;
-    const imageFile = document.getElementById("image").files[0];
-
-    // Gleiche Regeln wie der Server (server.js: JPEG/PNG/WEBP, max. 10 MB)
-    if (imageFile && !["image/jpeg", "image/png", "image/webp"].includes(imageFile.type)) {
-      alert(I18N.t("admin.imageType"));
-      resetButton();
-      return;
-    }
-    if (imageFile && imageFile.size > 10 * 1024 * 1024) {
-      alert(I18N.t("admin.imageTooBig"));
-      resetButton();
-      return;
-    }
+    // Fotos werden schon beim Auswählen geprüft (admin-images.js)
 
     // Pro Sprache: eine Zutat / ein Schritt pro Zeile
     const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -761,13 +804,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     formData.append("prepTime", prepTime);
     formData.append("portions", portions);
     formData.append("category", category);
-    formData.append("sourceLang", activeLang);
+    // Original: gemerkte Sprache, solange es sie noch gibt – sonst die einzige
+    // ausgefüllte oder die gerade offene Sprache
+    const filledLangs = LANGS.filter((l) => drafts[l].title.trim());
+    const original =
+      sourceLang && filledLangs.includes(sourceLang)
+        ? sourceLang
+        : filledLangs.length === 1
+          ? filledLangs[0]
+          : filledLangs.includes(activeLang)
+            ? activeLang
+            : filledLangs[0];
+    formData.append("sourceLang", original);
     formData.append("translations", JSON.stringify(translations));
     formData.append("tags", JSON.stringify([...selectedTags]));
-
-    if (imageFile) {
-      formData.append("image", imageFile);
+    // Nährwerte pro Portion; ohne Kalorien = keine Angabe (Server: db.js cleanNutrition)
+    const nutrition = {};
+    for (const key of ["kcal", "protein", "fat", "carbs"]) {
+      const v = document.getElementById(`nut-${key}`).value.trim();
+      if (v !== "") nutrition[key] = Number(v);
     }
+    formData.append("nutrition", nutrition.kcal != null ? JSON.stringify(nutrition) : "");
+
+    // Fotos: Reihenfolge + neue Dateien (beim Bearbeiten nur, wenn geändert)
+    if (!editId || images.changed()) images.appendTo(formData);
+    // Entwurf nur für eigene Rezepte (Einreichungen gehen über die Freigabe)
+    const isSubmission = reviewStatus === "pending" || reviewStatus === "rejected";
+    const draft = !isSubmission && !!draftBox?.checked;
+    if (!isSubmission) formData.append("draft", draft ? "1" : "0");
 
     const endpoint = editId
       ? `${API_BASE}/api/recipes/${editId}`
@@ -780,8 +844,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        const key = { IMAGE_TYPE: "admin.imageType", IMAGE_TOO_BIG: "admin.imageTooBig" }[data.code];
-        alert(key ? I18N.t(key) : data.error || I18N.t("admin.saveError"));
+        const key = { IMAGE_TYPE: "admin.imageType", IMAGE_TOO_BIG: "admin.imageTooBig", IMAGE_COUNT: "admin.imgTooMany" }[data.code];
+        alert(key ? I18N.t(key, { n: 12 }) : data.error || I18N.t("admin.saveError"));
         resetButton();
         return;
       }
@@ -804,9 +868,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       alert(
-        editId
-          ? I18N.t("admin.updated")
-          : I18N.t("admin.created")
+        draft
+          ? I18N.t("admin.draftSaved")
+          : wasDraft
+            ? I18N.t("admin.draftPublished")
+            : editId
+              ? I18N.t("admin.updated")
+              : I18N.t("admin.created")
       );
       window.location.href = `recipe-detail.html?id=${editId || (await response.json()).id}`;
     } catch (err) {

@@ -66,17 +66,27 @@
             </span>
             <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
-          <a href="#" class="menu-card">
+        </div>
+      </section>
+
+      <!-- Datenschutz: Einwilligung zur Sprachsteuerung zurücknehmen (js/voice.js, Art. 7 Abs. 3 DSGVO) -->
+      <section class="profile-section">
+        <h3 data-i18n="settings.privacy">Datenschutz</h3>
+        <div class="profile-menu">
+          <button type="button" class="menu-card" id="voice-consent" disabled>
             <span class="menu-icon icon-accent" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M21.95 10.99c-1.79-.03-3.7-1.95-2.68-4.22-2.97 1-5.78-1.59-5.19-4.56C7.11.74 2 6.41 2 12c0 5.52 4.48 10 10 10 5.89 0 10.54-5.08 9.95-11.01zM8.5 15c-.83 0-1.5-.67-1.5-1.5S7.67 12 8.5 12s1.5.67 1.5 1.5S9.33 15 8.5 15zm2-5C9.67 10 9 9.33 9 8.5S9.67 7 10.5 7s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 6c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
             </span>
             <span class="menu-text">
-              <span class="menu-title" data-i18n="settings.cookies">Cookie-Einstellungen</span>
-              <span class="menu-sub" data-i18n="settings.cookiesSub">Zustimmung verwalten</span>
+              <span class="menu-title" data-i18n="settings.voice">Sprachsteuerung im Kochmodus</span>
+              <span class="menu-sub" id="voice-consent-status"></span>
             </span>
-            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-          </a>
+          </button>
         </div>
+        <p class="section-hint">
+          <span data-i18n="settings.voiceHint">Den Mikrofonzugriff selbst entziehst du in den Website-Einstellungen deines Browsers (meist über das Schloss-Symbol neben der Adresse).</span>
+          <a href="datenschutz.html#sprachsteuerung" data-i18n="voice.privacyLink">Datenschutzhinweise</a>
+        </p>
       </section>
 
       <section class="profile-section">
@@ -156,6 +166,7 @@
     <script src="../js/i18n.js"></script>
     <script src="../js/admin-auth.js"></script>
     <script src="../js/navbar.js"></script>
+    <script src="../js/voice.js"></script>
     <script src="../js/settings.js"></script>
   </body>
 </html>
